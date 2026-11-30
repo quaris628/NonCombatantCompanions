@@ -519037,14 +519037,6 @@ Goal(861)
 		// Toggling this ^ should also apply QUARIS_NCC_NoncombatantsAreForcedOffstage_HiddenTechnicalRemove
 		// which should take care of syncing the visual indicator status, etc.
 		
-		// Remove toggle
-		
-		PROC
-		PROC_QUARIS_NCC_RemoveForceOffstageToggle((CHARACTER)_PartyMember)
-		THEN
-		RemovePassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
-		RemoveStatus(_PartyMember, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR");
-		
 		// Sync visual indicator
 		
 		PROC
@@ -519226,7 +519218,7 @@ Goal(863)
 	{
 	}
 }
-Goal(864).Title("GLO_QUARIS_NCC_HandleNoncombatantDeathRessurect");
+Goal(864).Title("GLO_QUARIS_NCC_HandleNoncombatantDeathResurrect");
 Goal(864)
 {
 	INIT
