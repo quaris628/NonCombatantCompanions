@@ -74,7 +74,6 @@ data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndi
 new entry "QUARIS_NCC_ENABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL"
 type "StatusData"
 data "StatusType" "EFFECT"
-data "StackId" "QUARIS_NCC_ENABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL"
 data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator"
 
 new entry "QUARIS_NCC_IS_FORMER_NONCOMBATANT_VISUAL_INDICATOR"

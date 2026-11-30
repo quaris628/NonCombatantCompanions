@@ -50,13 +50,13 @@ PROC_QUARIS_NCC_HandleEnableNoncombatantAttempt((CHARACTER)_Companion)
 AND
 NOT QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 THEN
-PROC_QUARIS_NCC_IfNoCombatMakeNoncombatant(_Companion);
-PROC_QUARIS_NCC_IfCombatToggleNoncombatant(_Companion);
+PROC_QUARIS_NCC_IfAllowedMakeNoncombatant(_Companion);
+PROC_QUARIS_NCC_IfNotAllowedUntoggleNoncombatant(_Companion);
 
 PROC
-PROC_QUARIS_NCC_IfNoCombatMakeNoncombatant((CHARACTER)_Companion)
+PROC_QUARIS_NCC_IfAllowedMakeNoncombatant((CHARACTER)_Companion)
 AND
-DB_QUARIS_NCC_IsAnyCombatInProgress(0)
+QRY_QUARIS_NCC_IsToggleNoncombatantAllowed(_Companion)
 AND
 NOT QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 THEN
@@ -81,13 +81,13 @@ PROC_QUARIS_NCC_HandleDisableNoncombatantAttempt((CHARACTER)_Companion)
 AND
 QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 THEN
-PROC_QUARIS_NCC_IfNoCombatMakeCombatant(_Companion);
-PROC_QUARIS_NCC_IfCombatToggleNoncombatant(_Companion);
+PROC_QUARIS_NCC_IfAllowedMakeCombatant(_Companion);
+PROC_QUARIS_NCC_IfNotAllowedUntoggleNoncombatant(_Companion);
 
 PROC
-PROC_QUARIS_NCC_IfNoCombatMakeCombatant((CHARACTER)_Companion)
+PROC_QUARIS_NCC_IfAllowedMakeCombatant((CHARACTER)_Companion)
 AND
-DB_QUARIS_NCC_IsAnyCombatInProgress(0)
+QRY_QUARIS_NCC_IsToggleNoncombatantAllowed(_Companion)
 AND
 QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 THEN
@@ -110,9 +110,9 @@ PROC_QUARIS_NCC_SetIsNoncombatantFalse(_Summon);
 // UI toggle matches the internally-tracked source of truth)
 
 PROC
-PROC_QUARIS_NCC_IfCombatToggleNoncombatant((CHARACTER)_Companion)
+PROC_QUARIS_NCC_IfNotAllowedUntoggleNoncombatant((CHARACTER)_Companion)
 AND
-DB_QUARIS_NCC_IsAnyCombatInProgress(1)
+NOT QRY_QUARIS_NCC_IsToggleNoncombatantAllowed(_Companion)
 THEN
 TogglePassive(_Companion, "QUARIS_NCC_IsNoncombatantToggle");
 // This ^ will trigger QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_ADD

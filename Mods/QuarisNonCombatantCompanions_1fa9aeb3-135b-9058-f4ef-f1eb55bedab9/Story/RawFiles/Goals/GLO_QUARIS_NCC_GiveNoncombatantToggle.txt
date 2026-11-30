@@ -5,11 +5,6 @@ INITSECTION
 KBSECTION
 // Give the is-noncombatant toggle to all non-avatar party members (but not summons or followers)
 
-// When (re)joining the party, always default to not combatant,
-// to avoid being locked out of controlling the character
-// in case a combat is occurring halfway across the map.
-// (Plus it's much simpler to implement.)
-
 // Game load => set up toggle
 
 IF
@@ -46,7 +41,7 @@ AND
 NOT QRY_QUARIS_NCC_IsAvatar(_PartyMember)
 THEN
 PROC_QUARIS_NCC_GiveIsNoncombatantToggleIfNotPresent(_PartyMember);
-PROC_QUARIS_NCC_DisableIsNoncombatantToggleIfCombatInProgress(_PartyMember);
+PROC_QUARIS_NCC_SyncNoncombatantToggleEnabledOrDisabled(_PartyMember);
 
 // Give toggle
 
@@ -56,15 +51,6 @@ AND
 HasPassive(_PartyMember, "QUARIS_NCC_IsNoncombatantToggle", 0)
 THEN
 AddPassive(_PartyMember, "QUARIS_NCC_IsNoncombatantToggle");
-
-// Disable toggle if combat in progress
-
-PROC
-PROC_QUARIS_NCC_DisableIsNoncombatantToggleIfCombatInProgress((CHARACTER)_PartyMember)
-AND
-DB_QUARIS_NCC_IsAnyCombatInProgress(1)
-THEN
-ApplyStatus(_PartyMember, "QUARIS_NCC_DISABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL", -1.0);
 EXITSECTION
 
 ENDEXITSECTION
