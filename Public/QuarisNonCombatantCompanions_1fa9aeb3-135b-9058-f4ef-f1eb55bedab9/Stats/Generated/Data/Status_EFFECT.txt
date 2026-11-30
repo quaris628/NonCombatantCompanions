@@ -77,3 +77,12 @@ data "StatusType" "EFFECT"
 data "StackId" "QUARIS_NCC_ENABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL"
 data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator"
 
+new entry "QUARIS_NCC_IS_FORMER_NONCOMBATANT_VISUAL_INDICATOR"
+type "StatusData"
+data "StatusType" "EFFECT"
+data "DisplayName" "he31be52fgfef5g7b0cg61fbg48f656f0357a;1"
+data "Description" "hdb57e676gb260ge75fg3b2bg571e3329b59d;1"
+data "Icon" "PassiveFeature_DefensiveDualist"
+data "StackId" "QUARIS_NCC_IS_FORMER_NONCOMBATANT_VISUAL_INDICATOR"
+data "StatusPropertyFlags" "DisableOverhead"
+

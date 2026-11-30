@@ -39,4 +39,6 @@
   <content contentuid="hfe00c7adg5069gb455gb97ag51b4bcbd4573" version="1">​</content>
   <content contentuid="h9a6f68b1g10c6gb2a0g2ed8gca347082679b" version="1">Non-Combatant</content>
   <content contentuid="h1e430d5fgd74fg11faga6e3g29be40ccddd9" version="3">This creature will not join combat.&lt;br&gt;While any party member is in combat, this creature will vanish from the material plane.</content>
+  <content contentuid="he31be52fgfef5g7b0cg61fbg48f656f0357a" version="1">Former Non-Combatant</content>
+  <content contentuid="hdb57e676gb260ge75fg3b2bg571e3329b59d" version="1">This creature will become a non-combatant again if they become an active party member.&lt;br&gt;Currently, this creature will join combat.</content>
 </contentList>

@@ -3,34 +3,101 @@ SubGoalCombiner SGC_AND
 INITSECTION
 DB_QUARIS_NCC_Noncombatants((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 KBSECTION
-// Setter/getter wrapper for whether a party member is a noncombatant
+// Setters/getters for whether a party member is a noncombatant
 // In general, don't use HasAppliedStatus for this, b/c it's unreliable for off-stage characters
 
+// Get whether full noncombatant
+
 QRY
-QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_PartyMember)
+QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Character)
 AND
-DB_QUARIS_NCC_Noncombatants(_PartyMember)
+DB_QUARIS_NCC_Noncombatants(_Character)
+AND
+// Also see script GLO_QUARIS_NCC_HandleNoncombatantDeathRessurect
+IsDead(_Character, 0)
+AND
+// Also see script GLO_QUARIS_NCC_HandleNoncombatantLeaveRejoin
+DB_PartyMembers(_Character)
 THEN
 DB_NOOP(1);
 
-PROC
-PROC_QUARIS_NCC_SetIsNoncombatantTrue((CHARACTER)_PartyMember)
+// Get whether noncombatant, even if temporarily revoked
+
+QRY
+QRY_QUARIS_NCC_WasOrIsNoncombatant((CHARACTER)_Character)
 AND
-NOT DB_QUARIS_NCC_Noncombatants(_PartyMember)
+DB_QUARIS_NCC_Noncombatants(_Character)
 THEN
-DB_QUARIS_NCC_Noncombatants(_PartyMember);
-ApplyStatus(_PartyMember, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
-ApplyStatus(_PartyMember, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL", -1.0);
-PROC_QUARIS_NCC_IfNoncombatantsOffstageMoveOffstage(_PartyMember);
+DB_NOOP(1);
+
+// Set full noncombatant status
 
 PROC
-PROC_QUARIS_NCC_SetIsNoncombatantFalse((CHARACTER)_PartyMember)
+PROC_QUARIS_NCC_SetIsNoncombatantTrue((CHARACTER)_Character)
 AND
-DB_QUARIS_NCC_Noncombatants(_PartyMember)
+NOT DB_QUARIS_NCC_Noncombatants(_Character)
 THEN
-NOT DB_QUARIS_NCC_Noncombatants(_PartyMember);
-RemoveStatus(_PartyMember, "QUARIS_NCC_IS_NONCOMBATANT_MAIN");
-RemoveStatus(_PartyMember, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL");
+DB_QUARIS_NCC_Noncombatants(_Character);
+PROC_QUARIS_NCC_ApplyNoncombatantStatus(_Character);
+PROC_QUARIS_NCC_IfNoncombatantsOffstageMoveOffstage(_Character);
+
+// Note that this cannot be set while noncombatant is off-stage
+PROC
+PROC_QUARIS_NCC_SetIsNoncombatantFalse((CHARACTER)_Character)
+AND
+DB_QUARIS_NCC_Noncombatants(_Character)
+THEN
+NOT DB_QUARIS_NCC_Noncombatants(_Character);
+PROC_QUARIS_NCC_RemoveNoncombatantStatus(_Character);
+
+// Temporarily "retire" a noncombatant (died or left party)
+
+// Also see script GLO_QUARIS_NCC_HandleNoncombatantDeathRessurect
+// and script GLO_QUARIS_NCC_HandleNoncombatantLeaveRejoin
+
+PROC
+PROC_QUARIS_NCC_TempRetireNoncombatant((CHARACTER)_Character)
+THEN
+PROC_QUARIS_NCC_RemoveNoncombatantStatus(_Character);
+// if the character is dead, then attempting to apply this status
+// will fail (and do nothing), which should be fine
+ApplyStatus(_Character, "QUARIS_NCC_IS_FORMER_NONCOMBATANT_VISUAL_INDICATOR", -1.0);
+
+PROC
+PROC_QUARIS_NCC_UnretireNoncombatant((CHARACTER)_Character)
+THEN
+RemoveStatus(_Character, "QUARIS_NCC_IS_FORMER_NONCOMBATANT_VISUAL_INDICATOR");
+PROC_QUARIS_NCC_ApplyNoncombatantStatus(_Character);
+PROC_QUARIS_NCC_IfNoncombatantsOffstageMoveOffstage(_Character);
+// Do this even if the noncombatant who left the party while off-stage was dead
+// in order to prevent a visual bug (where "can't control: knocked down" banner
+// gets incorrectly shown); this is actually NOT necessary to avoid the permanent
+// softlock bug in the situation where the noncombatant was dead.
+PROC_QUARIS_NCC_IfNoncombatantsNotOffstageAndNoncombatantLeftPartyWhileOffstageHandleKnockedDownBug(_Character);
+NOT DB_QUARIS_NCC_NoncombatantsWhoLeftPartyWhileOffstage(_Character);
+
+PROC
+PROC_QUARIS_NCC_IfNoncombatantsNotOffstageAndNoncombatantLeftPartyWhileOffstageHandleKnockedDownBug((CHARACTER)_Character)
+AND
+DB_QUARIS_NCC_AreNoncombatantsOffstage(0)
+AND
+DB_QUARIS_NCC_NoncombatantsWhoLeftPartyWhileOffstage(_Character)
+THEN
+PROC_QUARIS_NCC_HandleKnockedDownBugAfterMovingBackOnstage(_Character);
+
+// Apply/Remove the actual noncombatant status
+
+PROC
+PROC_QUARIS_NCC_ApplyNoncombatantStatus((CHARACTER)_Character)
+THEN
+ApplyStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
+ApplyStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL", -1.0);
+
+PROC
+PROC_QUARIS_NCC_RemoveNoncombatantStatus((CHARACTER)_Character)
+THEN
+RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_MAIN");
+RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL");
 EXITSECTION
 
 ENDEXITSECTION

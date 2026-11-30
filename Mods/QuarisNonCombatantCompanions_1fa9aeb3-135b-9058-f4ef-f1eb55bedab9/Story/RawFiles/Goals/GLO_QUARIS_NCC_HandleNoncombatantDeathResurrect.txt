@@ -1,0 +1,30 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Handle noncombatants dying
+// Dead noncombatants shouldn't count as noncombatants for most purposes (see QRY_QUARIS_NCC_IsNoncombatant)
+// but they should become a proper noncombatant again when resurrected (or when they rejoin the party)
+
+// Also see QRY_QUARIS_NCC_IsNoncombatant
+
+IF
+Died(_Character)
+AND
+QRY_QUARIS_NCC_WasOrIsNoncombatant(_Character)
+THEN
+PROC_QUARIS_NCC_TempRetireNoncombatant(_Character);
+
+IF
+Resurrected(_Character)
+AND
+QRY_QUARIS_NCC_WasOrIsNoncombatant(_Character)
+AND
+// Also see script GLO_QUARIS_NCC_HandleNoncombatantLeaveRejoin
+DB_PartyMembers(_Character)
+THEN
+PROC_QUARIS_NCC_UnretireNoncombatant(_Character);
+EXITSECTION
+
+ENDEXITSECTION
