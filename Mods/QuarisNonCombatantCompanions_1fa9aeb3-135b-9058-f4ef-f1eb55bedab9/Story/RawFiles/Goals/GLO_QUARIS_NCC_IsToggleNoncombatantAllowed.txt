@@ -3,12 +3,13 @@ SubGoalCombiner SGC_AND
 INITSECTION
 
 KBSECTION
+// Whether the is-noncombatant toggle can be changed by players or not
 
 QRY
 QRY_QUARIS_NCC_IsToggleNoncombatantAllowed((CHARACTER)_Character)
 AND
 // Also see sync enabled/disabled call in script GLO_QUARIS_NCC_WatchCombat
-DB_QUARIS_NCC_IsAnyCombatInProgress(0)
+NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 THEN
 DB_NOOP(1);
 

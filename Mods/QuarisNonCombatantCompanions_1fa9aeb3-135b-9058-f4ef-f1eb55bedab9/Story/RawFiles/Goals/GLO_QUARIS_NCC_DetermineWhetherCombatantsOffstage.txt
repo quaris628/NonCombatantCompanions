@@ -3,16 +3,16 @@ SubGoalCombiner SGC_AND
 INITSECTION
 DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 KBSECTION
-IF
-DB_QUARIS_NCC_IsAnyCombatInProgress(1)
+PROC
+PROC_QUARIS_NCC_OnCombatStartedSyncAreNoncombatantsOffstage()
 AND
 DB_QUARIS_NCC_AreNoncombatantsOffstage(0)
 THEN
 NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
 
-IF
-DB_QUARIS_NCC_IsAnyCombatInProgress(0)
+PROC
+PROC_QUARIS_NCC_OnCombatEndedSyncAreNoncombatantsOffstage()
 AND
 DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
 AND
@@ -24,7 +24,7 @@ DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 IF
 DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
 AND
-DB_QUARIS_NCC_IsAnyCombatInProgress(0)
+NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 AND
 DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
 THEN

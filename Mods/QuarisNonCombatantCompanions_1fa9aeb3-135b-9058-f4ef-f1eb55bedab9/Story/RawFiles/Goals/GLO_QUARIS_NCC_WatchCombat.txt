@@ -1,7 +1,7 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-DB_QUARIS_NCC_IsAnyCombatInProgress(0);
+
 KBSECTION
 // Watch for whether any combat involving players is in progress
 
@@ -10,8 +10,7 @@ CombatStarted(_Combat)
 AND
 QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 THEN
-NOT DB_QUARIS_NCC_IsAnyCombatInProgress(0);
-DB_QUARIS_NCC_IsAnyCombatInProgress(1);
+PROC_QUARIS_NCC_OnCombatStartedSyncAreNoncombatantsOffstage();
 PROC_QUARIS_NCC_SyncNoncombatantToggleEnabledOrDisabledForAllPartyMembers();
 
 IF
@@ -19,8 +18,7 @@ CombatEnded(_Combat)
 AND
 NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 THEN
-NOT DB_QUARIS_NCC_IsAnyCombatInProgress(1);
-DB_QUARIS_NCC_IsAnyCombatInProgress(0);
+PROC_QUARIS_NCC_OnCombatEndedSyncAreNoncombatantsOffstage();
 PROC_QUARIS_NCC_SyncNoncombatantToggleEnabledOrDisabledForAllPartyMembers();
 
 QRY
