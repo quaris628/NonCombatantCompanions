@@ -9,6 +9,8 @@ QRY
 QRY_QUARIS_NCC_IsToggleNoncombatantAllowed((CHARACTER)_Character)
 AND
 NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
+AND
+QRY_QUARIS_NCC_IsAnyPartyMemberCombatantAliveExcept(_Character)
 THEN
 DB_NOOP(1);
 EXITSECTION

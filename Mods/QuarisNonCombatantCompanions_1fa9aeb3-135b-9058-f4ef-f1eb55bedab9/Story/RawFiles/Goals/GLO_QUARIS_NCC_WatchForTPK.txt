@@ -6,12 +6,12 @@ KBSECTION
 IF
 Died(_Character)
 AND
-NOT QRY_QUARIS_NCC_IsAnyPartyMemberCombatantAlive()
+NOT QRY_QUARIS_NCC_IsAnyPartyMemberCombatantAliveExcept(_Character)
 THEN
 PROC_QUARIS_NCC_ShowGameOverMenuForTpk();
 
 QRY
-QRY_QUARIS_NCC_IsAnyPartyMemberCombatantAlive()
+QRY_QUARIS_NCC_IsAnyPartyMemberCombatantAliveExcept((CHARACTER)_Character)
 AND
 DB_PartyMembers(_PartyMember)
 AND
@@ -22,6 +22,8 @@ AND
 IsSummon(_PartyMember, 0)
 AND
 IsPartyFollower(_PartyMember, 0)
+AND
+_PartyMember != _Character
 THEN
 DB_NOOP(1);
 
