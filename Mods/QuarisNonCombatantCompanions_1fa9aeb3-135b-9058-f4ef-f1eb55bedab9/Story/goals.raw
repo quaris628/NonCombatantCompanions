@@ -518852,14 +518852,34 @@ Goal(860)
 	KB
 	{
 		// Determine where noncombatants should go after combat:
-		// If noncombatant grouped with the host avatar, go to host avatar
-		// If noncombatant grouped with one or more avatars and none are the host, pick any grouped avatar to go to
-		// If noncombatant grouped with only non-avatar combatants, pick any grouped combatant to go to
-		// If noncombatant not grouped with any combatants, stay where they were before combat (but still move a little bit to avoid harmful surfaces if needed)
+		// If noncombatant grouped with someone controlled by a player, then go to them
+		// If noncombatant is not grouped with any player-controlled characters, and is grouped with the host avatar, then go to host avatar
+		// If noncombatant is not grouped with any player-controlled characters, is grouped with one or more avatars and none are the host, then go to any grouped avatar
+		// If noncombatant is not grouped with any player-controlled characters, and is grouped with only non-avatar combatants, then go to any grouped combatant
+		// If noncombatant is not grouped with any player-controlled characters, and is not grouped with any combatants, then go to themselves (this will still move them a little bit to avoid harmful surfaces, if needed)
 		
 		// host avatar
 		QRY
 		QRY_QUARIS_NCC_GetTargetForMovingNoncombatantOnStage((CHARACTER)_Noncombatant)
+		AND
+		QRY_OnlyOnce_Reset("QUARIS_NCC_GetTargetForMovingNoncombatantOnstage_PartyMemberControlledByPlayer")
+		AND
+		DB_PartyMembers(_PartyMember)
+		AND
+		IsControlled(_PartyMember, 1)
+		AND
+		InSamePartyGroup(_Noncombatant, _PartyMember, 1)
+		AND
+		QRY_OnlyOnce("QUARIS_NCC_GetTargetForMovingNoncombatantOnstage_PartyMemberControlledByPlayer")
+		THEN
+		DB_QUARIS_NCC_TargetForMovingNoncombatantOnStage(_Noncombatant, _PartyMember);
+		DebugLog("QRY_QUARIS_NCC_GetTargetForMovingNoncombatantOnStage returning player-controlled party member");
+		
+		// host avatar
+		QRY
+		QRY_QUARIS_NCC_GetTargetForMovingNoncombatantOnStage((CHARACTER)_Noncombatant)
+		AND
+		NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
 		AND
 		GetHostCharacter(_HostAvatar)
 		AND
@@ -518873,6 +518893,8 @@ Goal(860)
 		QRY_QUARIS_NCC_GetTargetForMovingNoncombatantOnStage((CHARACTER)_Noncombatant)
 		AND
 		QRY_OnlyOnce_Reset("QUARIS_NCC_GetTargetForMovingNoncombatantOnstage_NonHostAvatars")
+		AND
+		NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
 		AND
 		GetHostCharacter(_HostCharacter)
 		AND
@@ -518893,6 +518915,8 @@ Goal(860)
 		AND
 		QRY_OnlyOnce_Reset("QUARIS_NCC_GetTargetForMovingNoncombatantOnstage_NonAvatarCompanions")
 		AND
+		NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
+		AND
 		NOT QRY_QUARIS_NCC_IsGroupedWithAnyAvatar(_Noncombatant)
 		AND
 		DB_PartyMembers(_PartyMembers)
@@ -518909,6 +518933,8 @@ Goal(860)
 		// myself
 		QRY
 		QRY_QUARIS_NCC_GetTargetForMovingNoncombatantOnStage((CHARACTER)_Noncombatant)
+		AND
+		NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
 		AND
 		DB_PartyMembers(_PartyMembers)
 		AND
@@ -518937,6 +518963,19 @@ Goal(860)
 		DB_Avatars(_Avatar)
 		AND
 		InSamePartyGroup(_Character, _Avatar, 1)
+		THEN
+		DB_NOOP(1);
+		
+		// is character grouped with any party member controlled by a player?
+		
+		QRY
+		QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer((CHARACTER)_Character)
+		AND
+		DB_PartyMembers(_PartyMember)
+		AND
+		IsControlled(_PartyMember, 1)
+		AND
+		InSamePartyGroup(_Character, _PartyMember, 1)
 		THEN
 		DB_NOOP(1);
 	}
