@@ -6,7 +6,7 @@
         <field name="UUID" type="IdTableFieldDefinition" value="664144b5-adf6-4b66-8f04-4846ed7ea46c" />
         <field name="Name" type="NameTableFieldDefinition" value="QUARIS_NCC_IS_NONCOMBATANT_MAIN" />
         <field name="Using" type="BaseClassTableFieldDefinition" value="66f8a7c5-4217-4d87-8d52-e26e33dde5a0" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableCombatlog" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableCombatlog;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
         <field name="StackId" type="StringTableFieldDefinition" value="QUARIS_NCC_IS_NONCOMBATANT_MAIN" />
       </fields>
     </stat_object>
@@ -14,14 +14,14 @@
       <fields>
         <field name="UUID" type="IdTableFieldDefinition" value="f27e248f-2ab6-499d-b8e2-bed856658de1" />
         <field name="Name" type="NameTableFieldDefinition" value="QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_ADD" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
       </fields>
     </stat_object>
     <stat_object is_substat="false">
       <fields>
         <field name="UUID" type="IdTableFieldDefinition" value="cf4cd246-6a34-45b6-a827-dba1006c93ec" />
         <field name="Name" type="NameTableFieldDefinition" value="QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_REMOVE" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
       </fields>
     </stat_object>
     <stat_object is_substat="false">
@@ -38,7 +38,7 @@
         <field name="UUID" type="IdTableFieldDefinition" value="e0bae948-32c2-4917-89d4-f1ffbfcff60a" />
         <field name="Name" type="NameTableFieldDefinition" value="QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL" />
         <field name="Using" type="BaseClassTableFieldDefinition" value="66f8a7c5-4217-4d87-8d52-e26e33dde5a0" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisablePortraitIndicator" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisablePortraitIndicator;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
       </fields>
     </stat_object>
     <stat_object is_substat="false">
@@ -48,7 +48,7 @@
         <field name="DisplayName" type="TranslatedStringTableFieldDefinition" handle="h2129014bgf42ag177dg5e2bg8ed3bca963f7" version="4" />
         <field name="Description" type="TranslatedStringTableFieldDefinition" handle="hcc68e71egafd0g0f7fgaab1g66afdd9b2deb" version="4" />
         <field name="Icon" type="StringTableFieldDefinition" value="Spell_Abjuration_MagicCircle" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
         <field name="StackId" type="StringTableFieldDefinition" value="QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR" />
       </fields>
     </stat_object>
@@ -56,14 +56,14 @@
       <fields>
         <field name="UUID" type="IdTableFieldDefinition" value="0cf2ea15-85fd-4384-8ef7-c609ae0bf25a" />
         <field name="Name" type="NameTableFieldDefinition" value="QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_HIDDEN_TECHNICAL_ADD" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
       </fields>
     </stat_object>
     <stat_object is_substat="false">
       <fields>
         <field name="UUID" type="IdTableFieldDefinition" value="8a633a66-1edd-4f1f-bb59-38d42c65e744" />
         <field name="Name" type="NameTableFieldDefinition" value="QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_HIDDEN_TECHNICAL_REMOVE" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
       </fields>
     </stat_object>
     <stat_object is_substat="false">
@@ -73,7 +73,7 @@
         <field name="DisplayName" type="TranslatedStringTableFieldDefinition" handle="h7c8b9c4cgb9adg2fdag4cbcg9737faa30721" version="2" />
         <field name="Icon" type="StringTableFieldDefinition" value="Spell_Abjuration_MagicCircle_Elemental" />
         <field name="StackId" type="StringTableFieldDefinition" value="QUARIS_NCC_IS_OFFSTAGE_NONCOMBATANT_VISUAL_INDICATOR" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
       </fields>
     </stat_object>
     <stat_object is_substat="false">
@@ -85,7 +85,7 @@
         <field name="Icon" type="StringTableFieldDefinition" value="Spell_Transmutation_Blink_Dismiss" />
         <field name="StackId" type="StringTableFieldDefinition" value="QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR" />
         <field name="TickType" type="EnumerationTableFieldDefinition" value="StartTurn" enumeration_type_name="TickType" version="1" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
       </fields>
     </stat_object>
     <stat_object is_substat="false">
@@ -93,14 +93,14 @@
         <field name="UUID" type="IdTableFieldDefinition" value="0f0e05fc-a643-48af-b742-9626aab273d8" />
         <field name="Name" type="NameTableFieldDefinition" value="QUARIS_NCC_DISABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL" />
         <field name="StackId" type="StringTableFieldDefinition" value="QUARIS_NCC_DISABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
       </fields>
     </stat_object>
     <stat_object is_substat="false">
       <fields>
         <field name="UUID" type="IdTableFieldDefinition" value="15f06203-2e89-40ad-bc11-4cc314d0b82e" />
         <field name="Name" type="NameTableFieldDefinition" value="QUARIS_NCC_ENABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;DisableCombatlog;DisablePortraitIndicator;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
       </fields>
     </stat_object>
     <stat_object is_substat="false">
@@ -111,7 +111,7 @@
         <field name="Description" type="TranslatedStringTableFieldDefinition" handle="hdb57e676gb260ge75fg3b2bg571e3329b59d" version="1" />
         <field name="Icon" type="StringTableFieldDefinition" value="PassiveFeature_DefensiveDualist" />
         <field name="StackId" type="StringTableFieldDefinition" value="QUARIS_NCC_IS_FORMER_NONCOMBATANT_VISUAL_INDICATOR" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead" enumeration_type_name="StatusPropertyFlags" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
       </fields>
     </stat_object>
   </stat_objects>
