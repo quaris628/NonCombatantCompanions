@@ -8,54 +8,9 @@ KBSECTION
 QRY
 QRY_QUARIS_NCC_IsToggleNoncombatantAllowed((CHARACTER)_Character)
 AND
-// Also see sync enabled/disabled call in script GLO_QUARIS_NCC_WatchCombat
 NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 THEN
 DB_NOOP(1);
-
-PROC
-PROC_QUARIS_NCC_SyncNoncombatantToggleEnabledOrDisabledForAllPartyMembers()
-AND
-DB_PartyMembers(_PartyMember)
-THEN
-PROC_QUARIS_NCC_IfDisallowedDisableNoncombatantToggle(_PartyMember);
-PROC_QUARIS_NCC_IfAllowedEnableNoncombatantToggle(_PartyMember);
-
-PROC
-PROC_QUARIS_NCC_SyncNoncombatantToggleEnabledOrDisabled((CHARACTER)_PartyMember)
-AND
-DB_PartyMembers(_PartyMember)
-THEN
-PROC_QUARIS_NCC_IfDisallowedDisableNoncombatantToggle(_PartyMember);
-PROC_QUARIS_NCC_IfAllowedEnableNoncombatantToggle(_PartyMember);
-
-PROC
-PROC_QUARIS_NCC_IfDisallowedDisableNoncombatantToggle((CHARACTER)_PartyMember)
-AND
-NOT QRY_QUARIS_NCC_IsToggleNoncombatantAllowed(_PartyMember)
-AND
-HasPassive(_PartyMember, "QUARIS_NCC_IsNoncombatantToggle", 1)
-THEN
-ApplyStatus(_PartyMember, "QUARIS_NCC_DISABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL", -1.0);
-
-PROC
-PROC_QUARIS_NCC_IfAllowedEnableNoncombatantToggle((CHARACTER)_PartyMember)
-AND
-QRY_QUARIS_NCC_IsToggleNoncombatantAllowed(_PartyMember)
-AND
-HasAppliedStatus(_PartyMember, "QUARIS_NCC_DISABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL", 1)
-THEN
-RemoveStatus(_PartyMember, "QUARIS_NCC_DISABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL");
-// Having OnStatusRemove in EnabledContext doesn't trigger the toggle re-enabling for some reason,
-// but applying an empty status (to trigger OnStatusApplied) does trigger the toggle re-enabling
-// so keep doing this as a workaround
-ApplyStatus(_PartyMember, "QUARIS_NCC_ENABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL", 0.1);
-RealtimeObjectTimerLaunch(_PartyMember, "QUARIS_NCC_ENABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL_RemoveDelay", 0);
-
-IF
-ObjectTimerFinished(_PartyMember, "QUARIS_NCC_ENABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL_RemoveDelay")
-THEN
-RemoveStatus(_PartyMember, "QUARIS_NCC_ENABLE_NONCOMBATANT_TOGGLE_HIDDEN_TECHNICAL");
 EXITSECTION
 
 ENDEXITSECTION

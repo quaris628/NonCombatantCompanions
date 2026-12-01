@@ -41,7 +41,6 @@ AND
 NOT QRY_QUARIS_NCC_IsAvatar(_PartyMember)
 THEN
 PROC_QUARIS_NCC_GiveIsNoncombatantToggleIfNotPresent(_PartyMember);
-PROC_QUARIS_NCC_SyncNoncombatantToggleEnabledOrDisabled(_PartyMember);
 
 // Give toggle
 
