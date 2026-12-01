@@ -21,6 +21,29 @@ THEN
 ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR", -1.0);
 
 // Moving back on-stage doesn't need any special handling; the status will never be present
+
+// Dialog ends => give status
+
+IF
+DialogEnded(_, _DialogID)
+AND
+DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+AND
+// I think this is necessary, in case the dialog is with a companion who's at camp (and not an active party member)?
+DB_PartyMembers(_PartyMember)
+AND
+DB_DialogPlayers(_DialogID, _PartyMember, _)
+AND
+IsSummon(_PartyMember, 0)
+AND
+IsPartyFollower(_PartyMember, 0)
+THEN
+RealtimeObjectTimerLaunch(_PartyMember, "QUARIS_NCC_OffstageNoncombatantPersistForceOffstageStatusAfterDialog_Delay", 0);
+
+IF
+ObjectTimerFinished(_Object, "QUARIS_NCC_OffstageNoncombatantPersistForceOffstageStatusAfterDialog_Delay")
+THEN
+ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR", -1.0);
 EXITSECTION
 
 ENDEXITSECTION

@@ -520991,36 +520991,8 @@ Goal(870)
 	{
 	}
 }
-Goal(871).Title("GLO_QUARIS_NCC_Persist1NoncombatantThruStageTransitions");
+Goal(871).Title("GLO_QUARIS_NCC_PersistForceOffStageThruStageTransitions");
 Goal(871)
-{
-	INIT
-	{
-	}
-	KB
-	{
-		// Handle syncing/displaying noncombatant status while off-stage
-		
-		// Move off-stage => give status
-		
-		IF
-		WentOnStage(_Object, 0)
-		AND
-		QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Object)
-		THEN
-		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
-		// Piggyback the is-offstage-noncombatant status here,
-		// so that it's applied after the is-noncombatant status regardless of script names
-		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_OFFSTAGE_NONCOMBATANT_VISUAL_INDICATOR", -1.0);
-		
-		// Moving back on-stage doesn't need any special handling; the noncombatant status just persists on its own
-	}
-	EXIT
-	{
-	}
-}
-Goal(872).Title("GLO_QUARIS_NCC_Persist2ForceOffStageThruStageTransitions");
-Goal(872)
 {
 	INIT
 	{
@@ -521045,13 +521017,36 @@ Goal(872)
 		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR", -1.0);
 		
 		// Moving back on-stage doesn't need any special handling; the status will never be present
+		
+		// Dialog ends => give status
+		
+		IF
+		DialogEnded(_, _DialogID)
+		AND
+		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+		AND
+		// I think this is necessary, in case the dialog is with a companion who's at camp (and not an active party member)?
+		DB_PartyMembers(_PartyMember)
+		AND
+		DB_DialogPlayers(_DialogID, _PartyMember, _)
+		AND
+		IsSummon(_PartyMember, 0)
+		AND
+		IsPartyFollower(_PartyMember, 0)
+		THEN
+		RealtimeObjectTimerLaunch(_PartyMember, "QUARIS_NCC_OffstageNoncombatantPersistForceOffstageStatusAfterDialog_Delay", 0);
+		
+		IF
+		ObjectTimerFinished(_Object, "QUARIS_NCC_OffstageNoncombatantPersistForceOffstageStatusAfterDialog_Delay")
+		THEN
+		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR", -1.0);
 	}
 	EXIT
 	{
 	}
 }
-Goal(873).Title("GLO_QUARIS_NCC_Persist3HidingThruStageTransitions");
-Goal(873)
+Goal(872).Title("GLO_QUARIS_NCC_PersistHidingThruStageTransitions");
+Goal(872)
 {
 	INIT
 	{
@@ -521082,6 +521077,22 @@ Goal(873)
 		ApplyStatus((CHARACTER)_Object, "SNEAKING", -1.0);
 		ApplyStatus((CHARACTER)_Object, "SNEAKING", -1.0);
 		
+		// Dialog ends => persist hiding
+		IF
+		DialogEnded(_, _DialogID)
+		AND
+		DB_QUARIS_NCC_OffstageNoncombatantIsHiding(_PartyMember)
+		AND
+		DB_DialogPlayers(_DialogID, _PartyMember, _)
+		THEN
+		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
+		RealtimeObjectTimerLaunch(_PartyMember, "QUARIS_NCC_OffstageNoncombatantHideAfterDialog_Delay", 0);
+		
+		IF
+		ObjectTimerFinished(_Object, "QUARIS_NCC_OffstageNoncombatantHideAfterDialog_Delay")
+		THEN
+		ApplyStatus((CHARACTER)_Object, "SNEAKING", -1.0);
+		
 		// Noncombatant moves onstage => make their hiding status persist
 		
 		IF
@@ -521091,6 +521102,53 @@ Goal(873)
 		THEN
 		NOT DB_QUARIS_NCC_OffstageNoncombatantIsHiding((CHARACTER)_Object);
 		ApplyStatus((CHARACTER)_Object, "SNEAKING", -1.0);
+	}
+	EXIT
+	{
+	}
+}
+Goal(873).Title("GLO_QUARIS_NCC_PersistNoncombatantThruStageTransitions");
+Goal(873)
+{
+	INIT
+	{
+	}
+	KB
+	{
+		// Handle syncing/displaying noncombatant status while off-stage
+		
+		// Move off-stage => give status
+		
+		IF
+		WentOnStage(_Object, 0)
+		AND
+		QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Object)
+		THEN
+		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
+		// Piggyback the is-offstage-noncombatant status here,
+		// so that it's applied after the is-noncombatant status regardless of script names
+		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_OFFSTAGE_NONCOMBATANT_VISUAL_INDICATOR", -1.0);
+		
+		// Moving back on-stage doesn't need any special handling; the noncombatant status just persists on its own
+		
+		// Dialog ends => give status
+		
+		IF
+		DialogEnded(_, _DialogID)
+		AND
+		DB_DialogPlayers(_DialogID, _Object, _)
+		AND
+		QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Object)
+		THEN
+		RealtimeObjectTimerLaunch((CHARACTER)_Object, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay", 0);
+		
+		IF
+		ObjectTimerFinished(_Object, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay")
+		THEN
+		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
+		// Piggyback the is-offstage-noncombatant status here,
+		// so that it's applied after the is-noncombatant status regardless of script names
+		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_OFFSTAGE_NONCOMBATANT_VISUAL_INDICATOR", -1.0);
 	}
 	EXIT
 	{
