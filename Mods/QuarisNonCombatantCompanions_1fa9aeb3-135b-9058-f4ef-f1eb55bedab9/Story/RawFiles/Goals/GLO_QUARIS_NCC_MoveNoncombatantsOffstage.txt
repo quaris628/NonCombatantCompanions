@@ -26,6 +26,31 @@ PROC_QUARIS_NCC_MoveOffstage((CHARACTER)_PartyMember)
 THEN
 PROC_QUARIS_NCC_SetOffstageNoncombatantIsHiding(_PartyMember);
 SetOnStage(_PartyMember, 0);
+
+// When the game is saved and next reloaded, then party members
+// who were off-stage are on-stage instead (as far as I can tell).
+// So, ensure all off-stage non-combatants are off-stage on level load.
+
+IF
+LevelLoaded(_)
+THEN
+TimerLaunch("QUARIS_NCC_MoveOffstageOnLevelLoaded_InitDelay", 0);
+
+IF
+TimerFinished("QUARIS_NCC_MoveOffstageOnLevelLoaded_InitDelay")
+AND
+DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+AND
+DB_PartyMembers(_PartyMember)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
+THEN
+SetOnStage(_PartyMember, 0);
+ApplyStatus(_PartyMember, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
+// This is not a typo; both ApplyStatus calls actually are necessary.
+// I don't understand why.
+ApplyStatus(_PartyMember, "SNEAKING", -1.0);
+ApplyStatus(_PartyMember, "SNEAKING", -1.0);
 EXITSECTION
 
 ENDEXITSECTION
