@@ -1,0 +1,39 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+IF
+RequestEndTheDaySuccess()
+AND
+DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+THEN
+NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
+DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
+PROC_QUARIS_NCC_SyncToggleForceNoncombatantsOffstage();
+
+PROC
+PROC_QUARIS_NCC_SyncToggleForceNoncombatantsOffstage()
+AND
+QRY_OnlyOnce_Reset("QUARIS_NCC_ForceUntoggleForceNoncombatantsOffstage_OneNotIncapacitatedCombatant")
+AND
+DB_PartyMembers(_PartyMember)
+AND
+NOT QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
+AND
+HasAppliedStatusOfType(_PartyMember, "DOWNED", 0)
+AND
+HasAppliedStatusOfType(_PartyMember, "FEAR", 0)
+AND
+HasAppliedStatusOfType(_PartyMember, "INCAPACITATED", 0)
+AND
+HasAppliedStatusOfType(_PartyMember, "KNOCKED_DOWN", 0)
+AND
+HasAppliedStatusOfType(_PartyMember, "POLYMORPHED", 0)
+AND
+QRY_OnlyOnce("QUARIS_NCC_ForceUntoggleForceNoncombatantsOffstage_OneNotIncapacitatedCombatant")
+THEN
+PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOnAndForceOff(_PartyMember);
+EXITSECTION
+
+ENDEXITSECTION
