@@ -47,7 +47,6 @@ AND
 DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
 THEN
 DB_QUARIS_NCC_NoncombatantsWhoLeftPartyWhileOffstage(_Character);
-RemoveStatus(_Character, "QUARIS_NCC_IS_OFFSTAGE_NONCOMBATANT_VISUAL_INDICATOR");
 ApplyStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR", 6.0);
 EXITSECTION
 

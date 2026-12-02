@@ -32,10 +32,10 @@
                     <attribute id="Author" type="LSString" value="Quaris"/>
                     <attribute id="CharacterCreationLevelName" type="FixedString" value=""/>
                     <attribute id="Description" type="LSString" value="Allows you to make specific companions never join combat. This is mainly meant for pairing with any mod that increases the party&apos;s size, so that extra companions are present for dialogues but combat can remain at a vanilla balance, pace, and size."/>
-                    <attribute id="FileSize" type="uint64" value="20331741"/>
+                    <attribute id="FileSize" type="uint64" value="20331079"/>
                     <attribute id="Folder" type="LSString" value="QuarisNonCombatantCompanions_1fa9aeb3-135b-9058-f4ef-f1eb55bedab9"/>
                     <attribute id="LobbyLevelName" type="FixedString" value=""/>
-                    <attribute id="MD5" type="LSString" value="def48fdebc26481875b6b0a15f0f2e26"/>
+                    <attribute id="MD5" type="LSString" value="b8a27716bbb34a679d3aa6c673fcb2e9"/>
                     <attribute id="MenuLevelName" type="FixedString" value=""/>
                     <attribute id="Name" type="LSString" value="QuarisNonCombatantCompanions"/>
                     <attribute id="NumPlayers" type="uint8" value="4"/>
@@ -43,7 +43,7 @@
                     <attribute id="PublishHandle" type="uint64" value="0"/>
                     <attribute id="StartupLevelName" type="FixedString" value=""/>
                     <attribute id="UUID" type="FixedString" value="1fa9aeb3-135b-9058-f4ef-f1eb55bedab9"/>
-                    <attribute id="Version64" type="int64" value="36028797018963970"/>
+                    <attribute id="Version64" type="int64" value="36028797018963971"/>
                     <children>
                         <node id="PublishVersion">
                             <attribute id="Version64" type="int64" value="144255927718626661"/>
