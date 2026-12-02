@@ -10,7 +10,24 @@ QRY_QUARIS_NCC_IsToggleNoncombatantAllowed((CHARACTER)_Character)
 AND
 NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 AND
-QRY_QUARIS_NCC_IsAnyPartyMemberCombatantAliveExcept(_Character)
+QRY_QUARIS_NCC_IsAnyCombatantNotDefeatedExcept(_Character)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsAnyCombatantNotDefeatedExcept((CHARACTER)_Character)
+AND
+DB_PartyMembers(_PartyMember)
+AND
+NOT QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
+AND
+IsSummon(_PartyMember, 0)
+AND
+IsPartyFollower(_PartyMember, 0)
+AND
+_PartyMember != _Character
+AND
+NOT QRY_GameOver_CharacterWarrantsGameOver(_PartyMember)
 THEN
 DB_NOOP(1);
 EXITSECTION

@@ -38,6 +38,7 @@ AND
 NOT DB_QUARIS_NCC_Noncombatants(_Character)
 THEN
 DB_QUARIS_NCC_Noncombatants(_Character);
+DB_CustomDefeatedState(_Character, "QUARIS_NCC_Noncombatant");
 PROC_QUARIS_NCC_ApplyNoncombatantStatus(_Character);
 PROC_QUARIS_NCC_IfNoncombatantsOffstageMoveOffstage(_Character);
 
@@ -48,6 +49,7 @@ AND
 DB_QUARIS_NCC_Noncombatants(_Character)
 THEN
 NOT DB_QUARIS_NCC_Noncombatants(_Character);
+NOT DB_CustomDefeatedState(_Character, "QUARIS_NCC_Noncombatant");
 PROC_QUARIS_NCC_RemoveNoncombatantStatus(_Character);
 
 // Temporarily "retire" a noncombatant (died or left party)
