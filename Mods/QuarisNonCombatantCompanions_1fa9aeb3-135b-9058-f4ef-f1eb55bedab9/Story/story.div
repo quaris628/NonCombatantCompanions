@@ -520942,11 +520942,7 @@ Goal(869)
 		QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
 		THEN
 		SetOnStage(_PartyMember, 0);
-		ApplyStatus(_PartyMember, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
-		// This is not a typo; both ApplyStatus calls actually are necessary.
-		// I don't understand why.
-		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
-		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
+		RemoveStatus(_PartyMember, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR");
 	}
 	EXIT
 	{
