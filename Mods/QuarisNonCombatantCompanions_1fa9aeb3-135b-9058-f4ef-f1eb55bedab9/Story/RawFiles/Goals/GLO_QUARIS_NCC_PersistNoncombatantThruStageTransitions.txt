@@ -15,22 +15,6 @@ THEN
 ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
 
 // Moving back on-stage doesn't need any special handling; the noncombatant status just persists on its own
-
-// Dialog ends => give status
-
-IF
-DialogEnded(_, _DialogID)
-AND
-DB_DialogPlayers(_DialogID, _Object, _)
-AND
-QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Object)
-THEN
-RealtimeObjectTimerLaunch((CHARACTER)_Object, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay", 0);
-
-IF
-ObjectTimerFinished(_Object, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay")
-THEN
-ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
 EXITSECTION
 
 ENDEXITSECTION
