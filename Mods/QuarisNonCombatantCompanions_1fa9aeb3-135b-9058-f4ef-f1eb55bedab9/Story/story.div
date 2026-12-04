@@ -521026,7 +521026,7 @@ Goal(870)
 	{
 	}
 }
-Goal(871).Title("GLO_QUARIS_NCC_PersistHidingThruDialogueWhileOffstage");
+Goal(871).Title("GLO_QUARIS_NCC_PersistHidingThruDialog");
 Goal(871)
 {
 	INIT
@@ -521034,7 +521034,13 @@ Goal(871)
 	}
 	KB
 	{
-		// Dialog ends => persist hiding
+		
+		// I haven't been able to get hiding to persist when a dialog starts.
+		// I don't know why.
+		// The status should still be re-synced when dialog ends, at least.
+		
+		// Dialog ends => give status
+		
 		IF
 		DialogEnded(_, _DialogID)
 		AND
@@ -521042,7 +521048,6 @@ Goal(871)
 		AND
 		DB_DialogPlayers(_DialogID, _PartyMember, _)
 		THEN
-		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
 		RealtimeObjectTimerLaunch(_PartyMember, "QUARIS_NCC_OffstageNoncombatantHideAfterDialog_Delay", 0);
 		
 		IF
@@ -521100,7 +521105,7 @@ Goal(872)
 	{
 	}
 }
-Goal(873).Title("GLO_QUARIS_NCC_PersistNoncombatantThruDialogueWhileOffstage");
+Goal(873).Title("GLO_QUARIS_NCC_PersistNoncombatantThruDialog");
 Goal(873)
 {
 	INIT
@@ -521108,10 +521113,26 @@ Goal(873)
 	}
 	KB
 	{
+		
+		// Dialog starts => give status
+		
+		IF
+		DialogStarted(_, _DialogID)
+		AND
+		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		AND
+		DB_DialogPlayers(_DialogID, _Object, _)
+		AND
+		QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Object)
+		THEN
+		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
+		
 		// Dialog ends => give status
 		
 		IF
 		DialogEnded(_, _DialogID)
+		AND
+		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
 		AND
 		DB_DialogPlayers(_DialogID, _Object, _)
 		AND

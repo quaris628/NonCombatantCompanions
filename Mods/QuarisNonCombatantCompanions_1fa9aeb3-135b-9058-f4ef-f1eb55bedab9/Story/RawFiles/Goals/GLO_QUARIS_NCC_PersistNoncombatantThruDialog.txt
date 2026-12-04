@@ -4,10 +4,25 @@ INITSECTION
 
 KBSECTION
 
+// Dialog starts => give status
+
+IF
+DialogStarted(_, _DialogID)
+AND
+DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+AND
+DB_DialogPlayers(_DialogID, _Object, _)
+AND
+QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Object)
+THEN
+ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
+
 // Dialog ends => give status
 
 IF
 DialogEnded(_, _DialogID)
+AND
+DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
 AND
 DB_DialogPlayers(_DialogID, _Object, _)
 AND
