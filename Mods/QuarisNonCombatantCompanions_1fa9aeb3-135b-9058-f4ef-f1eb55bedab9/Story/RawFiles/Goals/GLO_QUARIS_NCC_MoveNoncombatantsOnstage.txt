@@ -44,7 +44,7 @@ PROC_QUARIS_NCC_MoveOnstage((CHARACTER)_Summon);
 PROC
 PROC_QUARIS_NCC_MoveOnstage((CHARACTER)_Character)
 THEN
-SetOnStage(_Character, 1);
+PROC_SetOnStage(_Character, 1);
 ApplyStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR", 6.0);
 PROC_QUARIS_NCC_HandleKnockedDownBugAfterMovingBackOnstage(_Character);
 
