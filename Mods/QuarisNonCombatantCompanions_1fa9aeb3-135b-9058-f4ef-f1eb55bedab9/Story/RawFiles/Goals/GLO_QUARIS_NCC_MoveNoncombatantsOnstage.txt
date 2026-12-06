@@ -30,19 +30,20 @@ PROC_SetOnStage(_Character, 1);
 ApplyStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR", 6.0);
 PROC_QUARIS_NCC_HandleKnockedDownBugAfterMovingBackOnstage(_Character);
 
-PROC
-PROC_QUARIS_NCC_HandleKnockedDownBugAfterMovingBackOnstage((CHARACTER)_Character)
-THEN
 // Fix to a softlock: When KnockedDown/Incapacitated/etc statuses are removed by
 // moving off-stage then that character's hotbar would remain permanently disabled.
 // But adding and (ideally very quickly) removing a hotbar-disabling status after
 // moving back on-stage seems to un-disable the hotbar, preventing the softlock.
+PROC
+PROC_QUARIS_NCC_HandleKnockedDownBugAfterMovingBackOnstage((CHARACTER)_Character)
+THEN
 RemoveStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN");
-// Keep duration longer than or equal to 0.1 seconds
-// b/c when I tested with durations shorter than 0.1, the status didn't seem to apply at all
-ApplyStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN", 0.1);
-DebugText(_Character, "ApplyStatus QUARIS_NCC_EMPTY_KNOCKED_DOWN");
-RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay", 1);
+// Keep duration longer than or equal to 1.0 seconds
+// When I tested with durations shorter than 0.1, the status didn't seem to apply at all
+// When I tested with durations shorter than 1.0, the status sometimes applied, but sometimes didn't
+ApplyStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN", 1.0);
+RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay");
+RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay", 1000);
 
 IF
 ObjectTimerFinished(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay")
