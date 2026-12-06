@@ -1,0 +1,60 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// While noncombatants are offstage, move them to their followees, mostly continuously
+
+// Every ~2 seconds => move
+IF
+TimerFinished("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer")
+AND
+DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+THEN
+PROC_QUARIS_NCC_MoveNoncombatantsToFollowees();
+TimerLaunch("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer", 2000);
+
+// After level loaded and noncombatants off-stage => start the above timer
+IF
+LevelLoaded(_)
+AND
+DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+THEN
+TimerLaunch("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer", 0);
+
+// After noncombatants moved off-stage => move and start the above timer
+PROC
+PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue()
+THEN
+PROC_QUARIS_NCC_MoveNoncombatantsToFollowees();
+TimerLaunch("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer", 2000);
+
+// After noncombatants moved on-stage => stop the above timer
+PROC
+PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse()
+THEN
+TimerCancel("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer");
+
+// After a party member teleports => move
+IF
+Teleported(_Character, _, _, _, _, _, _, _, _)
+AND
+DB_PartyMembers(_Character)
+AND
+NOT QRY_QUARIS_NCC_IsNoncombatant(_Character)
+THEN
+PROC_QUARIS_NCC_MoveNoncombatantsToFollowees();
+
+// Before a dialogue starts (ish; I don't think this will catch all dialogues?) => move
+IF
+DialogStartRequested(_, _)
+AND
+DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+THEN
+PROC_QUARIS_NCC_MoveNoncombatantsToFollowees();
+
+// I'd like to also trigger moving when one turn in turn-based mode has passed,
+// but I can't find an event to listen to in order to do this.
+EXITSECTION
+
+ENDEXITSECTION
