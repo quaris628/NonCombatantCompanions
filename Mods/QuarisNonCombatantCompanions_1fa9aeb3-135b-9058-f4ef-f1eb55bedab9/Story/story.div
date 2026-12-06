@@ -520194,6 +520194,7 @@ Goal(859)
 		THEN
 		NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 		DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
+		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue();
 		
 		PROC
 		PROC_QUARIS_NCC_OnCombatEndedSyncAreNoncombatantsOffstage()
@@ -520204,6 +520205,7 @@ Goal(859)
 		THEN
 		NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
 		DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
+		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse();
 		
 		IF
 		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
@@ -520214,6 +520216,7 @@ Goal(859)
 		THEN
 		NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
 		DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
+		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse();
 		
 		IF
 		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
@@ -520222,6 +520225,7 @@ Goal(859)
 		THEN
 		NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 		DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
+		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue();
 	}
 	EXIT
 	{
@@ -520901,8 +520905,8 @@ Goal(869)
 	{
 		// Move party members off-stage
 		
-		IF
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		PROC
+		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue()
 		AND
 		DB_PartyMembers(_PartyMember)
 		AND
@@ -520957,8 +520961,10 @@ Goal(870)
 	}
 	KB
 	{
-		IF
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(0)
+		// Move party members on-stage
+		
+		PROC
+		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse()
 		AND
 		DB_PartyMembers(_Noncombatant)
 		AND

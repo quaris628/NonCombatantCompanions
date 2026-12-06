@@ -3,8 +3,10 @@ SubGoalCombiner SGC_AND
 INITSECTION
 
 KBSECTION
-IF
-DB_QUARIS_NCC_AreNoncombatantsOffstage(0)
+// Move party members on-stage
+
+PROC
+PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse()
 AND
 DB_PartyMembers(_Noncombatant)
 AND

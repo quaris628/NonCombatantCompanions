@@ -10,6 +10,7 @@ DB_QUARIS_NCC_AreNoncombatantsOffstage(0)
 THEN
 NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
+PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue();
 
 PROC
 PROC_QUARIS_NCC_OnCombatEndedSyncAreNoncombatantsOffstage()
@@ -20,6 +21,7 @@ DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
 THEN
 NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
 DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
+PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse();
 
 IF
 DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
@@ -30,6 +32,7 @@ DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
 THEN
 NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
 DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
+PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse();
 
 IF
 DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
@@ -38,6 +41,7 @@ DB_QUARIS_NCC_AreNoncombatantsOffstage(0)
 THEN
 NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
+PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue();
 EXITSECTION
 
 ENDEXITSECTION

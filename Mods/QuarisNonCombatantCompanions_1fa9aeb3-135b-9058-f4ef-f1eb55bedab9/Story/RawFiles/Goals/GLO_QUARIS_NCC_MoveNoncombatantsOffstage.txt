@@ -5,8 +5,8 @@ INITSECTION
 KBSECTION
 // Move party members off-stage
 
-IF
-DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+PROC
+PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue()
 AND
 DB_PartyMembers(_PartyMember)
 AND
