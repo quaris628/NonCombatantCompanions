@@ -1,0 +1,38 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+PROC
+PROC_QUARIS_NCC_MoveNoncombatantsToFollowees()
+AND
+DB_PartyMembers(_Noncombatant)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_Noncombatant)
+THEN
+PROC_QUARIS_NCC_MoveNoncombatantToFollowee(_Noncombatant);
+
+PROC
+PROC_QUARIS_NCC_MoveNoncombatantToFollowee((CHARACTER)_Noncombatant)
+AND
+QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant(_Noncombatant)
+AND
+DB_QUARIS_NCC_FolloweeForOffstageNoncombatant(_Noncombatant, _FolloweePartyMember)
+AND
+QRY_QUARIS_NCC_CleanupGetFolloweeForOffstageNoncombatant(_Noncombatant)
+AND
+GetPosition(_FolloweePartyMember, _TargetX, _TargetY, _TargetZ)
+AND
+FindValidPosition(_TargetX, _TargetY, _TargetZ, 10.0, _Noncombatant, 1, _ValidX, _ValidY, _ValidZ)
+THEN
+// The last few arguments for this TeleportToPosition call are:
+//  - TeleportLinkedCharacters = 0
+//  - TeleportPartyFollowers = 0
+//  - TeleportSummons = 1
+//  - LeaveCombat = 1
+//  - SnapToGround = 1
+// Note that this will also teleport the character's summons, but not their followers
+TeleportToPosition(_Noncombatant, _ValidX, _ValidY, _ValidZ, "QUARIS_NCC_NoncombatantMovingToFollowee", 0, 0, 1, 1, 1);
+EXITSECTION
+
+ENDEXITSECTION
