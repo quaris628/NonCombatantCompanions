@@ -519246,7 +519246,7 @@ Goal(863)
 	{
 	}
 }
-Goal(864).Title("GLO_QUARIS_NCC_HandleLevelLoad");
+Goal(864).Title("GLO_QUARIS_NCC_HandleLevelLoadUndoMoveOnstage");
 Goal(864)
 {
 	INIT
@@ -519636,12 +519636,11 @@ Goal(871)
 		THEN
 		TimerLaunch("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer", 0);
 		
-		// After noncombatants moved off-stage => move and start the above timer
+		// After noncombatants moved off-stage => start the above timer
 		PROC
 		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue()
 		THEN
-		PROC_QUARIS_NCC_MoveNoncombatantsToFollowees();
-		TimerLaunch("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer", 2000);
+		TimerLaunch("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer", 0);
 		
 		// After noncombatants moved on-stage => stop the above timer
 		PROC
@@ -519649,7 +519648,7 @@ Goal(871)
 		THEN
 		TimerCancel("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer");
 		
-		// After a party member teleports => move
+		// After a party member teleports => move immediately
 		IF
 		Teleported(_Character, _, _, _, _, _, _, _, _)
 		AND
