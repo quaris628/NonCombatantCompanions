@@ -521206,14 +521206,28 @@ Goal(875)
 		// I don't know why.
 		// The status should still be re-synced when dialog ends, at least.
 		
+		
+		IF
+		DialogStarted(_, _DialogID)
+		AND
+		DB_QUARIS_NCC_OffstageNoncombatantIsHiding(_PartyMember)
+		THEN
+		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
+		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
+		RealtimeObjectTimerLaunch(_PartyMember, "QUARIS_NCC_OffstageNoncombatantHideBeforeDialog_Delay", 0);
+		
+		IF
+		ObjectTimerFinished(_Object, "QUARIS_NCC_OffstageNoncombatantHideBeforeDialog_Delay")
+		THEN
+		ApplyStatus((CHARACTER)_Object, "SNEAKING", -1.0);
+		ApplyStatus((CHARACTER)_Object, "SNEAKING", -1.0);
+		
 		// Dialog ends => give status
 		
 		IF
 		DialogEnded(_, _DialogID)
 		AND
 		DB_QUARIS_NCC_OffstageNoncombatantIsHiding(_PartyMember)
-		AND
-		DB_DialogPlayers(_DialogID, _PartyMember, _)
 		THEN
 		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
 		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
