@@ -3,7 +3,6 @@ SubGoalCombiner SGC_AND
 INITSECTION
 
 KBSECTION
-
 // I haven't been able to get hiding to persist when a dialog starts.
 // I don't know why.
 // The status should still be re-synced when dialog ends, at least.
@@ -17,11 +16,14 @@ DB_QUARIS_NCC_OffstageNoncombatantIsHiding(_PartyMember)
 AND
 DB_DialogPlayers(_DialogID, _PartyMember, _)
 THEN
+ApplyStatus(_PartyMember, "SNEAKING", -1.0);
+ApplyStatus(_PartyMember, "SNEAKING", -1.0);
 RealtimeObjectTimerLaunch(_PartyMember, "QUARIS_NCC_OffstageNoncombatantHideAfterDialog_Delay", 0);
 
 IF
 ObjectTimerFinished(_Object, "QUARIS_NCC_OffstageNoncombatantHideAfterDialog_Delay")
 THEN
+ApplyStatus((CHARACTER)_Object, "SNEAKING", -1.0);
 ApplyStatus((CHARACTER)_Object, "SNEAKING", -1.0);
 EXITSECTION
 

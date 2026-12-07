@@ -521215,11 +521215,14 @@ Goal(875)
 		AND
 		DB_DialogPlayers(_DialogID, _PartyMember, _)
 		THEN
+		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
+		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
 		RealtimeObjectTimerLaunch(_PartyMember, "QUARIS_NCC_OffstageNoncombatantHideAfterDialog_Delay", 0);
 		
 		IF
 		ObjectTimerFinished(_Object, "QUARIS_NCC_OffstageNoncombatantHideAfterDialog_Delay")
 		THEN
+		ApplyStatus((CHARACTER)_Object, "SNEAKING", -1.0);
 		ApplyStatus((CHARACTER)_Object, "SNEAKING", -1.0);
 	}
 	EXIT
