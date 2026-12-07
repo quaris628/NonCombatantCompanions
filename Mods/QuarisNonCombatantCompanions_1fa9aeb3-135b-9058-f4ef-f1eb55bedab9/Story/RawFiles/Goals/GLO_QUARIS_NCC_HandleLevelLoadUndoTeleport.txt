@@ -1,0 +1,60 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// When the game is saved and next reloaded, then party members
+// who were off-stage and not grouped with anyone who is on-stage
+// get teleported to someone who is on stage (usually, at least, to avatars).
+// I can't figure out what code triggers this, so just watch for it
+// and undo it immediately after it happens.
+
+IF
+LevelLoaded(_)
+AND
+DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+AND
+DB_PartyMembers(_PartyMember)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
+THEN
+PROC_QUARIS_NCC_SetWeirdTeleportHasYetToBeHandled(_PartyMember);
+
+PROC
+PROC_QUARIS_NCC_UnsolicitedTeleportCalled((CHARACTER)_Character, (REAL)_OldX, (REAL)_OldY, (REAL)_OldZ, (REAL)_NewX, (REAL)_NewY, (REAL)_NewZ)
+AND
+QRY_QUARIS_NCC_IsWeirdTeleportYetToBeHandled(_Character)
+THEN
+PROC_QUARIS_NCC_SetWeirdTeleportWasHandled(_Character);
+// Undo the teleport
+// Note that this will also teleport the character's summons, but not their followers
+PROC_QUARIS_NCC_Teleport(_Character, _OldX, _OldY, _OldZ, 1, 0);
+
+PROC
+PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse()
+AND
+DB_PartyMembers(_PartyMember)
+THEN
+PROC_QUARIS_NCC_SetWeirdTeleportWasHandled(_PartyMember);
+
+// Simple setter/getter wrappers
+
+PROC
+PROC_QUARIS_NCC_SetWeirdTeleportHasYetToBeHandled((CHARACTER)_Character)
+THEN
+RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled", 500);
+
+PROC
+PROC_QUARIS_NCC_SetWeirdTeleportWasHandled((CHARACTER)_Character)
+THEN
+RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled");
+
+QRY
+QRY_QUARIS_NCC_IsWeirdTeleportYetToBeHandled((CHARACTER)_Character)
+AND
+ObjectTimerExists(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled", 1)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION

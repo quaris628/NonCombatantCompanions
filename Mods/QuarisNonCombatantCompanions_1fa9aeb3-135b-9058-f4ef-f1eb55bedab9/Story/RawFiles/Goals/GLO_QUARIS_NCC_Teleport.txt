@@ -1,0 +1,38 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_NCC_TeleportCalled((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, 0.0, 0.0, 0.0);
+KBSECTION
+PROC
+PROC_QUARIS_NCC_Teleport((CHARACTER)_Character, (REAL)_NewX, (REAL)_NewY, (REAL)_NewZ, (INTEGER)_TeleportSummons, (INTEGER)_TeleportPartyFollowers)
+THEN
+DB_QUARIS_NCC_TeleportCalled(_Character, _NewX, _NewY, _NewZ);
+// The last few arguments for this TeleportToPosition call are:
+//  - TeleportLinkedCharacters = 0
+//  - TeleportPartyFollowers = as passed
+//  - TeleportSummons = as passed
+//  - LeaveCombat = 1
+//  - SnapToGround = 1
+TeleportToPosition(_Character, _NewX, _NewY, _NewZ, "QUARIS_NCC_Teleport", 0, _TeleportPartyFollowers, _TeleportSummons, 1, 1);
+
+IF
+Teleported(_Character, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000, _OldX, _OldY, _OldZ, _NewX, _NewY, _NewZ, "Invalid")
+AND
+DB_QUARIS_NCC_TeleportCalled(_Character, _NewX, _NewY, _NewZ)
+THEN
+NOT DB_QUARIS_NCC_TeleportCalled(_Character, _NewX, _NewY, _NewZ);
+
+IF
+Teleported(_Character, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000, _OldX, _OldY, _OldZ, _NewX, _NewY, _NewZ, "Invalid")
+AND
+NOT DB_QUARIS_NCC_TeleportCalled(_Character, _NewX, _NewY, _NewZ)
+THEN
+PROC_QUARIS_NCC_UnsolicitedTeleportCalled(_Character, _OldX, _OldY, _OldZ, _NewX, _NewY, _NewZ);
+
+PROC
+PROC_QUARIS_NCC_UnsolicitedTeleportCalled((CHARACTER)_Character, (REAL)_OldX, (REAL)_OldY, (REAL)_OldZ, (REAL)_NewX, (REAL)_NewY, (REAL)_NewZ)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION

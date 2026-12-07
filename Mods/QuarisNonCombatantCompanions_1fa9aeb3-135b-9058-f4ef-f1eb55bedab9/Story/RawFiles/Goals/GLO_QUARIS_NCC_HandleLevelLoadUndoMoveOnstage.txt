@@ -3,7 +3,6 @@ SubGoalCombiner SGC_AND
 INITSECTION
 
 KBSECTION
-
 // When the game is saved and next reloaded, then party members
 // who were off-stage are on-stage instead (as far as I can tell).
 // So, ensure all off-stage non-combatants are off-stage on level load.

@@ -25,14 +25,8 @@ GetPosition(_FolloweePartyMember, _TargetX, _TargetY, _TargetZ)
 AND
 FindValidPosition(_TargetX, _TargetY, _TargetZ, 10.0, _Noncombatant, 1, _ValidX, _ValidY, _ValidZ)
 THEN
-// The last few arguments for this TeleportToPosition call are:
-//  - TeleportLinkedCharacters = 0
-//  - TeleportPartyFollowers = 0
-//  - TeleportSummons = 1
-//  - LeaveCombat = 1
-//  - SnapToGround = 1
 // Note that this will also teleport the character's summons, but not their followers
-TeleportToPosition(_Noncombatant, _ValidX, _ValidY, _ValidZ, "QUARIS_NCC_NoncombatantMovingToFollowee", 0, 0, 1, 1, 1);
+PROC_QUARIS_NCC_Teleport(_Noncombatant, _ValidX, _ValidY, _ValidZ, 1, 0);
 EXITSECTION
 
 ENDEXITSECTION
