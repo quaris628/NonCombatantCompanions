@@ -519217,16 +519217,6 @@ Goal(863)
 		DB_QUARIS_NCC_OffstageNoncombatantWasNotHidingTemp(_PartyMember)
 		THEN
 		NOT DB_QUARIS_NCC_OffstageNoncombatantWasNotHidingTemp(_PartyMember);
-		PROC_ApplySneakingStatusIfOffstageAndNotAlreadyApplied(_PartyMember);
-		
-		PROC
-		PROC_ApplySneakingStatusIfOffstageAndNotAlreadyApplied((CHARACTER)_PartyMember)
-		AND
-		IsOnStage(_PartyMember, 0)
-		AND
-		HasAppliedStatus(_PartyMember, "SNEAKING", 1)
-		THEN
-		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
 		
 		PROC
 		PROC_QUARIS_NCC_IfOffstageNoncombatantWasHidingSetIsHidingFalse((CHARACTER)_PartyMember)
