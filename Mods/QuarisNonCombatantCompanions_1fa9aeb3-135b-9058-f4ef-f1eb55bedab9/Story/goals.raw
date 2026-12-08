@@ -518869,7 +518869,7 @@ Goal(860)
 {
 	INIT
 	{
-		DB_QUARIS_NCC_FolloweeForOffstageNoncombatant((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+		DB_QUARIS_NCC_NoncombatantAndFollowee((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 	}
 	KB
 	{
@@ -518880,11 +518880,13 @@ Goal(860)
 		// If noncombatant is not grouped with any player-controlled characters, and is grouped with only non-avatar combatants, then go to any grouped combatant
 		// If noncombatant is not grouped with any player-controlled characters, and is not grouped with any combatants, then go to themselves (this will still move them a little bit to avoid harmful surfaces, if needed)
 		
+		// ----- start main query -----
+		
 		// host avatar
 		QRY
-		QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant((CHARACTER)_Noncombatant)
+		QRY_QUARIS_NCC_GetFollowee((CHARACTER)_Noncombatant)
 		AND
-		QRY_OnlyOnce_Reset("QUARIS_NCC_GetFolloweeForOffstageNoncombatant_PartyMemberControlledByPlayer")
+		QRY_OnlyOnce_Reset("QUARIS_NCC_GetFollowee_PartyMemberControlledByPlayer")
 		AND
 		DB_PartyMembers(_PartyMember)
 		AND
@@ -518892,14 +518894,13 @@ Goal(860)
 		AND
 		InSamePartyGroup(_Noncombatant, _PartyMember, 1)
 		AND
-		QRY_OnlyOnce("QUARIS_NCC_GetFolloweeForOffstageNoncombatant_PartyMemberControlledByPlayer")
+		QRY_OnlyOnce("QUARIS_NCC_GetFollowee_PartyMemberControlledByPlayer")
 		THEN
-		DB_QUARIS_NCC_FolloweeForOffstageNoncombatant(_Noncombatant, _PartyMember);
-		DebugLog("QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant returning player-controlled party member");
+		DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _PartyMember);
 		
 		// host avatar
 		QRY
-		QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant((CHARACTER)_Noncombatant)
+		QRY_QUARIS_NCC_GetFollowee((CHARACTER)_Noncombatant)
 		AND
 		NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
 		AND
@@ -518907,14 +518908,13 @@ Goal(860)
 		AND
 		InSamePartyGroup(_Noncombatant, _HostAvatar, 1)
 		THEN
-		DB_QUARIS_NCC_FolloweeForOffstageNoncombatant(_Noncombatant, _HostAvatar);
-		DebugLog("QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant returning host avatar");
+		DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _HostAvatar);
 		
 		// non-host avatars
 		QRY
-		QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant((CHARACTER)_Noncombatant)
+		QRY_QUARIS_NCC_GetFollowee((CHARACTER)_Noncombatant)
 		AND
-		QRY_OnlyOnce_Reset("QUARIS_NCC_GetFolloweeForOffstageNoncombatant_NonHostAvatars")
+		QRY_OnlyOnce_Reset("QUARIS_NCC_GetFollowee_NonHostAvatars")
 		AND
 		NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
 		AND
@@ -518926,16 +518926,15 @@ Goal(860)
 		AND
 		InSamePartyGroup(_Noncombatant, _Avatar, 1)
 		AND
-		QRY_OnlyOnce("QUARIS_NCC_GetFolloweeForOffstageNoncombatant_NonHostAvatars")
+		QRY_OnlyOnce("QUARIS_NCC_GetFollowee_NonHostAvatars")
 		THEN
-		DB_QUARIS_NCC_FolloweeForOffstageNoncombatant(_Noncombatant, _Avatar);
-		DebugLog("QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant returning non-host avatars");
+		DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _Avatar);
 		
 		// non-avatar combatants
 		QRY
-		QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant((CHARACTER)_Noncombatant)
+		QRY_QUARIS_NCC_GetFollowee((CHARACTER)_Noncombatant)
 		AND
-		QRY_OnlyOnce_Reset("QUARIS_NCC_GetFolloweeForOffstageNoncombatant_NonAvatarCompanions")
+		QRY_OnlyOnce_Reset("QUARIS_NCC_GetFollowee_NonAvatarCompanions")
 		AND
 		NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
 		AND
@@ -518947,14 +518946,13 @@ Goal(860)
 		AND
 		NOT QRY_QUARIS_NCC_IsNoncombatant(_PartyMembers)
 		AND
-		QRY_OnlyOnce("QUARIS_NCC_GetFolloweeForOffstageNoncombatant_NonAvatarCompanions")
+		QRY_OnlyOnce("QUARIS_NCC_GetFollowee_NonAvatarCompanions")
 		THEN
-		DB_QUARIS_NCC_FolloweeForOffstageNoncombatant(_Noncombatant, _PartyMembers);
-		DebugLog("QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant returning non-avatar combatants");
+		DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _PartyMembers);
 		
 		// myself
 		QRY
-		QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant((CHARACTER)_Noncombatant)
+		QRY_QUARIS_NCC_GetFollowee((CHARACTER)_Noncombatant)
 		AND
 		NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
 		AND
@@ -518964,18 +518962,10 @@ Goal(860)
 		AND
 		QRY_QUARIS_NCC_IsNoncombatant(_PartyMembers)
 		THEN
-		DB_QUARIS_NCC_FolloweeForOffstageNoncombatant(_Noncombatant, _Noncombatant);
-		DebugLog("QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant returning myself");
+		DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _Noncombatant);
 		
-		// clear the DB used for return values
-		QRY
-		QRY_QUARIS_NCC_CleanupGetFolloweeForOffstageNoncombatant((CHARACTER)_Noncombatant)
-		AND
-		DB_PartyMembers(_PartyMembers)
-		AND
-		InSamePartyGroup(_Noncombatant, _PartyMembers, 1)
-		THEN
-		NOT DB_QUARIS_NCC_FolloweeForOffstageNoncombatant(_Noncombatant, _PartyMembers);
+		// ----- end main query -----
+		// start other functions
 		
 		// is character grouped with any avatar?
 		
@@ -519000,6 +518990,16 @@ Goal(860)
 		InSamePartyGroup(_Character, _PartyMember, 1)
 		THEN
 		DB_NOOP(1);
+		
+		// clear the DB used for return values
+		QRY
+		QRY_QUARIS_NCC_CleanupGetFollowee((CHARACTER)_Noncombatant)
+		AND
+		DB_PartyMembers(_PartyMembers)
+		AND
+		InSamePartyGroup(_Noncombatant, _PartyMembers, 1)
+		THEN
+		NOT DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _PartyMembers);
 	}
 	EXIT
 	{
@@ -519799,11 +519799,11 @@ Goal(874)
 		PROC
 		PROC_QUARIS_NCC_MoveNoncombatantToFollowee((CHARACTER)_Noncombatant)
 		AND
-		QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant(_Noncombatant)
+		QRY_QUARIS_NCC_GetFollowee(_Noncombatant)
 		AND
-		DB_QUARIS_NCC_FolloweeForOffstageNoncombatant(_Noncombatant, _FolloweePartyMember)
+		DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _FolloweePartyMember)
 		AND
-		QRY_QUARIS_NCC_CleanupGetFolloweeForOffstageNoncombatant(_Noncombatant)
+		QRY_QUARIS_NCC_CleanupGetFollowee(_Noncombatant)
 		AND
 		GetPosition(_FolloweePartyMember, _TargetX, _TargetY, _TargetZ)
 		AND

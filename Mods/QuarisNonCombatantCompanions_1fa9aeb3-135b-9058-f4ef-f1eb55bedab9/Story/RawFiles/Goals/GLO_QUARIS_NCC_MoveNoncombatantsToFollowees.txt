@@ -15,11 +15,11 @@ PROC_QUARIS_NCC_MoveNoncombatantToFollowee(_Noncombatant);
 PROC
 PROC_QUARIS_NCC_MoveNoncombatantToFollowee((CHARACTER)_Noncombatant)
 AND
-QRY_QUARIS_NCC_GetFolloweeForOffstageNoncombatant(_Noncombatant)
+QRY_QUARIS_NCC_GetFollowee(_Noncombatant)
 AND
-DB_QUARIS_NCC_FolloweeForOffstageNoncombatant(_Noncombatant, _FolloweePartyMember)
+DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _FolloweePartyMember)
 AND
-QRY_QUARIS_NCC_CleanupGetFolloweeForOffstageNoncombatant(_Noncombatant)
+QRY_QUARIS_NCC_CleanupGetFollowee(_Noncombatant)
 AND
 GetPosition(_FolloweePartyMember, _TargetX, _TargetY, _TargetZ)
 AND
