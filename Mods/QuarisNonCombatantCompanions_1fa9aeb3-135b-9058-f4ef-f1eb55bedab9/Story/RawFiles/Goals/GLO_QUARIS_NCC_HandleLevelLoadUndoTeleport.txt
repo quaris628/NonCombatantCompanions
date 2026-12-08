@@ -31,7 +31,7 @@ PROC_QUARIS_NCC_SetWeirdTeleportWasHandled(_Character);
 PROC_QUARIS_NCC_Teleport(_Character, _OldX, _OldY, _OldZ, 1, 0);
 
 PROC
-PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse()
+PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse()
 AND
 DB_PartyMembers(_PartyMember)
 THEN

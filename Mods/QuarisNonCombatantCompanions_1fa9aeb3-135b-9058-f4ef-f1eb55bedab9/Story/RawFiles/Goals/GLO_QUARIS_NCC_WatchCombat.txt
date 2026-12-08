@@ -10,14 +10,14 @@ CombatStarted(_Combat)
 AND
 QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 THEN
-PROC_QUARIS_NCC_OnCombatStartedSyncAreNoncombatantsOffstage();
+PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted();
 
 IF
 CombatEnded(_Combat)
 AND
 NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 THEN
-PROC_QUARIS_NCC_OnCombatEndedSyncAreNoncombatantsOffstage();
+PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded();
 
 QRY
 QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()

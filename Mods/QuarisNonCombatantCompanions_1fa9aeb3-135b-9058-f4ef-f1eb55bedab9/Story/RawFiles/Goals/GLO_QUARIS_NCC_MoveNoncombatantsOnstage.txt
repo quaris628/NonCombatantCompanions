@@ -6,7 +6,7 @@ KBSECTION
 // Move party members on-stage
 
 PROC
-PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse()
+PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse()
 AND
 DB_PartyMembers(_Noncombatant)
 AND

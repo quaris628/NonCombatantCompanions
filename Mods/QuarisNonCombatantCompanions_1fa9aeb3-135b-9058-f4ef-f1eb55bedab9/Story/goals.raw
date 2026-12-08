@@ -518802,45 +518802,63 @@ Goal(859)
 	}
 	KB
 	{
-		PROC
-		PROC_QUARIS_NCC_OnCombatStartedSyncAreNoncombatantsOffstage()
-		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(0)
-		THEN
-		NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
-		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue();
+		
+		// watch on combat with any party member started/ended
 		
 		PROC
-		PROC_QUARIS_NCC_OnCombatEndedSyncAreNoncombatantsOffstage()
+		PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted()
+		AND
+		NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+		THEN
+		PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue();
+		
+		PROC
+		PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
 		AND
 		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		THEN
-		NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
-		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse();
+		PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse();
+		
+		// watch manual force offstage toggle
 		
 		IF
 		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
 		AND
 		NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		THEN
-		NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
-		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse();
+		PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse();
 		
 		IF
 		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(0)
+		NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+		THEN
+		PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue();
+		
+		// setter/getter wrappers
+		
+		QRY
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+		AND
+		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		THEN
+		DB_NOOP(1);
+		
+		PROC
+		PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue()
 		THEN
 		NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 		DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
-		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue();
+		
+		PROC
+		PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse()
+		THEN
+		NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
+		DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 	}
 	EXIT
 	{
@@ -519305,7 +519323,7 @@ Goal(865)
 		PROC_QUARIS_NCC_Teleport(_Character, _OldX, _OldY, _OldZ, 1, 0);
 		
 		PROC
-		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse()
+		PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse()
 		AND
 		DB_PartyMembers(_PartyMember)
 		THEN
@@ -519627,13 +519645,13 @@ Goal(871)
 		
 		// After noncombatants moved off-stage => start the above timer
 		PROC
-		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue()
+		PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue()
 		THEN
 		TimerLaunch("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer", 0);
 		
 		// After noncombatants moved on-stage => stop the above timer
 		PROC
-		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse()
+		PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse()
 		THEN
 		TimerCancel("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer");
 		
@@ -519673,7 +519691,7 @@ Goal(872)
 		// Move party members off-stage
 		
 		PROC
-		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue()
+		PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue()
 		AND
 		DB_PartyMembers(_PartyMember)
 		AND
@@ -519709,7 +519727,7 @@ Goal(873)
 		// Move party members on-stage
 		
 		PROC
-		PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse()
+		PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse()
 		AND
 		DB_PartyMembers(_Noncombatant)
 		AND
@@ -519971,14 +519989,14 @@ Goal(879)
 		AND
 		QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 		THEN
-		PROC_QUARIS_NCC_OnCombatStartedSyncAreNoncombatantsOffstage();
+		PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted();
 		
 		IF
 		CombatEnded(_Combat)
 		AND
 		NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 		THEN
-		PROC_QUARIS_NCC_OnCombatEndedSyncAreNoncombatantsOffstage();
+		PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded();
 		
 		QRY
 		QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()

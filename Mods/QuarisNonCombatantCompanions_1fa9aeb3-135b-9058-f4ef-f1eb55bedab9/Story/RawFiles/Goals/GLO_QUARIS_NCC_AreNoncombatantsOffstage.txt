@@ -1,0 +1,65 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
+KBSECTION
+
+// watch on combat with any party member started/ended
+
+PROC
+PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted()
+AND
+NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+THEN
+PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue();
+
+PROC
+PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
+AND
+DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
+AND
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+THEN
+PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse();
+
+// watch manual force offstage toggle
+
+IF
+DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
+AND
+NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
+AND
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+THEN
+PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse();
+
+IF
+DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+AND
+NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+THEN
+PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue();
+
+// setter/getter wrappers
+
+QRY
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+AND
+DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+THEN
+DB_NOOP(1);
+
+PROC
+PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue()
+THEN
+NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
+DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
+
+PROC
+PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse()
+THEN
+NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
+DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
+EXITSECTION
+
+ENDEXITSECTION

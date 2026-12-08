@@ -24,13 +24,13 @@ TimerLaunch("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer", 
 
 // After noncombatants moved off-stage => start the above timer
 PROC
-PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToTrue()
+PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue()
 THEN
 TimerLaunch("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer", 0);
 
 // After noncombatants moved on-stage => stop the above timer
 PROC
-PROC_QUARIS_NCC_OnAreNoncombatantsOffstageSetToFalse()
+PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse()
 THEN
 TimerCancel("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer");
 
