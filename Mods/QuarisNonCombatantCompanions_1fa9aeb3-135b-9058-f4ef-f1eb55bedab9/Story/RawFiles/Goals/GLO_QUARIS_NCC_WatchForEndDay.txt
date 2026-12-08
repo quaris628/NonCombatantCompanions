@@ -6,10 +6,9 @@ KBSECTION
 IF
 RequestEndTheDaySuccess()
 AND
-DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 THEN
-NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
-DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
+PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse();
 PROC_QUARIS_NCC_SyncToggleForceNoncombatantsOffstage();
 
 PROC

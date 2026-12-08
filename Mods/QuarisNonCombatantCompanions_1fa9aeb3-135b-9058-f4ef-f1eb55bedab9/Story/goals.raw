@@ -518846,7 +518846,7 @@ Goal(860)
 		PROC
 		PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
+		NOT QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 		AND
 		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		THEN
@@ -518854,8 +518854,8 @@ Goal(860)
 		
 		// watch manual force offstage toggle
 		
-		IF
-		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
+		PROC
+		PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse()
 		AND
 		NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 		AND
@@ -518863,8 +518863,8 @@ Goal(860)
 		THEN
 		PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse();
 		
-		IF
-		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+		PROC
+		PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageTrue()
 		AND
 		NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		THEN
@@ -518875,7 +518875,7 @@ Goal(860)
 		QRY
 		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 		THEN
 		DB_NOOP(1);
 		
@@ -519166,7 +519166,7 @@ Goal(863)
 		AND
 		NOT QRY_QUARIS_NCC_IsCharactersForceOffstageToggleOn(_PartyMember)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 		THEN
 		TogglePassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
 		// Toggling this ^ should also apply QUARIS_NCC_NoncombatantsAreForcedOffstage_HiddenTechnicalAdd
@@ -519177,7 +519177,7 @@ Goal(863)
 		AND
 		QRY_QUARIS_NCC_IsCharactersForceOffstageToggleOn(_PartyMember)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
+		NOT QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 		THEN
 		TogglePassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
 		// Toggling this ^ should also apply QUARIS_NCC_NoncombatantsAreForcedOffstage_HiddenTechnicalRemove
@@ -519188,14 +519188,14 @@ Goal(863)
 		PROC
 		PROC_QUARIS_NCC_SyncForcedOffstageVisualIndicator_ApplyIfOn((CHARACTER)_PartyMember)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 		THEN
 		ApplyStatus(_PartyMember, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR", -1.0);
 		
 		PROC
 		PROC_QUARIS_NCC_SyncForcedOffstageVisualIndicator_RemoveIfOff((CHARACTER)_PartyMember)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
+		NOT QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 		THEN
 		RemoveStatus(_PartyMember, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR");
 	}
@@ -520160,10 +520160,9 @@ Goal(883)
 		IF
 		RequestEndTheDaySuccess()
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 		THEN
-		NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
-		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
+		PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse();
 		PROC_QUARIS_NCC_SyncToggleForceNoncombatantsOffstage();
 		
 		PROC

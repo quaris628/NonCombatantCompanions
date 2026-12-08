@@ -3,7 +3,6 @@ SubGoalCombiner SGC_AND
 INITSECTION
 DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 KBSECTION
-
 // watch on combat with any party member started/ended
 
 PROC
@@ -16,7 +15,7 @@ PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue();
 PROC
 PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
 AND
-DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
+NOT QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 AND
 QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
@@ -24,8 +23,8 @@ PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse();
 
 // watch manual force offstage toggle
 
-IF
-DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
+PROC
+PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse()
 AND
 NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 AND
@@ -33,8 +32,8 @@ QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
 PROC_QUARIS_NCC_SetNoncombatantsOffstageFalse();
 
-IF
-DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+PROC
+PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageTrue()
 AND
 NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
@@ -45,7 +44,7 @@ PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue();
 QRY
 QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 AND
-DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 THEN
 DB_NOOP(1);
 
