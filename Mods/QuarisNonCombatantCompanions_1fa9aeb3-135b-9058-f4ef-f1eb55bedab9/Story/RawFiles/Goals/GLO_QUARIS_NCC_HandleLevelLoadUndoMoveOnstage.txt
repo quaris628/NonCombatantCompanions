@@ -15,7 +15,7 @@ TimerLaunch("QUARIS_NCC_MoveOffstageOnLevelLoaded_InitDelay", 0);
 IF
 TimerFinished("QUARIS_NCC_MoveOffstageOnLevelLoaded_InitDelay")
 AND
-DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 AND
 DB_PartyMembers(_PartyMember)
 AND

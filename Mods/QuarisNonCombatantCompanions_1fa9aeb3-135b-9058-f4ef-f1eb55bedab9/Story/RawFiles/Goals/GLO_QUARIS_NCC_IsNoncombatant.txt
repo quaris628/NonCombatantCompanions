@@ -81,7 +81,7 @@ NOT DB_QUARIS_NCC_NoncombatantsWhoLeftPartyWhileOffstage(_Character);
 PROC
 PROC_QUARIS_NCC_IfNoncombatantsNotOffstageAndNoncombatantLeftPartyWhileOffstageHandleKnockedDownBug((CHARACTER)_Character)
 AND
-DB_QUARIS_NCC_AreNoncombatantsOffstage(0)
+NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 AND
 DB_QUARIS_NCC_NoncombatantsWhoLeftPartyWhileOffstage(_Character)
 THEN

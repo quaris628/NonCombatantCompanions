@@ -11,7 +11,7 @@ CastSpellFailed(_Object, "Shout_Hide", "shout", "", 0)
 AND
 QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Object)
 AND
-DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
 PROC_QUARIS_NCC_IfOffstageNoncombatantHidingRemoveStatus((CHARACTER)_Object);
 PROC_QUARIS_NCC_IfOffstageNoncombatantNotHidingApplyStatus((CHARACTER)_Object);

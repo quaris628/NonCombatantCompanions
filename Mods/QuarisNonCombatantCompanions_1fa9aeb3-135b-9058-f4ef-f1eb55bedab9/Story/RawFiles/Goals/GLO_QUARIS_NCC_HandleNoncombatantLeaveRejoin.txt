@@ -44,7 +44,7 @@ AND
 // This DB *might* be out-of-date by a frame or two? (Afaik?)
 // But it's ok if this check is not airtight; the knocked-down bug can still be
 // remedied by putting the character off-stage and bringing them back again.
-DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
 DB_QUARIS_NCC_NoncombatantsWhoLeftPartyWhileOffstage(_Character);
 ApplyStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR", 6.0);

@@ -519312,7 +519312,7 @@ Goal(865)
 		AND
 		QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Object)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		THEN
 		PROC_QUARIS_NCC_IfOffstageNoncombatantHidingRemoveStatus((CHARACTER)_Object);
 		PROC_QUARIS_NCC_IfOffstageNoncombatantNotHidingApplyStatus((CHARACTER)_Object);
@@ -519389,7 +519389,7 @@ Goal(866)
 		IF
 		TimerFinished("QUARIS_NCC_MoveOffstageOnLevelLoaded_InitDelay")
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		AND
 		DB_PartyMembers(_PartyMember)
 		AND
@@ -519419,7 +519419,7 @@ Goal(867)
 		IF
 		LevelLoaded(_)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		AND
 		DB_PartyMembers(_PartyMember)
 		AND
@@ -519552,7 +519552,7 @@ Goal(869)
 		// This DB *might* be out-of-date by a frame or two? (Afaik?)
 		// But it's ok if this check is not airtight; the knocked-down bug can still be
 		// remedied by putting the character off-stage and bringing them back again.
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		THEN
 		DB_QUARIS_NCC_NoncombatantsWhoLeftPartyWhileOffstage(_Character);
 		ApplyStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR", 6.0);
@@ -519667,7 +519667,7 @@ Goal(871)
 		PROC
 		PROC_QUARIS_NCC_IfNoncombatantsNotOffstageAndNoncombatantLeftPartyWhileOffstageHandleKnockedDownBug((CHARACTER)_Character)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(0)
+		NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		AND
 		DB_QUARIS_NCC_NoncombatantsWhoLeftPartyWhileOffstage(_Character)
 		THEN
@@ -519745,7 +519745,7 @@ Goal(873)
 		IF
 		TimerFinished("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer")
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		THEN
 		PROC_QUARIS_NCC_MoveNoncombatantsToFollowees();
 		TimerLaunch("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer", 2000);
@@ -519754,7 +519754,7 @@ Goal(873)
 		IF
 		LevelLoaded(_)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		THEN
 		TimerLaunch("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer", 0);
 		
@@ -519784,7 +519784,7 @@ Goal(873)
 		IF
 		DialogStartRequested(_, _)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		THEN
 		PROC_QUARIS_NCC_MoveNoncombatantsToFollowees();
 		
@@ -519817,7 +519817,7 @@ Goal(874)
 		PROC
 		PROC_QUARIS_NCC_IfNoncombatantsOffstageMoveOffstage((CHARACTER)_PartyMember)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		THEN
 		PROC_QUARIS_NCC_MoveOffstage(_PartyMember);
 		
@@ -519990,7 +519990,7 @@ Goal(878)
 		IF
 		DialogStarted(_, _DialogID)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		AND
 		DB_DialogPlayers(_DialogID, _Object, _)
 		AND
@@ -520003,7 +520003,7 @@ Goal(878)
 		IF
 		DialogEnded(_, _DialogID)
 		AND
-		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
+		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		AND
 		DB_DialogPlayers(_DialogID, _Object, _)
 		AND
