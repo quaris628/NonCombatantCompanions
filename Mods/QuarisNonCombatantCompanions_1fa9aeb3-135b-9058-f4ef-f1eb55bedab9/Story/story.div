@@ -520276,7 +520276,7 @@ Goal(860)
 		QRY
 		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		AND
-		QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
+		DB_QUARIS_NCC_AreNoncombatantsOffstage(1)
 		THEN
 		DB_NOOP(1);
 		
