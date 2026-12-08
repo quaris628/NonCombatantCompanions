@@ -9,15 +9,19 @@ IF
 CombatStarted(_Combat)
 AND
 QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
+AND
+QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted()
 THEN
-PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted();
+DB_NOOP(1);
 
 IF
 CombatEnded(_Combat)
 AND
 NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
+AND
+QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
 THEN
-PROC_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded();
+DB_NOOP(1);
 
 QRY
 QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
@@ -35,6 +39,17 @@ AND
 // before they are taken off stage in reaction to the combat having started?
 // But we don't want to count that
 NOT QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
+THEN
+DB_NOOP(1);
+
+// Events for other code to hook into
+
+QRY
+QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted()
+THEN
+DB_NOOP(1);
+QRY
+QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
 THEN
 DB_NOOP(1);
 EXITSECTION

@@ -5,8 +5,8 @@ INITSECTION
 KBSECTION
 // Watch events/procs => apply/remove status
 
-PROC
-PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageTrue()
+QRY
+QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue()
 AND
 DB_PartyMembers(_PartyMember)
 THEN
@@ -19,8 +19,8 @@ QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 THEN
 PROC_QUARIS_NCC_ApplyStatusForcedOffstageVisualIndicator(_Character);
 
-PROC
-PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse()
+QRY
+QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageFalse()
 AND
 DB_PartyMembers(_PartyMember)
 THEN
