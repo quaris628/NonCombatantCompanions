@@ -519501,9 +519501,10 @@ Goal(869)
 	{
 		// Watch for noncombatants leaving and rejoining the party
 		
-		// If someone leaves the party, then they might need to enter combat
-		// (E.g.: Laezel or Shadowheart in act 1; or Jaheira, Minsc, and maybe Wyll in act 3).
-		// So remove the non-combatant status whenever someone leaves the party.
+		// If someone leaves the party, then they might need to enter combat.
+		// (E.g.: Laezel or Shadowheart after the nautiloid, or Jaheira, Minsc,
+		// Wyll, and maybe Gale or Karlach in durge playthroughs after orin fight.)
+		// So, remove the non-combatant status whenever someone leaves the party.
 		// If/when the (former) non-combatant rejoins, then restore their non-combatant status.
 		
 		// Note that summons get dismissed upon their owner leaving the party.
@@ -519512,8 +519513,8 @@ Goal(869)
 		
 		// TODO: Add some sort of exception for the Lae'zel romance scene where she fights you?
 		// (Or does she technically leave the party? And so would that already be handled?)
-		// What about Astarion being pulled into cazador's ritual? Same note about leaving the party
-		// Any other exceptions for combat?
+		// What about Astarion being pulled into cazador's ritual? Same note about leaving the party.
+		// Any other exceptions for special combats?
 		
 		IF
 		CharacterLeftParty(_Character)
