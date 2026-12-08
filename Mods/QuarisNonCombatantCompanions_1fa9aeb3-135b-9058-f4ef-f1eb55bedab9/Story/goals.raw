@@ -518793,7 +518793,7 @@ Goal(858)
 	{
 	}
 }
-Goal(859).Title("GLO_QUARIS_NCC_DetermineWhetherCombatantsOffstage");
+Goal(859).Title("GLO_QUARIS_NCC_AreNoncombatantsOffstage");
 Goal(859)
 {
 	INIT
@@ -518802,7 +518802,6 @@ Goal(859)
 	}
 	KB
 	{
-		
 		// watch on combat with any party member started/ended
 		
 		PROC
@@ -518864,7 +518863,7 @@ Goal(859)
 	{
 	}
 }
-Goal(860).Title("GLO_QUARIS_NCC_GetFolloweeForOffstageNoncombatant");
+Goal(860).Title("GLO_QUARIS_NCC_GetFollowee");
 Goal(860)
 {
 	INIT
@@ -519104,8 +519103,6 @@ Goal(861)
 		PROC_QUARIS_NCC_SyncForcedOffstageVisualIndicator_ApplyIfOn((CHARACTER)_PartyMember)
 		AND
 		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
-		AND
-		HasAppliedStatus(_PartyMember, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR", 0)
 		THEN
 		ApplyStatus(_PartyMember, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR", -1.0);
 		
