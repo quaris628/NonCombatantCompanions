@@ -1,8 +1,7 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
-DB_QUARIS_NCC_CharacterHasForceNoncombatantsOffstageToggleOn((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 KBSECTION
 // Watch for when the players manually toggle whether noncombatants are forced off-stage
 
@@ -19,39 +18,22 @@ IF
 StatusApplied(_Object, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_HIDDEN_TECHNICAL_ADD", _, _)
 THEN
 RemoveStatus(_Object, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_HIDDEN_TECHNICAL_ADD");
-DB_QUARIS_NCC_CharacterHasForceNoncombatantsOffstageToggleOn((CHARACTER)_Object);
-NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
-DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
+DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn((CHARACTER)_Object);
+PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageTrue();
 
 IF
 StatusApplied(_Object, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_HIDDEN_TECHNICAL_REMOVE", _, _)
 THEN
 RemoveStatus(_Object, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_HIDDEN_TECHNICAL_REMOVE");
-NOT DB_QUARIS_NCC_CharacterHasForceNoncombatantsOffstageToggleOn((CHARACTER)_Object);
-NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
-DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
+NOT DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn((CHARACTER)_Object);
+PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse();
 
-// Watch flags => give/revoke visual status
-
-IF
-DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+QRY
+QRY_QUARIS_NCC_IsCharactersForceOffstageToggleOn((CHARACTER)_Character)
 AND
-DB_PartyMembers(_PartyMember)
-AND
-IsSummon(_PartyMember, 0)
-AND
-IsPartyFollower(_PartyMember, 0)
-AND
-HasAppliedStatus(_PartyMember, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR", 0)
+DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn(_Character)
 THEN
-ApplyStatus(_PartyMember, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR", -1.0);
-
-IF
-DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
-AND
-DB_PartyMembers(_PartyMember)
-THEN
-RemoveStatus(_PartyMember, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR");
+DB_NOOP(1);
 EXITSECTION
 
 ENDEXITSECTION

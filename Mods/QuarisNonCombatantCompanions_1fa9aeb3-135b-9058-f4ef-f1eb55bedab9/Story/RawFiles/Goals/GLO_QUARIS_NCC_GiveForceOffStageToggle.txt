@@ -63,13 +63,11 @@ AND
 HasPassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle", 0)
 THEN
 AddPassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
-// I believe this would always be not set already, but sync it just in case
-NOT DB_QUARIS_NCC_CharacterHasForceNoncombatantsOffstageToggleOn(_PartyMember);
 
 PROC
 PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOffAndForceOn((CHARACTER)_PartyMember)
 AND
-NOT DB_QUARIS_NCC_CharacterHasForceNoncombatantsOffstageToggleOn(_PartyMember)
+NOT QRY_QUARIS_NCC_IsCharactersForceOffstageToggleOn(_PartyMember)
 AND
 DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
 THEN
@@ -80,7 +78,7 @@ TogglePassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
 PROC
 PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOnAndForceOff((CHARACTER)_PartyMember)
 AND
-DB_QUARIS_NCC_CharacterHasForceNoncombatantsOffstageToggleOn(_PartyMember)
+QRY_QUARIS_NCC_IsCharactersForceOffstageToggleOn(_PartyMember)
 AND
 DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0)
 THEN

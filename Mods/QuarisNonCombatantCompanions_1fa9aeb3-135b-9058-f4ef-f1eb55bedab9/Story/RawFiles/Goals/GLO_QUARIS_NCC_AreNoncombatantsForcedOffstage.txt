@@ -1,0 +1,27 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
+KBSECTION
+
+PROC
+PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageTrue()
+THEN
+NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
+DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
+
+PROC
+PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse()
+THEN
+NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
+DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
+
+QRY
+QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
+AND
+DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION

@@ -1,0 +1,51 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Watch events/procs => apply/remove status
+
+PROC
+PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageTrue()
+AND
+DB_PartyMembers(_PartyMember)
+THEN
+PROC_QUARIS_NCC_ApplyStatusForcedOffstageVisualIndicator(_PartyMember);
+
+IF
+CharacterJoinedParty(_Character)
+AND
+QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
+THEN
+PROC_QUARIS_NCC_ApplyStatusForcedOffstageVisualIndicator(_Character);
+
+PROC
+PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse()
+AND
+DB_PartyMembers(_PartyMember)
+THEN
+PROC_QUARIS_NCC_RemoveStatusForcedOffstageVisualIndicator(_PartyMember);
+
+IF
+CharacterLeftParty(_Character)
+THEN
+PROC_QUARIS_NCC_RemoveStatusForcedOffstageVisualIndicator(_Character);
+
+// setters
+
+PROC
+PROC_QUARIS_NCC_ApplyStatusForcedOffstageVisualIndicator((CHARACTER)_Character)
+AND
+IsSummon(_Character, 0)
+AND
+IsPartyFollower(_Character, 0)
+THEN
+ApplyStatus(_Character, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR", -1.0);
+
+PROC
+PROC_QUARIS_NCC_RemoveStatusForcedOffstageVisualIndicator((CHARACTER)_Character)
+THEN
+RemoveStatus(_Character, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR");
+EXITSECTION
+
+ENDEXITSECTION
