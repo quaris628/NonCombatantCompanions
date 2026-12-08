@@ -25,7 +25,7 @@ PROC
 PROC_QUARIS_NCC_MoveOffstage((CHARACTER)_PartyMember)
 THEN
 PROC_QUARIS_NCC_SetOffstageNoncombatantIsHiding(_PartyMember);
-SetOnStage(_PartyMember, 0);
+PROC_SetOnStage(_PartyMember, 0);
 EXITSECTION
 
 ENDEXITSECTION
