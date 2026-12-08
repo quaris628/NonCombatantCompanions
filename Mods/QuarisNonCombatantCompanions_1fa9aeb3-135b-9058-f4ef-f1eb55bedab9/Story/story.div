@@ -520704,8 +520704,7 @@ Goal(865)
 		PROC_QUARIS_NCC_IfOffstageNoncombatantWasHidingSetIsHidingFalse((CHARACTER)_Object);
 		PROC_QUARIS_NCC_IfOffstageNoncombatantWasNotHidingSetIsHidingTrue((CHARACTER)_Object);
 		NOT DB_QUARIS_NCC_OffstageNoncombatantWasHidingTemp((CHARACTER)_Object);
-		// if DB_QUARIS_NCC_OffstageNoncombatantWasNotHidingTemp was set,
-		// then it gets cleared after a 0-tick delay (see below)
+		NOT DB_QUARIS_NCC_OffstageNoncombatantWasNotHidingTemp((CHARACTER)_Object);
 		
 		PROC
 		PROC_QUARIS_NCC_IfOffstageNoncombatantHidingRemoveStatus((CHARACTER)_PartyMember)
@@ -520723,18 +520722,7 @@ Goal(865)
 		THEN
 		NOT DB_QUARIS_NCC_OffstageNoncombatantWasHidingTemp(_PartyMember);
 		DB_QUARIS_NCC_OffstageNoncombatantWasNotHidingTemp(_PartyMember);
-		// Not a typo; we actually do need both this ApplyStatus call and the one after the 0-tick delay
 		ApplyStatus(_PartyMember, "SNEAKING", -1.0);
-		TimerLaunch("QUARIS_NCC_IfOffstageNoncombatantNotHidingApplyStatus_DelayForSecondApplyStatus", 0);
-		
-		// Timer is essentially cancelled by the temp DBs being toggled again or by character moving on-stage
-		// Therefore, I beleive this is safe from race condition shennanigans
-		IF
-		TimerFinished("QUARIS_NCC_IfOffstageNoncombatantNotHidingApplyStatus_DelayForSecondApplyStatus")
-		AND
-		DB_QUARIS_NCC_OffstageNoncombatantWasNotHidingTemp(_PartyMember)
-		THEN
-		NOT DB_QUARIS_NCC_OffstageNoncombatantWasNotHidingTemp(_PartyMember);
 		
 		PROC
 		PROC_QUARIS_NCC_IfOffstageNoncombatantWasHidingSetIsHidingFalse((CHARACTER)_PartyMember)
