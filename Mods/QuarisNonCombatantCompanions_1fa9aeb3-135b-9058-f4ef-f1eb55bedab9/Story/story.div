@@ -521880,16 +521880,6 @@ Goal(890)
 		AND
 		NOT QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
 		AND
-		HasAppliedStatusOfType(_PartyMember, "DOWNED", 0)
-		AND
-		HasAppliedStatusOfType(_PartyMember, "FEAR", 0)
-		AND
-		HasAppliedStatusOfType(_PartyMember, "INCAPACITATED", 0)
-		AND
-		HasAppliedStatusOfType(_PartyMember, "KNOCKED_DOWN", 0)
-		AND
-		HasAppliedStatusOfType(_PartyMember, "POLYMORPHED", 0)
-		AND
 		QRY_OnlyOnce("QUARIS_NCC_ForceUntoggleForceNoncombatantsOffstage_OneNotIncapacitatedCombatant")
 		THEN
 		PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOnAndForceOff(_PartyMember);
