@@ -520220,11 +520220,13 @@ Goal(884)
 		// Move off-stage => give status
 		
 		IF
+		// Must use WentOnStage to trigger this.
+		// Triggering on QRY_QUARIS_NCC_OnMovedOffstage does NOT work.
 		WentOnStage(_Object, 0)
 		AND
 		QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Object)
 		THEN
-		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
+		PROC_QUARIS_NCC_ApplyNoncombatantStatus_NoCombatLog(_Object);
 		
 		// Moving back on-stage doesn't need any special handling; the noncombatant status just persists on its own
 	}
