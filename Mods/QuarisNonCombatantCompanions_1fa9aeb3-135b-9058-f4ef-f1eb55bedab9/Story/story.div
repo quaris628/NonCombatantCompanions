@@ -520509,7 +520509,7 @@ Goal(862)
 	{
 	}
 }
-Goal(863).Title("GLO_QUARIS_NCC_GiveForceOffStageToggle");
+Goal(863).Title("GLO_QUARIS_NCC_GiveForceOffstageToggle");
 Goal(863)
 {
 	INIT
@@ -520778,8 +520778,67 @@ Goal(867)
 	{
 	}
 }
-Goal(868).Title("GLO_QUARIS_NCC_HandleGroupHide");
+Goal(868).Title("GLO_QUARIS_NCC_GiveUninstallSpell");
 Goal(868)
+{
+	INIT
+	{
+	}
+	KB
+	{
+		// Give to all non-summon and non-follower player characters
+		
+		// Don't just give to avatars, in case all avatars are dead but
+		// a combatant is still alive.
+		// But making it available by default to all summons and followers
+		// seems like it would get in the way more than it would help.
+		
+		IF
+		LevelLoaded(_)
+		THEN
+		TimerLaunch("QUARIS_NCC_GiveUninstallSpell_InitDelay", 0);
+		
+		IF
+		TimerFinished("QUARIS_NCC_GiveUninstallSpell_InitDelay")
+		AND
+		DB_PartyMembers(_Character)
+		THEN
+		PROC_QUARIS_NCC_IfAppropriateGiveUninstallSpell(_Character);
+		
+		IF
+		CharacterJoinedParty(_Character)
+		THEN
+		PROC_QUARIS_NCC_IfAppropriateGiveUninstallSpell(_Character);
+		
+		IF
+		CharacterLeftParty(_Character)
+		THEN
+		PROC_QUARIS_NCC_RemoveUninstallSpell(_Character);
+		
+		// setters
+		
+		PROC
+		PROC_QUARIS_NCC_IfAppropriateGiveUninstallSpell((CHARACTER)_Character)
+		AND
+		IsSummon(_Character, 0)
+		AND
+		IsPartyFollower(_Character, 0)
+		AND
+		HasSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 0)
+		THEN
+		AddSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 1, 0);
+		
+		PROC
+		PROC_QUARIS_NCC_RemoveUninstallSpell((CHARACTER)_Character)
+		THEN
+		RemoveSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 0);
+	}
+	EXIT
+	{
+	}
+}
+Goal(869).Title("GLO_QUARIS_NCC_HandleGroupHide");
+Goal(869)
 {
 	INIT
 	{
@@ -520840,8 +520899,8 @@ Goal(868)
 	{
 	}
 }
-Goal(869).Title("GLO_QUARIS_NCC_HandleKnockedDownBug");
-Goal(869)
+Goal(870).Title("GLO_QUARIS_NCC_HandleKnockedDownBug");
+Goal(870)
 {
 	INIT
 	{
@@ -520900,8 +520959,8 @@ Goal(869)
 	{
 	}
 }
-Goal(870).Title("GLO_QUARIS_NCC_HandleLevelLoadUndoMoveOnstage");
-Goal(870)
+Goal(871).Title("GLO_QUARIS_NCC_HandleLevelLoadUndoMoveOnstage");
+Goal(871)
 {
 	INIT
 	{
@@ -520933,8 +520992,8 @@ Goal(870)
 	{
 	}
 }
-Goal(871).Title("GLO_QUARIS_NCC_HandleLevelLoadUndoTeleport");
-Goal(871)
+Goal(872).Title("GLO_QUARIS_NCC_HandleLevelLoadUndoTeleport");
+Goal(872)
 {
 	INIT
 	{
@@ -520998,8 +521057,8 @@ Goal(871)
 	{
 	}
 }
-Goal(872).Title("GLO_QUARIS_NCC_HandleNoncombatantDeathResurrect");
-Goal(872)
+Goal(873).Title("GLO_QUARIS_NCC_HandleNoncombatantDeathResurrect");
+Goal(873)
 {
 	INIT
 	{
@@ -521033,8 +521092,8 @@ Goal(872)
 	{
 	}
 }
-Goal(873).Title("GLO_QUARIS_NCC_HandleNoncombatantLeaveRejoin");
-Goal(873)
+Goal(874).Title("GLO_QUARIS_NCC_HandleNoncombatantLeaveRejoin");
+Goal(874)
 {
 	INIT
 	{
@@ -521094,8 +521153,8 @@ Goal(873)
 	{
 	}
 }
-Goal(874).Title("GLO_QUARIS_NCC_IsAvatar");
-Goal(874)
+Goal(875).Title("GLO_QUARIS_NCC_IsAvatar");
+Goal(875)
 {
 	INIT
 	{
@@ -521113,8 +521172,8 @@ Goal(874)
 	{
 	}
 }
-Goal(875).Title("GLO_QUARIS_NCC_IsCharactersForceOffstageToggleOn");
-Goal(875)
+Goal(876).Title("GLO_QUARIS_NCC_IsCharactersForceOffstageToggleOn");
+Goal(876)
 {
 	INIT
 	{
@@ -521145,8 +521204,8 @@ Goal(875)
 	{
 	}
 }
-Goal(876).Title("GLO_QUARIS_NCC_IsNoncombatant");
-Goal(876)
+Goal(877).Title("GLO_QUARIS_NCC_IsNoncombatant");
+Goal(877)
 {
 	INIT
 	{
@@ -521232,8 +521291,8 @@ Goal(876)
 	{
 	}
 }
-Goal(877).Title("GLO_QUARIS_NCC_IsOffstageNoncombatantHiding");
-Goal(877)
+Goal(878).Title("GLO_QUARIS_NCC_IsOffstageNoncombatantHiding");
+Goal(878)
 {
 	INIT
 	{
@@ -521264,8 +521323,8 @@ Goal(877)
 	{
 	}
 }
-Goal(878).Title("GLO_QUARIS_NCC_IsToggleNoncombatantAllowed");
-Goal(878)
+Goal(879).Title("GLO_QUARIS_NCC_IsToggleNoncombatantAllowed");
+Goal(879)
 {
 	INIT
 	{
@@ -521304,8 +521363,8 @@ Goal(878)
 	{
 	}
 }
-Goal(879).Title("GLO_QUARIS_NCC_KeepOffstageNoncombatantsNearFollowee");
-Goal(879)
+Goal(880).Title("GLO_QUARIS_NCC_KeepOffstageNoncombatantsNearFollowee");
+Goal(880)
 {
 	INIT
 	{
@@ -521368,8 +521427,8 @@ Goal(879)
 	{
 	}
 }
-Goal(880).Title("GLO_QUARIS_NCC_MoveNoncombatantsOffstage");
-Goal(880)
+Goal(881).Title("GLO_QUARIS_NCC_MoveNoncombatantsOffstage");
+Goal(881)
 {
 	INIT
 	{
@@ -521428,8 +521487,8 @@ Goal(880)
 	{
 	}
 }
-Goal(881).Title("GLO_QUARIS_NCC_MoveNoncombatantsOnstage");
-Goal(881)
+Goal(882).Title("GLO_QUARIS_NCC_MoveNoncombatantsOnstage");
+Goal(882)
 {
 	INIT
 	{
@@ -521482,8 +521541,8 @@ Goal(881)
 	{
 	}
 }
-Goal(882).Title("GLO_QUARIS_NCC_MoveNoncombatantsToFollowees");
-Goal(882)
+Goal(883).Title("GLO_QUARIS_NCC_MoveNoncombatantsToFollowees");
+Goal(883)
 {
 	INIT
 	{
@@ -521519,8 +521578,8 @@ Goal(882)
 	{
 	}
 }
-Goal(883).Title("GLO_QUARIS_NCC_PersistHidingThruStageTransitions");
-Goal(883)
+Goal(884).Title("GLO_QUARIS_NCC_PersistHidingThruStageTransitions");
+Goal(884)
 {
 	INIT
 	{
@@ -521570,8 +521629,8 @@ Goal(883)
 	{
 	}
 }
-Goal(884).Title("GLO_QUARIS_NCC_PersistNoncombatantThruDialog");
-Goal(884)
+Goal(885).Title("GLO_QUARIS_NCC_PersistNoncombatantThruDialog");
+Goal(885)
 {
 	INIT
 	{
@@ -521613,8 +521672,8 @@ Goal(884)
 	{
 	}
 }
-Goal(885).Title("GLO_QUARIS_NCC_PersistNoncombatantThruStageTransitions");
-Goal(885)
+Goal(886).Title("GLO_QUARIS_NCC_PersistNoncombatantThruStageTransitions");
+Goal(886)
 {
 	INIT
 	{
@@ -521640,8 +521699,8 @@ Goal(885)
 	{
 	}
 }
-Goal(886).Title("GLO_QUARIS_NCC_RetireNoncombatants");
-Goal(886)
+Goal(887).Title("GLO_QUARIS_NCC_RetireNoncombatants");
+Goal(887)
 {
 	INIT
 	{
@@ -521693,8 +521752,8 @@ Goal(886)
 	{
 	}
 }
-Goal(887).Title("GLO_QUARIS_NCC_Teleport");
-Goal(887)
+Goal(888).Title("GLO_QUARIS_NCC_Teleport");
+Goal(888)
 {
 	INIT
 	{
@@ -521744,8 +521803,38 @@ Goal(887)
 	{
 	}
 }
-Goal(888).Title("GLO_QUARIS_NCC_WatchCombat");
-Goal(888)
+Goal(889).Title("GLO_QUARIS_NCC_Uninstall");
+Goal(889)
+{
+	INIT
+	{
+	}
+	KB
+	{
+		
+		IF
+		CastSpell(_Caster, "Shout_QUARIS_NCC_Uninstall", "shout", _, _)
+		THEN
+		OpenMessageBoxYesNo((CHARACTER)_Caster, "QUARIS_NCC_PrepareUninstallAreYouSure");
+		
+		IF
+		MessageBoxYesNoClosed(_Caster, "QUARIS_NCC_PrepareUninstallAreYouSure", 1)
+		AND
+		QRY_QUARIS_NCC_OnUninstall()
+		THEN
+		OpenMessageBox(_Caster, "QUARIS_NCC_PrepareUninstallCompleted");
+		
+		QRY
+		QRY_QUARIS_NCC_OnUninstall()
+		THEN
+		DB_NOOP(1);
+	}
+	EXIT
+	{
+	}
+}
+Goal(890).Title("GLO_QUARIS_NCC_WatchCombat");
+Goal(890)
 {
 	INIT
 	{
@@ -521807,8 +521896,8 @@ Goal(888)
 	{
 	}
 }
-Goal(889).Title("GLO_QUARIS_NCC_WatchForceOffstageToggle");
-Goal(889)
+Goal(891).Title("GLO_QUARIS_NCC_WatchForceOffstageToggle");
+Goal(891)
 {
 	INIT
 	{
@@ -521844,8 +521933,8 @@ Goal(889)
 	{
 	}
 }
-Goal(890).Title("GLO_QUARIS_NCC_WatchForEndDay");
-Goal(890)
+Goal(892).Title("GLO_QUARIS_NCC_WatchForEndDay");
+Goal(892)
 {
 	INIT
 	{
@@ -521877,8 +521966,8 @@ Goal(890)
 	{
 	}
 }
-Goal(891).Title("GLO_QUARIS_NCC_WatchNoncombatantToggle");
-Goal(891)
+Goal(893).Title("GLO_QUARIS_NCC_WatchNoncombatantToggle");
+Goal(893)
 {
 	INIT
 	{
@@ -522019,8 +522108,8 @@ Goal(891)
 	{
 	}
 }
-Goal(892).Title("GLO_Quasit_Summon");
-Goal(892)
+Goal(894).Title("GLO_Quasit_Summon");
+Goal(894)
 {
 	INIT
 	{
@@ -522139,8 +522228,8 @@ Goal(892)
 	{
 	}
 }
-Goal(893).Title("GLO_RestorationStation");
-Goal(893)
+Goal(895).Title("GLO_RestorationStation");
+Goal(895)
 {
 	INIT
 	{
@@ -522233,8 +522322,8 @@ Goal(893)
 	{
 	}
 }
-Goal(894).Title("GLO_SafeRomance");
-Goal(894)
+Goal(896).Title("GLO_SafeRomance");
+Goal(896)
 {
 	INIT
 	{
@@ -522403,8 +522492,8 @@ Goal(894)
 	{
 	}
 }
-Goal(895).Title("GLO_SavegamePatchHelpers");
-Goal(895)
+Goal(897).Title("GLO_SavegamePatchHelpers");
+Goal(897)
 {
 	INIT
 	{
@@ -522455,8 +522544,8 @@ Goal(895)
 	{
 	}
 }
-Goal(896).Title("GLO_ScryingEye");
-Goal(896)
+Goal(898).Title("GLO_ScryingEye");
+Goal(898)
 {
 	INIT
 	{
@@ -523111,8 +523200,8 @@ Goal(896)
 	{
 	}
 }
-Goal(897).Title("GLO_SE_Sound");
-Goal(897)
+Goal(899).Title("GLO_SE_Sound");
+Goal(899)
 {
 	INIT
 	{
@@ -523339,8 +523428,8 @@ Goal(897)
 	{
 	}
 }
-Goal(898).Title("GLO_ShortRest");
-Goal(898)
+Goal(900).Title("GLO_ShortRest");
+Goal(900)
 {
 	INIT
 	{
@@ -523400,8 +523489,8 @@ Goal(898)
 	{
 	}
 }
-Goal(899).Title("GLO_Skillchecks");
-Goal(899)
+Goal(901).Title("GLO_Skillchecks");
+Goal(901)
 {
 	INIT
 	{
@@ -524516,8 +524605,8 @@ Goal(899)
 	{
 	}
 }
-Goal(900).Title("GLO_SocietyOfBrilliance");
-Goal(900)
+Goal(902).Title("GLO_SocietyOfBrilliance");
+Goal(902)
 {
 	INIT
 	{
@@ -524554,8 +524643,8 @@ Goal(900)
 	{
 	}
 }
-Goal(901).Title("GLO_Sorcerer");
-Goal(901)
+Goal(903).Title("GLO_Sorcerer");
+Goal(903)
 {
 	INIT
 	{
@@ -524663,8 +524752,8 @@ Goal(901)
 	{
 	}
 }
-Goal(902).Title("GLO_SpeakerSelector");
-Goal(902)
+Goal(904).Title("GLO_SpeakerSelector");
+Goal(904)
 {
 	INIT
 	{
@@ -524968,8 +525057,8 @@ Goal(902)
 	{
 	}
 }
-Goal(903).Title("GLO_SpeakWithDead");
-Goal(903)
+Goal(905).Title("GLO_SpeakWithDead");
+Goal(905)
 {
 	INIT
 	{
@@ -525228,8 +525317,8 @@ Goal(903)
 	{
 	}
 }
-Goal(904).Title("GLO_SpellEvents");
-Goal(904)
+Goal(906).Title("GLO_SpellEvents");
+Goal(906)
 {
 	INIT
 	{
@@ -525256,8 +525345,8 @@ Goal(904)
 	{
 	}
 }
-Goal(905).Title("GLO_Spells");
-Goal(905)
+Goal(907).Title("GLO_Spells");
+Goal(907)
 {
 	INIT
 	{
@@ -526455,8 +526544,8 @@ Goal(905)
 	{
 	}
 }
-Goal(906).Title("GLO_Spells_Banishment");
-Goal(906)
+Goal(908).Title("GLO_Spells_Banishment");
+Goal(908)
 {
 	INIT
 	{
@@ -526488,8 +526577,8 @@ Goal(906)
 	{
 	}
 }
-Goal(907).Title("GLO_Spells_PostEA");
-Goal(907)
+Goal(909).Title("GLO_Spells_PostEA");
+Goal(909)
 {
 	INIT
 	{
@@ -527498,8 +527587,8 @@ Goal(907)
 	{
 	}
 }
-Goal(908).Title("GLO_Spells_RemoveCurse");
-Goal(908)
+Goal(910).Title("GLO_Spells_RemoveCurse");
+Goal(910)
 {
 	INIT
 	{
@@ -527535,8 +527624,8 @@ Goal(908)
 	{
 	}
 }
-Goal(909).Title("GLO_StartupParameters");
-Goal(909)
+Goal(911).Title("GLO_StartupParameters");
+Goal(911)
 {
 	INIT
 	{
@@ -527552,8 +527641,8 @@ Goal(909)
 	{
 	}
 }
-Goal(910).Title("GLO_SteelWatch");
-Goal(910)
+Goal(912).Title("GLO_SteelWatch");
+Goal(912)
 {
 	INIT
 	{
@@ -527919,8 +528008,8 @@ Goal(910)
 	{
 	}
 }
-Goal(911).Title("GLO_StoryStateRestore");
-Goal(911)
+Goal(913).Title("GLO_StoryStateRestore");
+Goal(913)
 {
 	INIT
 	{
@@ -528470,8 +528559,8 @@ Goal(911)
 	{
 	}
 }
-Goal(912).Title("GLO_StoryStateRestoreDefinitions");
-Goal(912)
+Goal(914).Title("GLO_StoryStateRestoreDefinitions");
+Goal(914)
 {
 	INIT
 	{
@@ -528822,8 +528911,8 @@ Goal(912)
 	{
 	}
 }
-Goal(913).Title("GLO_Surrender");
-Goal(913)
+Goal(915).Title("GLO_Surrender");
+Goal(915)
 {
 	INIT
 	{
@@ -529405,8 +529494,8 @@ Goal(913)
 	{
 	}
 }
-Goal(914).Title("GLO_SussurFlowers");
-Goal(914)
+Goal(916).Title("GLO_SussurFlowers");
+Goal(916)
 {
 	INIT
 	{
@@ -529583,8 +529672,8 @@ Goal(914)
 	{
 	}
 }
-Goal(915).Title("GLO_Tadpole");
-Goal(915)
+Goal(917).Title("GLO_Tadpole");
+Goal(917)
 {
 	INIT
 	{
@@ -529919,8 +530008,8 @@ Goal(915)
 	{
 	}
 }
-Goal(916).Title("GLO_Tadpole_PostEA");
-Goal(916)
+Goal(918).Title("GLO_Tadpole_PostEA");
+Goal(918)
 {
 	INIT
 	{
@@ -530893,8 +530982,8 @@ Goal(916)
 	{
 	}
 }
-Goal(917).Title("GLO_TadpoleSharing");
-Goal(917)
+Goal(919).Title("GLO_TadpoleSharing");
+Goal(919)
 {
 	INIT
 	{
@@ -531074,8 +531163,8 @@ Goal(917)
 	{
 	}
 }
-Goal(918).Title("GLO_Test");
-Goal(918)
+Goal(920).Title("GLO_Test");
+Goal(920)
 {
 	INIT
 	{
@@ -531115,8 +531204,8 @@ Goal(918)
 	{
 	}
 }
-Goal(919).Title("GLO_ThrallOfTheAbsolute");
-Goal(919)
+Goal(921).Title("GLO_ThrallOfTheAbsolute");
+Goal(921)
 {
 	INIT
 	{
@@ -531729,8 +531818,8 @@ Goal(919)
 	{
 	}
 }
-Goal(920).Title("GLO_TieflingLeader");
-Goal(920)
+Goal(922).Title("GLO_TieflingLeader");
+Goal(922)
 {
 	INIT
 	{
@@ -531756,8 +531845,8 @@ Goal(920)
 	{
 	}
 }
-Goal(921).Title("GLO_TopicalGreetings");
-Goal(921)
+Goal(923).Title("GLO_TopicalGreetings");
+Goal(923)
 {
 	INIT
 	{
@@ -531962,8 +532051,8 @@ Goal(921)
 	{
 	}
 }
-Goal(922).Title("GLO_TopicalGreetings_Gustav");
-Goal(922)
+Goal(924).Title("GLO_TopicalGreetings_Gustav");
+Goal(924)
 {
 	INIT
 	{
@@ -532808,8 +532897,8 @@ Goal(922)
 	{
 	}
 }
-Goal(923).Title("GLO_TriggerEvents");
-Goal(923)
+Goal(925).Title("GLO_TriggerEvents");
+Goal(925)
 {
 	INIT
 	{
@@ -533085,8 +533174,8 @@ Goal(923)
 	{
 	}
 }
-Goal(924).Title("GLO_TutorialEventsHandling");
-Goal(924)
+Goal(926).Title("GLO_TutorialEventsHandling");
+Goal(926)
 {
 	INIT
 	{
@@ -533410,8 +533499,8 @@ Goal(924)
 	{
 	}
 }
-Goal(925).Title("GLO_Tutorials");
-Goal(925)
+Goal(927).Title("GLO_Tutorials");
+Goal(927)
 {
 	INIT
 	{
@@ -535381,8 +535470,8 @@ Goal(925)
 	{
 	}
 }
-Goal(926).Title("GLO_Tutorials_TimerTracking");
-Goal(926)
+Goal(928).Title("GLO_Tutorials_TimerTracking");
+Goal(928)
 {
 	INIT
 	{
@@ -535489,8 +535578,8 @@ Goal(926)
 	{
 	}
 }
-Goal(927).Title("GLO_Tutorials_TUT_Act1");
-Goal(927)
+Goal(929).Title("GLO_Tutorials_TUT_Act1");
+Goal(929)
 {
 	INIT
 	{
@@ -535572,8 +535661,8 @@ Goal(927)
 	{
 	}
 }
-Goal(928).Title("GLO_Us_Summon");
-Goal(928)
+Goal(930).Title("GLO_Us_Summon");
+Goal(930)
 {
 	INIT
 	{
@@ -535646,8 +535735,8 @@ Goal(928)
 	{
 	}
 }
-Goal(929).Title("GLO_Voss");
-Goal(929)
+Goal(931).Title("GLO_Voss");
+Goal(931)
 {
 	INIT
 	{
@@ -536065,8 +536154,8 @@ Goal(929)
 	{
 	}
 }
-Goal(930).Title("GLO_Warlock");
-Goal(930)
+Goal(932).Title("GLO_Warlock");
+Goal(932)
 {
 	INIT
 	{
@@ -536197,8 +536286,8 @@ Goal(930)
 	{
 	}
 }
-Goal(931).Title("GLO_WorldGossip");
-Goal(931)
+Goal(933).Title("GLO_WorldGossip");
+Goal(933)
 {
 	INIT
 	{
@@ -536467,8 +536556,8 @@ Goal(931)
 	{
 	}
 }
-Goal(932).Title("GLO_WorldTimelineHandler");
-Goal(932)
+Goal(934).Title("GLO_WorldTimelineHandler");
+Goal(934)
 {
 	INIT
 	{
@@ -536522,8 +536611,8 @@ Goal(932)
 	{
 	}
 }
-Goal(933).Title("GLO_ZhentAgent001");
-Goal(933)
+Goal(935).Title("GLO_ZhentAgent001");
+Goal(935)
 {
 	INIT
 	{
@@ -536562,8 +536651,8 @@ Goal(933)
 	{
 	}
 }
-Goal(934).Title("Global_Chasms");
-Goal(934)
+Goal(936).Title("Global_Chasms");
+Goal(936)
 {
 	INIT
 	{
@@ -536766,8 +536855,8 @@ Goal(934)
 	{
 	}
 }
-Goal(935).Title("HAG_HusbandSummon");
-Goal(935)
+Goal(937).Title("HAG_HusbandSummon");
+Goal(937)
 {
 	INIT
 	{
@@ -536810,8 +536899,8 @@ Goal(935)
 	{
 	}
 }
-Goal(936).Title("Hirelings");
-Goal(936)
+Goal(938).Title("Hirelings");
+Goal(938)
 {
 	INIT
 	{
@@ -538102,8 +538191,8 @@ Goal(936)
 	{
 	}
 }
-Goal(937).Title("ModWrapper_Gustav");
-Goal(937)
+Goal(939).Title("ModWrapper_Gustav");
+Goal(939)
 {
 	INIT
 	{
@@ -538119,8 +538208,8 @@ Goal(937)
 	{
 	}
 }
-Goal(938).Title("ORI_DebugBook");
-Goal(938)
+Goal(940).Title("ORI_DebugBook");
+Goal(940)
 {
 	INIT
 	{
@@ -539892,8 +539981,8 @@ Goal(938)
 	{
 	}
 }
-Goal(939).Title("ORI_DebugBook_GustavDev");
-Goal(939)
+Goal(941).Title("ORI_DebugBook_GustavDev");
+Goal(941)
 {
 	INIT
 	{
@@ -544375,8 +544464,8 @@ Goal(939)
 	{
 	}
 }
-Goal(940).Title("ORI_Gale_Elminster");
-Goal(940)
+Goal(942).Title("ORI_Gale_Elminster");
+Goal(942)
 {
 	INIT
 	{
@@ -545185,8 +545274,8 @@ Goal(940)
 		PROC_Camp_RequiredTalks_Complete(S_GLO_Elminster_75bb6396-1132-4064-bafe-205a3f156b9b);
 	}
 }
-Goal(941).Title("ORI_Gale_Elminster_Setup");
-Goal(941)
+Goal(943).Title("ORI_Gale_Elminster_Setup");
+Goal(943)
 {
 	INIT
 	{
@@ -545241,8 +545330,8 @@ Goal(941)
 	{
 	}
 }
-Goal(942).Title("ORI_ShadowheartResurrection");
-Goal(942)
+Goal(944).Title("ORI_ShadowheartResurrection");
+Goal(944)
 {
 	INIT
 	{
@@ -545514,8 +545603,8 @@ Goal(942)
 		NOT DB_DropMutingStatussesDialog(ShadowHeart_Revived_7118b9f8-38c0-02f0-8824-d7c575a3a956);
 	}
 }
-Goal(943).Title("QRY_Characters");
-Goal(943)
+Goal(945).Title("QRY_Characters");
+Goal(945)
 {
 	INIT
 	{
@@ -546441,8 +546530,8 @@ Goal(943)
 	{
 	}
 }
-Goal(944).Title("Respec");
-Goal(944)
+Goal(946).Title("Respec");
+Goal(946)
 {
 	INIT
 	{
@@ -546494,8 +546583,8 @@ Goal(944)
 	{
 	}
 }
-Goal(945).Title("SCL_Inquisition");
-Goal(945)
+Goal(947).Title("SCL_Inquisition");
+Goal(947)
 {
 	INIT
 	{
@@ -546583,8 +546672,8 @@ Goal(945)
 	{
 	}
 }
-Goal(946).Title("Shared_CombatDialogs");
-Goal(946)
+Goal(948).Title("Shared_CombatDialogs");
+Goal(948)
 {
 	INIT
 	{
@@ -546714,8 +546803,8 @@ Goal(946)
 	{
 	}
 }
-Goal(947).Title("Start");
-Goal(947)
+Goal(949).Title("Start");
+Goal(949)
 {
 	INIT
 	{
@@ -546746,8 +546835,8 @@ Goal(947)
 		SetFlag(Hireling_State_AllowReplace_a8bffa48-dffb-4615-a318-cc2df8b8a551, NULL_00000000-0000-0000-0000-000000000000, 0, 1);
 	}
 }
-Goal(948).Title("Test");
-Goal(948)
+Goal(950).Title("Test");
+Goal(950)
 {
 	INIT
 	{
@@ -547490,8 +547579,8 @@ Goal(948)
 	{
 	}
 }
-Goal(949).Title("Test_PostEA");
-Goal(949)
+Goal(951).Title("Test_PostEA");
+Goal(951)
 {
 	INIT
 	{
@@ -547623,8 +547712,8 @@ Goal(949)
 	{
 	}
 }
-Goal(950).Title("TUT_GameOverLogic");
-Goal(950)
+Goal(952).Title("TUT_GameOverLogic");
+Goal(952)
 {
 	INIT
 	{
@@ -547647,8 +547736,8 @@ Goal(950)
 	{
 	}
 }
-Goal(951).Title("TUT_Helm");
-Goal(951)
+Goal(953).Title("TUT_Helm");
+Goal(953)
 {
 	INIT
 	{
@@ -549784,8 +549873,8 @@ Goal(951)
 		PROC_CheckPartyFull();
 	}
 }
-Goal(952).Title("TUT_Laboratory");
-Goal(952)
+Goal(954).Title("TUT_Laboratory");
+Goal(954)
 {
 	INIT
 	{
@@ -550417,8 +550506,8 @@ Goal(952)
 	{
 	}
 }
-Goal(953).Title("TUT_LowerDeck");
-Goal(953)
+Goal(955).Title("TUT_LowerDeck");
+Goal(955)
 {
 	INIT
 	{
@@ -550918,8 +551007,8 @@ Goal(953)
 	{
 	}
 }
-Goal(954).Title("TUT_Misc");
-Goal(954)
+Goal(956).Title("TUT_Misc");
+Goal(956)
 {
 	INIT
 	{
@@ -552074,8 +552163,8 @@ Goal(954)
 	{
 	}
 }
-Goal(955).Title("TUT_NOT_EA");
-Goal(955)
+Goal(957).Title("TUT_NOT_EA");
+Goal(957)
 {
 	INIT
 	{
@@ -552103,8 +552192,8 @@ Goal(955)
 	{
 	}
 }
-Goal(956).Title("TUT_OriginMoments_Shadowheart");
-Goal(956)
+Goal(958).Title("TUT_OriginMoments_Shadowheart");
+Goal(958)
 {
 	INIT
 	{
@@ -552132,8 +552221,8 @@ Goal(956)
 	{
 	}
 }
-Goal(957).Title("TUT_OriginMoments_Shadowheart_PostEA");
-Goal(957)
+Goal(959).Title("TUT_OriginMoments_Shadowheart_PostEA");
+Goal(959)
 {
 	INIT
 	{
@@ -552159,8 +552248,8 @@ Goal(957)
 	{
 	}
 }
-Goal(958).Title("TUT_Start");
-Goal(958)
+Goal(960).Title("TUT_Start");
+Goal(960)
 {
 	INIT
 	{
@@ -552698,8 +552787,8 @@ Goal(958)
 	{
 	}
 }
-Goal(959).Title("TUT_TransformChamber");
-Goal(959)
+Goal(961).Title("TUT_TransformChamber");
+Goal(961)
 {
 	INIT
 	{
@@ -553692,8 +553781,8 @@ Goal(959)
 		
 	}
 }
-Goal(960).Title("TUT_Tutorials_TUTOnly");
-Goal(960)
+Goal(962).Title("TUT_Tutorials_TUTOnly");
+Goal(962)
 {
 	INIT
 	{
@@ -553934,8 +554023,8 @@ Goal(960)
 	{
 	}
 }
-Goal(961).Title("TUT_WakeUp");
-Goal(961)
+Goal(963).Title("TUT_WakeUp");
+Goal(963)
 {
 	INIT
 	{
@@ -553965,8 +554054,8 @@ Goal(961)
 	{
 	}
 }
-Goal(962).Title("Tutorial");
-Goal(962)
+Goal(964).Title("Tutorial");
+Goal(964)
 {
 	INIT
 	{
@@ -553992,8 +554081,8 @@ Goal(962)
 	{
 	}
 }
-Goal(963).Title("Vignettes");
-Goal(963)
+Goal(965).Title("Vignettes");
+Goal(965)
 {
 	INIT
 	{
@@ -554521,8 +554610,8 @@ Goal(963)
 	{
 	}
 }
-Goal(964).Title("Z_GLO_Act2_DebugSetup");
-Goal(964)
+Goal(966).Title("Z_GLO_Act2_DebugSetup");
+Goal(966)
 {
 	INIT
 	{
@@ -554659,8 +554748,8 @@ Goal(964)
 	{
 	}
 }
-Goal(965).Title("Z_GLO_Act3_DebugSetup");
-Goal(965)
+Goal(967).Title("Z_GLO_Act3_DebugSetup");
+Goal(967)
 {
 	INIT
 	{
@@ -555385,8 +555474,8 @@ Goal(965)
 	{
 	}
 }
-Goal(966).Title("Z_GLO_DLC");
-Goal(966)
+Goal(968).Title("Z_GLO_DLC");
+Goal(968)
 {
 	INIT
 	{
@@ -555931,8 +556020,8 @@ Goal(966)
 	{
 	}
 }
-Goal(967).Title("Z_Shared_Campaign_At_End");
-Goal(967)
+Goal(969).Title("Z_Shared_Campaign_At_End");
+Goal(969)
 {
 	INIT
 	{
@@ -555951,8 +556040,8 @@ Goal(967)
 	{
 	}
 }
-Goal(968).Title("Z_Shared_CharacterCreation");
-Goal(968)
+Goal(970).Title("Z_Shared_CharacterCreation");
+Goal(970)
 {
 	INIT
 	{
@@ -556156,8 +556245,8 @@ Goal(968)
 	{
 	}
 }
-Goal(969).Title("Z_Shared_CharacterCreation_AfterEvents");
-Goal(969)
+Goal(971).Title("Z_Shared_CharacterCreation_AfterEvents");
+Goal(971)
 {
 	INIT
 	{
@@ -556194,8 +556283,8 @@ Goal(969)
 	{
 	}
 }
-Goal(970).Title("Z_Shared_CharacterCreation_CCStartNewSupport");
-Goal(970)
+Goal(972).Title("Z_Shared_CharacterCreation_CCStartNewSupport");
+Goal(972)
 {
 	INIT
 	{
@@ -556217,8 +556306,8 @@ Goal(970)
 	{
 	}
 }
-Goal(971).Title("Z_Shared_TutorialCharacterCreation");
-Goal(971)
+Goal(973).Title("Z_Shared_TutorialCharacterCreation");
+Goal(973)
 {
 	INIT
 	{
@@ -556334,8 +556423,8 @@ Goal(971)
 	{
 	}
 }
-Goal(972).Title("ZZZ_LastGoal");
-Goal(972)
+Goal(974).Title("ZZZ_LastGoal");
+Goal(974)
 {
 	INIT
 	{
@@ -556576,8 +556665,8 @@ Goal(972)
 	{
 	}
 }
-Goal(973).Title("Zzz_LastUnderStart");
-Goal(973)
+Goal(975).Title("Zzz_LastUnderStart");
+Goal(975)
 {
 	INIT
 	{
@@ -556611,8 +556700,8 @@ Goal(973)
 	{
 	}
 }
-Goal(974).Title("ZZZ_Tutorials");
-Goal(974)
+Goal(976).Title("ZZZ_Tutorials");
+Goal(976)
 {
 	INIT
 	{
@@ -556685,8 +556774,8 @@ Goal(11).SubGoal(848);
 Goal(11).SubGoal(849);
 Goal(11).SubGoal(851);
 Goal(11).SubGoal(857);
-Goal(11).SubGoal(904);
-Goal(11).SubGoal(946);
+Goal(11).SubGoal(906);
+Goal(11).SubGoal(948);
 Goal(2).SubGoals(AND);
 Goal(3).SubGoals(AND);
 Goal(15).SubGoals(AND);
@@ -556734,8 +556823,8 @@ Goal(848).SubGoals(AND);
 Goal(849).SubGoals(AND);
 Goal(851).SubGoals(AND);
 Goal(857).SubGoals(AND);
-Goal(904).SubGoals(AND);
-Goal(946).SubGoals(AND);
+Goal(906).SubGoals(AND);
+Goal(948).SubGoals(AND);
 Goal(12).SubGoal(5);
 Goal(12).SubGoal(10);
 Goal(12).SubGoal(43);
@@ -556768,12 +556857,12 @@ Goal(12).SubGoal(756);
 Goal(12).SubGoal(772);
 Goal(12).SubGoal(791);
 Goal(12).SubGoal(818);
-Goal(12).SubGoal(894);
-Goal(12).SubGoal(924);
-Goal(12).SubGoal(925);
+Goal(12).SubGoal(896);
 Goal(12).SubGoal(926);
-Goal(12).SubGoal(936);
-Goal(12).SubGoal(944);
+Goal(12).SubGoal(927);
+Goal(12).SubGoal(928);
+Goal(12).SubGoal(938);
+Goal(12).SubGoal(946);
 Goal(5).SubGoals(AND);
 Goal(10).SubGoals(AND);
 Goal(43).SubGoals(AND);
@@ -556806,12 +556895,12 @@ Goal(756).SubGoals(AND);
 Goal(772).SubGoals(AND);
 Goal(791).SubGoals(AND);
 Goal(818).SubGoals(AND);
-Goal(894).SubGoals(AND);
-Goal(924).SubGoals(AND);
-Goal(925).SubGoals(AND);
+Goal(896).SubGoals(AND);
 Goal(926).SubGoals(AND);
-Goal(936).SubGoals(AND);
-Goal(944).SubGoals(AND);
+Goal(927).SubGoals(AND);
+Goal(928).SubGoals(AND);
+Goal(938).SubGoals(AND);
+Goal(946).SubGoals(AND);
 Goal(88).SubGoal(89);
 Goal(88).SubGoal(91);
 Goal(88).SubGoal(92);
@@ -557007,7 +557096,7 @@ Goal(88).SubGoal(287);
 Goal(88).SubGoal(288);
 Goal(88).SubGoal(732);
 Goal(88).SubGoal(733);
-Goal(88).SubGoal(942);
+Goal(88).SubGoal(944);
 Goal(89).SubGoals(AND);
 Goal(91).SubGoals(AND);
 Goal(92).SubGoals(AND);
@@ -557203,7 +557292,7 @@ Goal(287).SubGoals(AND);
 Goal(288).SubGoals(AND);
 Goal(732).SubGoals(AND);
 Goal(733).SubGoals(AND);
-Goal(942).SubGoals(AND);
+Goal(944).SubGoals(AND);
 Goal(160).SubGoal(158);
 Goal(158).SubGoals(AND);
 Goal(181).SubGoal(136);
@@ -557415,7 +557504,7 @@ Goal(318).SubGoal(476);
 Goal(318).SubGoal(477);
 Goal(318).SubGoal(478);
 Goal(318).SubGoal(479);
-Goal(318).SubGoal(945);
+Goal(318).SubGoal(947);
 Goal(319).SubGoals(AND);
 Goal(320).SubGoals(AND);
 Goal(321).SubGoals(AND);
@@ -557561,7 +557650,7 @@ Goal(476).SubGoals(AND);
 Goal(477).SubGoals(AND);
 Goal(478).SubGoals(AND);
 Goal(479).SubGoals(AND);
-Goal(945).SubGoals(AND);
+Goal(947).SubGoals(AND);
 Goal(363).SubGoal(365);
 Goal(363).SubGoal(371);
 Goal(365).SubGoals(AND);
@@ -558056,72 +558145,72 @@ Goal(798).SubGoals(AND);
 Goal(799).SubGoals(AND);
 Goal(800).SubGoals(AND);
 Goal(801).SubGoals(AND);
-Goal(937).SubGoal(14);
-Goal(937).SubGoal(77);
-Goal(937).SubGoal(80);
-Goal(937).SubGoal(83);
-Goal(937).SubGoal(290);
-Goal(937).SubGoal(441);
-Goal(937).SubGoal(735);
-Goal(937).SubGoal(737);
-Goal(937).SubGoal(740);
-Goal(937).SubGoal(741);
-Goal(937).SubGoal(742);
-Goal(937).SubGoal(743);
-Goal(937).SubGoal(745);
-Goal(937).SubGoal(746);
-Goal(937).SubGoal(762);
-Goal(937).SubGoal(763);
-Goal(937).SubGoal(764);
-Goal(937).SubGoal(765);
-Goal(937).SubGoal(766);
-Goal(937).SubGoal(767);
-Goal(937).SubGoal(768);
-Goal(937).SubGoal(769);
-Goal(937).SubGoal(770);
-Goal(937).SubGoal(771);
-Goal(937).SubGoal(776);
-Goal(937).SubGoal(778);
-Goal(937).SubGoal(779);
-Goal(937).SubGoal(782);
-Goal(937).SubGoal(784);
-Goal(937).SubGoal(789);
-Goal(937).SubGoal(790);
-Goal(937).SubGoal(808);
-Goal(937).SubGoal(809);
-Goal(937).SubGoal(816);
-Goal(937).SubGoal(822);
-Goal(937).SubGoal(823);
-Goal(937).SubGoal(824);
-Goal(937).SubGoal(826);
-Goal(937).SubGoal(830);
-Goal(937).SubGoal(831);
-Goal(937).SubGoal(832);
-Goal(937).SubGoal(833);
-Goal(937).SubGoal(835);
-Goal(937).SubGoal(836);
-Goal(937).SubGoal(837);
-Goal(937).SubGoal(838);
-Goal(937).SubGoal(839);
-Goal(937).SubGoal(840);
-Goal(937).SubGoal(841);
-Goal(937).SubGoal(842);
-Goal(937).SubGoal(843);
-Goal(937).SubGoal(844);
-Goal(937).SubGoal(845);
-Goal(937).SubGoal(850);
-Goal(937).SubGoal(856);
-Goal(937).SubGoal(858);
-Goal(937).SubGoal(896);
-Goal(937).SubGoal(901);
-Goal(937).SubGoal(908);
-Goal(937).SubGoal(910);
-Goal(937).SubGoal(914);
-Goal(937).SubGoal(922);
-Goal(937).SubGoal(947);
-Goal(937).SubGoal(949);
-Goal(937).SubGoal(964);
-Goal(937).SubGoal(965);
+Goal(939).SubGoal(14);
+Goal(939).SubGoal(77);
+Goal(939).SubGoal(80);
+Goal(939).SubGoal(83);
+Goal(939).SubGoal(290);
+Goal(939).SubGoal(441);
+Goal(939).SubGoal(735);
+Goal(939).SubGoal(737);
+Goal(939).SubGoal(740);
+Goal(939).SubGoal(741);
+Goal(939).SubGoal(742);
+Goal(939).SubGoal(743);
+Goal(939).SubGoal(745);
+Goal(939).SubGoal(746);
+Goal(939).SubGoal(762);
+Goal(939).SubGoal(763);
+Goal(939).SubGoal(764);
+Goal(939).SubGoal(765);
+Goal(939).SubGoal(766);
+Goal(939).SubGoal(767);
+Goal(939).SubGoal(768);
+Goal(939).SubGoal(769);
+Goal(939).SubGoal(770);
+Goal(939).SubGoal(771);
+Goal(939).SubGoal(776);
+Goal(939).SubGoal(778);
+Goal(939).SubGoal(779);
+Goal(939).SubGoal(782);
+Goal(939).SubGoal(784);
+Goal(939).SubGoal(789);
+Goal(939).SubGoal(790);
+Goal(939).SubGoal(808);
+Goal(939).SubGoal(809);
+Goal(939).SubGoal(816);
+Goal(939).SubGoal(822);
+Goal(939).SubGoal(823);
+Goal(939).SubGoal(824);
+Goal(939).SubGoal(826);
+Goal(939).SubGoal(830);
+Goal(939).SubGoal(831);
+Goal(939).SubGoal(832);
+Goal(939).SubGoal(833);
+Goal(939).SubGoal(835);
+Goal(939).SubGoal(836);
+Goal(939).SubGoal(837);
+Goal(939).SubGoal(838);
+Goal(939).SubGoal(839);
+Goal(939).SubGoal(840);
+Goal(939).SubGoal(841);
+Goal(939).SubGoal(842);
+Goal(939).SubGoal(843);
+Goal(939).SubGoal(844);
+Goal(939).SubGoal(845);
+Goal(939).SubGoal(850);
+Goal(939).SubGoal(856);
+Goal(939).SubGoal(858);
+Goal(939).SubGoal(898);
+Goal(939).SubGoal(903);
+Goal(939).SubGoal(910);
+Goal(939).SubGoal(912);
+Goal(939).SubGoal(916);
+Goal(939).SubGoal(924);
+Goal(939).SubGoal(949);
+Goal(939).SubGoal(951);
+Goal(939).SubGoal(966);
+Goal(939).SubGoal(967);
 Goal(14).SubGoals(AND);
 Goal(77).SubGoals(AND);
 Goal(80).SubGoals(AND);
@@ -558178,75 +558267,75 @@ Goal(845).SubGoals(AND);
 Goal(850).SubGoals(AND);
 Goal(856).SubGoals(AND);
 Goal(858).SubGoals(AND);
-Goal(896).SubGoals(AND);
-Goal(901).SubGoals(AND);
-Goal(908).SubGoals(AND);
+Goal(898).SubGoals(AND);
+Goal(903).SubGoals(AND);
 Goal(910).SubGoals(AND);
-Goal(914).SubGoals(AND);
-Goal(922).SubGoals(AND);
-Goal(947).SubGoals(AND);
+Goal(912).SubGoals(AND);
+Goal(916).SubGoals(AND);
+Goal(924).SubGoals(AND);
 Goal(949).SubGoals(AND);
-Goal(964).SubGoals(AND);
-Goal(965).SubGoals(AND);
-Goal(941).SubGoal(940);
-Goal(940).SubGoals(AND);
-Goal(947).SubGoal(45);
-Goal(947).SubGoal(49);
-Goal(947).SubGoal(75);
-Goal(947).SubGoal(76);
-Goal(947).SubGoal(78);
-Goal(947).SubGoal(79);
-Goal(947).SubGoal(88);
-Goal(947).SubGoal(213);
-Goal(947).SubGoal(289);
-Goal(947).SubGoal(291);
-Goal(947).SubGoal(318);
-Goal(947).SubGoal(346);
-Goal(947).SubGoal(425);
-Goal(947).SubGoal(480);
-Goal(947).SubGoal(491);
-Goal(947).SubGoal(496);
-Goal(947).SubGoal(572);
-Goal(947).SubGoal(668);
-Goal(947).SubGoal(687);
-Goal(947).SubGoal(702);
-Goal(947).SubGoal(730);
-Goal(947).SubGoal(731);
-Goal(947).SubGoal(739);
-Goal(947).SubGoal(744);
-Goal(947).SubGoal(749);
-Goal(947).SubGoal(751);
-Goal(947).SubGoal(752);
-Goal(947).SubGoal(773);
-Goal(947).SubGoal(781);
-Goal(947).SubGoal(787);
-Goal(947).SubGoal(806);
-Goal(947).SubGoal(810);
-Goal(947).SubGoal(811);
-Goal(947).SubGoal(813);
-Goal(947).SubGoal(814);
-Goal(947).SubGoal(815);
-Goal(947).SubGoal(825);
-Goal(947).SubGoal(829);
-Goal(947).SubGoal(853);
-Goal(947).SubGoal(855);
-Goal(947).SubGoal(892);
-Goal(947).SubGoal(893);
-Goal(947).SubGoal(897);
-Goal(947).SubGoal(900);
-Goal(947).SubGoal(919);
-Goal(947).SubGoal(920);
-Goal(947).SubGoal(928);
-Goal(947).SubGoal(929);
-Goal(947).SubGoal(930);
-Goal(947).SubGoal(932);
-Goal(947).SubGoal(933);
-Goal(947).SubGoal(935);
-Goal(947).SubGoal(941);
-Goal(947).SubGoal(948);
-Goal(947).SubGoal(962);
-Goal(947).SubGoal(963);
-Goal(947).SubGoal(973);
+Goal(951).SubGoals(AND);
+Goal(966).SubGoals(AND);
+Goal(967).SubGoals(AND);
+Goal(943).SubGoal(942);
+Goal(942).SubGoals(AND);
+Goal(949).SubGoal(45);
+Goal(949).SubGoal(49);
+Goal(949).SubGoal(75);
+Goal(949).SubGoal(76);
+Goal(949).SubGoal(78);
+Goal(949).SubGoal(79);
+Goal(949).SubGoal(88);
+Goal(949).SubGoal(213);
+Goal(949).SubGoal(289);
+Goal(949).SubGoal(291);
+Goal(949).SubGoal(318);
+Goal(949).SubGoal(346);
+Goal(949).SubGoal(425);
+Goal(949).SubGoal(480);
+Goal(949).SubGoal(491);
+Goal(949).SubGoal(496);
+Goal(949).SubGoal(572);
+Goal(949).SubGoal(668);
+Goal(949).SubGoal(687);
+Goal(949).SubGoal(702);
+Goal(949).SubGoal(730);
+Goal(949).SubGoal(731);
+Goal(949).SubGoal(739);
+Goal(949).SubGoal(744);
+Goal(949).SubGoal(749);
+Goal(949).SubGoal(751);
+Goal(949).SubGoal(752);
+Goal(949).SubGoal(773);
+Goal(949).SubGoal(781);
+Goal(949).SubGoal(787);
+Goal(949).SubGoal(806);
+Goal(949).SubGoal(810);
+Goal(949).SubGoal(811);
+Goal(949).SubGoal(813);
+Goal(949).SubGoal(814);
+Goal(949).SubGoal(815);
+Goal(949).SubGoal(825);
+Goal(949).SubGoal(829);
+Goal(949).SubGoal(853);
+Goal(949).SubGoal(855);
+Goal(949).SubGoal(894);
+Goal(949).SubGoal(895);
+Goal(949).SubGoal(899);
+Goal(949).SubGoal(902);
+Goal(949).SubGoal(921);
+Goal(949).SubGoal(922);
+Goal(949).SubGoal(930);
+Goal(949).SubGoal(931);
+Goal(949).SubGoal(932);
+Goal(949).SubGoal(934);
+Goal(949).SubGoal(935);
+Goal(949).SubGoal(937);
+Goal(949).SubGoal(943);
+Goal(949).SubGoal(950);
+Goal(949).SubGoal(964);
+Goal(949).SubGoal(965);
+Goal(949).SubGoal(975);
 Goal(45).SubGoals(AND);
 Goal(49).SubGoals(AND);
 Goal(75).SubGoals(AND);
@@ -558287,39 +558376,37 @@ Goal(825).SubGoals(AND);
 Goal(829).SubGoals(AND);
 Goal(853).SubGoals(AND);
 Goal(855).SubGoals(AND);
-Goal(892).SubGoals(AND);
-Goal(893).SubGoals(AND);
-Goal(897).SubGoals(AND);
-Goal(900).SubGoals(AND);
-Goal(919).SubGoals(AND);
-Goal(920).SubGoals(AND);
-Goal(928).SubGoals(AND);
-Goal(929).SubGoals(AND);
+Goal(894).SubGoals(AND);
+Goal(895).SubGoals(AND);
+Goal(899).SubGoals(AND);
+Goal(902).SubGoals(AND);
+Goal(921).SubGoals(AND);
+Goal(922).SubGoals(AND);
 Goal(930).SubGoals(AND);
+Goal(931).SubGoals(AND);
 Goal(932).SubGoals(AND);
-Goal(933).SubGoals(AND);
+Goal(934).SubGoals(AND);
 Goal(935).SubGoals(AND);
-Goal(941).SubGoals(AND);
-Goal(948).SubGoals(AND);
-Goal(962).SubGoals(AND);
-Goal(963).SubGoals(AND);
-Goal(973).SubGoals(AND);
-Goal(962).SubGoal(927);
-Goal(962).SubGoal(950);
-Goal(962).SubGoal(951);
-Goal(962).SubGoal(952);
-Goal(962).SubGoal(953);
-Goal(962).SubGoal(954);
-Goal(962).SubGoal(955);
-Goal(962).SubGoal(956);
-Goal(962).SubGoal(957);
-Goal(962).SubGoal(958);
-Goal(962).SubGoal(959);
-Goal(962).SubGoal(960);
-Goal(962).SubGoal(961);
-Goal(927).SubGoals(AND);
+Goal(937).SubGoals(AND);
+Goal(943).SubGoals(AND);
 Goal(950).SubGoals(AND);
-Goal(951).SubGoals(AND);
+Goal(964).SubGoals(AND);
+Goal(965).SubGoals(AND);
+Goal(975).SubGoals(AND);
+Goal(964).SubGoal(929);
+Goal(964).SubGoal(952);
+Goal(964).SubGoal(953);
+Goal(964).SubGoal(954);
+Goal(964).SubGoal(955);
+Goal(964).SubGoal(956);
+Goal(964).SubGoal(957);
+Goal(964).SubGoal(958);
+Goal(964).SubGoal(959);
+Goal(964).SubGoal(960);
+Goal(964).SubGoal(961);
+Goal(964).SubGoal(962);
+Goal(964).SubGoal(963);
+Goal(929).SubGoals(AND);
 Goal(952).SubGoals(AND);
 Goal(953).SubGoals(AND);
 Goal(954).SubGoals(AND);
@@ -558330,10 +558417,12 @@ Goal(958).SubGoals(AND);
 Goal(959).SubGoals(AND);
 Goal(960).SubGoals(AND);
 Goal(961).SubGoals(AND);
-Goal(967).SubGoal(968);
-Goal(967).SubGoal(969);
-Goal(968).SubGoals(AND);
-Goal(969).SubGoals(AND);
-Goal(968).SubGoal(970);
+Goal(962).SubGoals(AND);
+Goal(963).SubGoals(AND);
+Goal(969).SubGoal(970);
+Goal(969).SubGoal(971);
 Goal(970).SubGoals(AND);
+Goal(971).SubGoals(AND);
+Goal(970).SubGoal(972);
+Goal(972).SubGoals(AND);
 

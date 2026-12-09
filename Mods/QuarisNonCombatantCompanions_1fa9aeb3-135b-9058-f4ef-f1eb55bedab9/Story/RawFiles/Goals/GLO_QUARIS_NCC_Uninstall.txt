@@ -1,0 +1,25 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+IF
+CastSpell(_Caster, "Shout_QUARIS_NCC_Uninstall", "shout", _, _)
+THEN
+OpenMessageBoxYesNo((CHARACTER)_Caster, "QUARIS_NCC_PrepareUninstallAreYouSure");
+
+IF
+MessageBoxYesNoClosed(_Caster, "QUARIS_NCC_PrepareUninstallAreYouSure", 1)
+AND
+QRY_QUARIS_NCC_OnUninstall()
+THEN
+OpenMessageBox(_Caster, "QUARIS_NCC_PrepareUninstallCompleted");
+
+QRY
+QRY_QUARIS_NCC_OnUninstall()
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION
