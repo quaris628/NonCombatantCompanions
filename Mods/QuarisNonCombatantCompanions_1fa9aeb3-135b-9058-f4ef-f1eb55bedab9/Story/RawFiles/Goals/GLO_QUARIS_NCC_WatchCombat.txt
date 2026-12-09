@@ -10,7 +10,7 @@ CombatStarted(_Combat)
 AND
 QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 AND
-QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted()
+QRY_QUARIS_NCC_OnAnyPartyMemberEnteredCombat()
 THEN
 DB_NOOP(1);
 
@@ -19,7 +19,7 @@ CombatEnded(_Combat)
 AND
 NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 AND
-QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
+QRY_QUARIS_NCC_OnAllPartyMembersExitedFromCombat()
 THEN
 DB_NOOP(1);
 
@@ -45,11 +45,12 @@ DB_NOOP(1);
 // Events for other code to hook into
 
 QRY
-QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted()
+QRY_QUARIS_NCC_OnAnyPartyMemberEnteredCombat()
 THEN
 DB_NOOP(1);
+
 QRY
-QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
+QRY_QUARIS_NCC_OnAllPartyMembersExitedFromCombat()
 THEN
 DB_NOOP(1);
 EXITSECTION

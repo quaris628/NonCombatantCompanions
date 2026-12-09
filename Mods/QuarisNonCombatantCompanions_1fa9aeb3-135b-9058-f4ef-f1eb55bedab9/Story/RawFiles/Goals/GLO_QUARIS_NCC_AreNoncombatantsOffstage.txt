@@ -6,14 +6,14 @@ KBSECTION
 // watch on combat with any party member started/ended
 
 QRY
-QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted()
+QRY_QUARIS_NCC_OnAnyPartyMemberEnteredCombat()
 AND
 NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
 PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue();
 
 QRY
-QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
+QRY_QUARIS_NCC_OnAllPartyMembersExitedFromCombat()
 AND
 NOT QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 AND

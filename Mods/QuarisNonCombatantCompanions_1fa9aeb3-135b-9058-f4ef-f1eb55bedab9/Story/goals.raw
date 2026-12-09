@@ -518853,14 +518853,14 @@ Goal(860)
 		// watch on combat with any party member started/ended
 		
 		QRY
-		QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted()
+		QRY_QUARIS_NCC_OnAnyPartyMemberEnteredCombat()
 		AND
 		NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		THEN
 		PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue();
 		
 		QRY
-		QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
+		QRY_QUARIS_NCC_OnAllPartyMembersExitedFromCombat()
 		AND
 		NOT QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 		AND
@@ -520353,7 +520353,7 @@ Goal(887)
 		AND
 		QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 		AND
-		QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted()
+		QRY_QUARIS_NCC_OnAnyPartyMemberEnteredCombat()
 		THEN
 		DB_NOOP(1);
 		
@@ -520362,7 +520362,7 @@ Goal(887)
 		AND
 		NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 		AND
-		QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
+		QRY_QUARIS_NCC_OnAllPartyMembersExitedFromCombat()
 		THEN
 		DB_NOOP(1);
 		
@@ -520388,11 +520388,12 @@ Goal(887)
 		// Events for other code to hook into
 		
 		QRY
-		QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberStarted()
+		QRY_QUARIS_NCC_OnAnyPartyMemberEnteredCombat()
 		THEN
 		DB_NOOP(1);
+		
 		QRY
-		QRY_QUARIS_NCC_OnCombatWithAnyPartyMemberEnded()
+		QRY_QUARIS_NCC_OnAllPartyMembersExitedFromCombat()
 		THEN
 		DB_NOOP(1);
 	}
