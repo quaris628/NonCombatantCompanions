@@ -38,6 +38,11 @@ PROC_QUARIS_NCC_RemoveNoncombatantStatus((CHARACTER)_Character)
 THEN
 RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_MAIN");
 RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL");
+
+PROC
+PROC_QUARIS_NCC_ApplyNoncombatantStatus_NoCombatLog((CHARACTER)_Character)
+THEN
+ApplyStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
 EXITSECTION
 
 ENDEXITSECTION

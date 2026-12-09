@@ -519376,6 +519376,11 @@ Goal(866)
 		THEN
 		RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_MAIN");
 		RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL");
+		
+		PROC
+		PROC_QUARIS_NCC_ApplyNoncombatantStatus_NoCombatLog((CHARACTER)_Character)
+		THEN
+		ApplyStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
 	}
 	EXIT
 	{
@@ -520170,33 +520175,33 @@ Goal(883)
 		// Dialog starts => give status
 		
 		IF
-		DialogStarted(_, _DialogID)
+		DialogStarted(_, _)
 		AND
 		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		AND
-		DB_DialogPlayers(_DialogID, _Object, _)
+		DB_PartyMembers(_PartyMember)
 		AND
-		QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Object)
+		QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
 		THEN
-		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
+		PROC_QUARIS_NCC_ApplyNoncombatantStatus_NoCombatLog(_PartyMember);
 		
 		// Dialog ends => give status
 		
 		IF
-		DialogEnded(_, _DialogID)
+		DialogEnded(_, _)
 		AND
 		QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 		AND
-		DB_DialogPlayers(_DialogID, _Object, _)
+		DB_PartyMembers(_PartyMember)
 		AND
-		QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Object)
+		QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
 		THEN
-		RealtimeObjectTimerLaunch((CHARACTER)_Object, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay", 0);
+		RealtimeObjectTimerLaunch(_PartyMember, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay", 0);
 		
 		IF
 		ObjectTimerFinished(_Object, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay")
 		THEN
-		ApplyStatus((CHARACTER)_Object, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
+		PROC_QUARIS_NCC_ApplyNoncombatantStatus_NoCombatLog((CHARACTER)_Object);
 	}
 	EXIT
 	{
