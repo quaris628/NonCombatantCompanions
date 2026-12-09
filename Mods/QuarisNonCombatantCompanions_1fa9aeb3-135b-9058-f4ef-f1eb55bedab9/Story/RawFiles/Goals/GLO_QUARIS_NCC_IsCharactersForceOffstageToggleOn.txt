@@ -1,0 +1,26 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+KBSECTION
+// Setter/getter wrappers
+
+PROC
+PROC_QUARIS_NCC_SetIsCharactersForceOffstageToggleOnTrue((CHARACTER)_Character)
+THEN
+DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn(_Character);
+
+PROC
+PROC_QUARIS_NCC_SetIsCharactersForceOffstageToggleOnFalse((CHARACTER)_Character)
+THEN
+NOT DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn(_Character);
+
+QRY
+QRY_QUARIS_NCC_IsCharactersForceOffstageToggleOn((CHARACTER)_Character)
+AND
+DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn(_Character)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION
