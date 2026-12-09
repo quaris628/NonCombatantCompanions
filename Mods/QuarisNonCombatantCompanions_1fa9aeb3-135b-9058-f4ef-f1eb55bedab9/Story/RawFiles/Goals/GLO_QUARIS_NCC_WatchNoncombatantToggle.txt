@@ -51,12 +51,12 @@ AND
 NOT QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 THEN
 PROC_QUARIS_NCC_IfAllowedMakeNoncombatant(_Companion);
-PROC_QUARIS_NCC_IfNotAllowedUntoggleNoncombatant(_Companion);
+PROC_QUARIS_NCC_IfEnableNotAllowedUntoggleNoncombatant(_Companion);
 
 PROC
 PROC_QUARIS_NCC_IfAllowedMakeNoncombatant((CHARACTER)_Companion)
 AND
-QRY_QUARIS_NCC_IsToggleNoncombatantAllowed(_Companion)
+QRY_QUARIS_NCC_IsEnableNoncombatantAllowed(_Companion)
 AND
 NOT QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 THEN
@@ -82,12 +82,12 @@ AND
 QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 THEN
 PROC_QUARIS_NCC_IfAllowedMakeCombatant(_Companion);
-PROC_QUARIS_NCC_IfNotAllowedUntoggleNoncombatant(_Companion);
+PROC_QUARIS_NCC_IfDisableNotAllowedUntoggleNoncombatant(_Companion);
 
 PROC
 PROC_QUARIS_NCC_IfAllowedMakeCombatant((CHARACTER)_Companion)
 AND
-QRY_QUARIS_NCC_IsToggleNoncombatantAllowed(_Companion)
+QRY_QUARIS_NCC_IsDisableNoncombatantAllowed(_Companion)
 AND
 QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 THEN
@@ -110,9 +110,21 @@ PROC_QUARIS_NCC_SetIsNoncombatantFalse(_Summon);
 // UI toggle matches the internally-tracked source of truth)
 
 PROC
-PROC_QUARIS_NCC_IfNotAllowedUntoggleNoncombatant((CHARACTER)_Companion)
+PROC_QUARIS_NCC_IfEnableNotAllowedUntoggleNoncombatant((CHARACTER)_Companion)
 AND
-NOT QRY_QUARIS_NCC_IsToggleNoncombatantAllowed(_Companion)
+NOT QRY_QUARIS_NCC_IsEnableNoncombatantAllowed(_Companion)
+THEN
+TogglePassive(_Companion, "QUARIS_NCC_IsNoncombatantToggle");
+// This ^ will trigger QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_ADD
+// or QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_REMOVE being applied.
+// That should do nothing, since PROC_QUARIS_NCC_HandleEnableNoncombatantAttempt
+// and PROC_QUARIS_NCC_HandleDisableNoncombatantAttempt do nothing if the
+// attempted change would already match the result of QRY_QUARIS_NCC_IsNoncombatant.
+
+PROC
+PROC_QUARIS_NCC_IfDisableNotAllowedUntoggleNoncombatant((CHARACTER)_Companion)
+AND
+NOT QRY_QUARIS_NCC_IsDisableNoncombatantAllowed(_Companion)
 THEN
 TogglePassive(_Companion, "QUARIS_NCC_IsNoncombatantToggle");
 // This ^ will trigger QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_ADD

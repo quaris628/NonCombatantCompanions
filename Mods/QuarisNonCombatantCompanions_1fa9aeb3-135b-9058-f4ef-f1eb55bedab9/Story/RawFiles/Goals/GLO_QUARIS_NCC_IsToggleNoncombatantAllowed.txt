@@ -6,18 +6,13 @@ KBSECTION
 // Whether the is-noncombatant toggle can be changed by players or not
 
 QRY
-QRY_QUARIS_NCC_IsToggleNoncombatantAllowed((CHARACTER)_Character)
+QRY_QUARIS_NCC_IsEnableNoncombatantAllowed((CHARACTER)_Character)
 AND
 NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 AND
-QRY_QUARIS_NCC_IsAnyCombatantNotDefeatedExcept(_Character)
-THEN
-DB_NOOP(1);
-
-QRY
-QRY_QUARIS_NCC_IsAnyCombatantNotDefeatedExcept((CHARACTER)_Character)
-AND
 DB_PartyMembers(_PartyMember)
+AND
+NOT QRY_GameOver_CharacterWarrantsGameOver(_PartyMember)
 AND
 NOT QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
 AND
@@ -26,8 +21,13 @@ AND
 IsPartyFollower(_PartyMember, 0)
 AND
 _PartyMember != _Character
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsDisableNoncombatantAllowed((CHARACTER)_Character)
 AND
-NOT QRY_GameOver_CharacterWarrantsGameOver(_PartyMember)
+NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 THEN
 DB_NOOP(1);
 EXITSECTION

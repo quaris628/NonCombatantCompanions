@@ -520774,7 +520774,6 @@ Goal(867)
 	}
 	KB
 	{
-		
 		QRY
 		QRY_QUARIS_NCC_OnMovedOnstage((CHARACTER)_Character)
 		THEN
@@ -520854,7 +520853,6 @@ Goal(869)
 	}
 	KB
 	{
-		
 		// Fix to a softlock: When KnockedDown/Incapacitated/etc statuses are removed by
 		// moving off-stage then that character's hotbar would remain permanently disabled
 		// even after moving back on-stage.
@@ -521217,18 +521215,13 @@ Goal(876)
 		// Whether the is-noncombatant toggle can be changed by players or not
 		
 		QRY
-		QRY_QUARIS_NCC_IsToggleNoncombatantAllowed((CHARACTER)_Character)
+		QRY_QUARIS_NCC_IsEnableNoncombatantAllowed((CHARACTER)_Character)
 		AND
 		NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 		AND
-		QRY_QUARIS_NCC_IsAnyCombatantNotDefeatedExcept(_Character)
-		THEN
-		DB_NOOP(1);
-		
-		QRY
-		QRY_QUARIS_NCC_IsAnyCombatantNotDefeatedExcept((CHARACTER)_Character)
-		AND
 		DB_PartyMembers(_PartyMember)
+		AND
+		NOT QRY_GameOver_CharacterWarrantsGameOver(_PartyMember)
 		AND
 		NOT QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
 		AND
@@ -521237,8 +521230,13 @@ Goal(876)
 		IsPartyFollower(_PartyMember, 0)
 		AND
 		_PartyMember != _Character
+		THEN
+		DB_NOOP(1);
+		
+		QRY
+		QRY_QUARIS_NCC_IsDisableNoncombatantAllowed((CHARACTER)_Character)
 		AND
-		NOT QRY_GameOver_CharacterWarrantsGameOver(_PartyMember)
+		NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
 		THEN
 		DB_NOOP(1);
 	}
@@ -521883,12 +521881,12 @@ Goal(889)
 		NOT QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 		THEN
 		PROC_QUARIS_NCC_IfAllowedMakeNoncombatant(_Companion);
-		PROC_QUARIS_NCC_IfNotAllowedUntoggleNoncombatant(_Companion);
+		PROC_QUARIS_NCC_IfEnableNotAllowedUntoggleNoncombatant(_Companion);
 		
 		PROC
 		PROC_QUARIS_NCC_IfAllowedMakeNoncombatant((CHARACTER)_Companion)
 		AND
-		QRY_QUARIS_NCC_IsToggleNoncombatantAllowed(_Companion)
+		QRY_QUARIS_NCC_IsEnableNoncombatantAllowed(_Companion)
 		AND
 		NOT QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 		THEN
@@ -521914,12 +521912,12 @@ Goal(889)
 		QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 		THEN
 		PROC_QUARIS_NCC_IfAllowedMakeCombatant(_Companion);
-		PROC_QUARIS_NCC_IfNotAllowedUntoggleNoncombatant(_Companion);
+		PROC_QUARIS_NCC_IfDisableNotAllowedUntoggleNoncombatant(_Companion);
 		
 		PROC
 		PROC_QUARIS_NCC_IfAllowedMakeCombatant((CHARACTER)_Companion)
 		AND
-		QRY_QUARIS_NCC_IsToggleNoncombatantAllowed(_Companion)
+		QRY_QUARIS_NCC_IsDisableNoncombatantAllowed(_Companion)
 		AND
 		QRY_QUARIS_NCC_IsNoncombatant(_Companion)
 		THEN
@@ -521942,9 +521940,21 @@ Goal(889)
 		// UI toggle matches the internally-tracked source of truth)
 		
 		PROC
-		PROC_QUARIS_NCC_IfNotAllowedUntoggleNoncombatant((CHARACTER)_Companion)
+		PROC_QUARIS_NCC_IfEnableNotAllowedUntoggleNoncombatant((CHARACTER)_Companion)
 		AND
-		NOT QRY_QUARIS_NCC_IsToggleNoncombatantAllowed(_Companion)
+		NOT QRY_QUARIS_NCC_IsEnableNoncombatantAllowed(_Companion)
+		THEN
+		TogglePassive(_Companion, "QUARIS_NCC_IsNoncombatantToggle");
+		// This ^ will trigger QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_ADD
+		// or QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_REMOVE being applied.
+		// That should do nothing, since PROC_QUARIS_NCC_HandleEnableNoncombatantAttempt
+		// and PROC_QUARIS_NCC_HandleDisableNoncombatantAttempt do nothing if the
+		// attempted change would already match the result of QRY_QUARIS_NCC_IsNoncombatant.
+		
+		PROC
+		PROC_QUARIS_NCC_IfDisableNotAllowedUntoggleNoncombatant((CHARACTER)_Companion)
+		AND
+		NOT QRY_QUARIS_NCC_IsDisableNoncombatantAllowed(_Companion)
 		THEN
 		TogglePassive(_Companion, "QUARIS_NCC_IsNoncombatantToggle");
 		// This ^ will trigger QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_ADD
