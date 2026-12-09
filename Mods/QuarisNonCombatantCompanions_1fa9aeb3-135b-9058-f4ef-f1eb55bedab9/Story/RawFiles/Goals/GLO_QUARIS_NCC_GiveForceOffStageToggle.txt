@@ -54,8 +54,9 @@ PROC
 PROC_QUARIS_NCC_GiveForceOffstageToggle((CHARACTER)_PartyMember)
 THEN
 PROC_QUARIS_NCC_GiveForceOffstageTogglePassiveIfNotPresent(_PartyMember);
-PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOffAndForceOn(_PartyMember);
-PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOnAndForceOff(_PartyMember);
+// TogglePassive doesn't work if called here for some reason,
+// even after a delay. It instead results in this type of error:
+// "Cannot find passive (QUARIS_NCC_ForceNoncombatantsOffstageToggle) on entity (2121-1-8, S_Player_Laezel)"
 
 PROC
 PROC_QUARIS_NCC_GiveForceOffstageTogglePassiveIfNotPresent((CHARACTER)_PartyMember)
@@ -63,17 +64,6 @@ AND
 HasPassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle", 0)
 THEN
 AddPassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
-
-PROC
-PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOffAndForceOn((CHARACTER)_PartyMember)
-AND
-NOT QRY_QUARIS_NCC_IsCharactersForceOffstageToggleOn(_PartyMember)
-AND
-QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
-THEN
-TogglePassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
-// Toggling this ^ should also apply QUARIS_NCC_NoncombatantsAreForcedOffstage_HiddenTechnicalAdd
-// which should take care of syncing the visual indicator status, etc.
 
 PROC
 PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOnAndForceOff((CHARACTER)_PartyMember)

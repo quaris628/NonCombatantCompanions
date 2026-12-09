@@ -520509,7 +520509,7 @@ Goal(862)
 	{
 	}
 }
-Goal(863).Title("GLO_QUARIS_NCC_GiveForceOffstageToggle");
+Goal(863).Title("GLO_QUARIS_NCC_GiveForceOffStageToggle");
 Goal(863)
 {
 	INIT
@@ -520568,8 +520568,9 @@ Goal(863)
 		PROC_QUARIS_NCC_GiveForceOffstageToggle((CHARACTER)_PartyMember)
 		THEN
 		PROC_QUARIS_NCC_GiveForceOffstageTogglePassiveIfNotPresent(_PartyMember);
-		PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOffAndForceOn(_PartyMember);
-		PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOnAndForceOff(_PartyMember);
+		// TogglePassive doesn't work if called here for some reason,
+		// even after a delay. It instead results in this type of error:
+		// "Cannot find passive (QUARIS_NCC_ForceNoncombatantsOffstageToggle) on entity (2121-1-8, S_Player_Laezel)"
 		
 		PROC
 		PROC_QUARIS_NCC_GiveForceOffstageTogglePassiveIfNotPresent((CHARACTER)_PartyMember)
@@ -520577,17 +520578,6 @@ Goal(863)
 		HasPassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle", 0)
 		THEN
 		AddPassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
-		
-		PROC
-		PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOffAndForceOn((CHARACTER)_PartyMember)
-		AND
-		NOT QRY_QUARIS_NCC_IsCharactersForceOffstageToggleOn(_PartyMember)
-		AND
-		QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
-		THEN
-		TogglePassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
-		// Toggling this ^ should also apply QUARIS_NCC_NoncombatantsAreForcedOffstage_HiddenTechnicalAdd
-		// which should take care of syncing the visual indicator status, etc.
 		
 		PROC
 		PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOnAndForceOff((CHARACTER)_PartyMember)
@@ -521123,7 +521113,7 @@ Goal(874)
 	{
 	}
 }
-Goal(875).Title("GLO_QUARIS_NCC_IsForceOffstageToggleOn");
+Goal(875).Title("GLO_QUARIS_NCC_IsCharactersForceOffstageToggleOn");
 Goal(875)
 {
 	INIT
@@ -521251,7 +521241,6 @@ Goal(877)
 	}
 	KB
 	{
-		
 		// setter/getter wrappers
 		
 		QRY
@@ -521818,7 +521807,7 @@ Goal(888)
 	{
 	}
 }
-Goal(889).Title("GLO_QUARIS_NCC_WatchForceOffStageToggle");
+Goal(889).Title("GLO_QUARIS_NCC_WatchForceOffstageToggle");
 Goal(889)
 {
 	INIT
