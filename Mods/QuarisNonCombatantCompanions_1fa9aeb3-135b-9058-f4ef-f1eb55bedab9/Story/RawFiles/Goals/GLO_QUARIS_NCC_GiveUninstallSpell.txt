@@ -18,9 +18,9 @@ TimerLaunch("QUARIS_NCC_GiveUninstallSpell_InitDelay", 0);
 IF
 TimerFinished("QUARIS_NCC_GiveUninstallSpell_InitDelay")
 AND
-DB_PartyMembers(_Character)
+DB_PartyMembers(_PartyMember)
 THEN
-PROC_QUARIS_NCC_IfAppropriateGiveUninstallSpell(_Character);
+PROC_QUARIS_NCC_IfAppropriateGiveUninstallSpell(_PartyMember);
 
 IF
 CharacterJoinedParty(_Character)
