@@ -31,7 +31,9 @@ PROC_QUARIS_NCC_MoveOffstage(_Character);
 PROC
 PROC_QUARIS_NCC_MoveOffstage((CHARACTER)_PartyMember)
 THEN
-PROC_QUARIS_NCC_SetOffstageNoncombatantIsHiding(_PartyMember);
+// Must read the SNEAKING status prior to moving offstage,
+// otherwise HasAppliedStatus might not return the correct value.
+PROC_QUARIS_NCC_BeforeMoveOffstage_SetIsOffstageNoncombatantHiding(_PartyMember);
 PROC_SetOnStage(_PartyMember, 0);
 PROC_QUARIS_NCC_OnMovedOffstage(_PartyMember);
 

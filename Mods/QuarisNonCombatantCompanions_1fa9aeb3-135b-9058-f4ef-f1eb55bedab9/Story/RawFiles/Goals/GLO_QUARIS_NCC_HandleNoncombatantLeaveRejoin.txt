@@ -28,6 +28,7 @@ THEN
 PROC_QUARIS_NCC_RetireNoncombatant(_Character);
 // Leaving the party seems to make the character automatically move back on-stage
 PROC_QUARIS_NCC_IfWasOffstageHandleNoncombatantLeftPartyWhileOffstage(_Character);
+PROC_QUARIS_NCC_SetIsOffstageNoncombatantHidingFalse(_Character);
 
 IF
 CharacterJoinedParty(_Character)

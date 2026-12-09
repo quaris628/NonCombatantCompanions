@@ -23,7 +23,7 @@ NOT DB_QUARIS_NCC_OffstageNoncombatantWasNotHidingTemp((CHARACTER)_Object);
 PROC
 PROC_QUARIS_NCC_IfOffstageNoncombatantHidingRemoveStatus((CHARACTER)_PartyMember)
 AND
-DB_QUARIS_NCC_OffstageNoncombatantIsHiding(_PartyMember)
+QRY_QUARIS_NCC_IsOffstageNoncombatantHiding(_PartyMember)
 THEN
 DB_QUARIS_NCC_OffstageNoncombatantWasHidingTemp(_PartyMember);
 NOT DB_QUARIS_NCC_OffstageNoncombatantWasNotHidingTemp(_PartyMember);
@@ -32,7 +32,7 @@ RemoveStatus(_PartyMember, "SNEAKING");
 PROC
 PROC_QUARIS_NCC_IfOffstageNoncombatantNotHidingApplyStatus((CHARACTER)_PartyMember)
 AND
-NOT DB_QUARIS_NCC_OffstageNoncombatantIsHiding(_PartyMember)
+NOT QRY_QUARIS_NCC_IsOffstageNoncombatantHiding(_PartyMember)
 THEN
 NOT DB_QUARIS_NCC_OffstageNoncombatantWasHidingTemp(_PartyMember);
 DB_QUARIS_NCC_OffstageNoncombatantWasNotHidingTemp(_PartyMember);
@@ -43,14 +43,14 @@ PROC_QUARIS_NCC_IfOffstageNoncombatantWasHidingSetIsHidingFalse((CHARACTER)_Part
 AND
 DB_QUARIS_NCC_OffstageNoncombatantWasHidingTemp(_PartyMember)
 THEN
-NOT DB_QUARIS_NCC_OffstageNoncombatantIsHiding(_PartyMember);
+PROC_QUARIS_NCC_SetIsOffstageNoncombatantHidingFalse(_PartyMember);
 
 PROC
 PROC_QUARIS_NCC_IfOffstageNoncombatantWasNotHidingSetIsHidingTrue((CHARACTER)_PartyMember)
 AND
 DB_QUARIS_NCC_OffstageNoncombatantWasNotHidingTemp(_PartyMember)
 THEN
-DB_QUARIS_NCC_OffstageNoncombatantIsHiding(_PartyMember);
+PROC_QUARIS_NCC_SetIsOffstageNoncombatantHidingTrue(_PartyMember);
 EXITSECTION
 
 ENDEXITSECTION

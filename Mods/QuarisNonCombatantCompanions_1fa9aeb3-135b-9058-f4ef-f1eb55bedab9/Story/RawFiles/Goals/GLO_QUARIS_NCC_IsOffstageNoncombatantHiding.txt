@@ -1,0 +1,27 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_NCC_HidingOffstageNoncombatants((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+KBSECTION
+
+// setter/getter wrappers
+
+QRY
+QRY_QUARIS_NCC_IsOffstageNoncombatantHiding((CHARACTER)_Character)
+AND
+DB_QUARIS_NCC_HidingOffstageNoncombatants(_Character)
+THEN
+DB_NOOP(1);
+
+PROC
+PROC_QUARIS_NCC_SetIsOffstageNoncombatantHidingTrue((CHARACTER)_Character)
+THEN
+DB_QUARIS_NCC_HidingOffstageNoncombatants(_Character);
+
+PROC
+PROC_QUARIS_NCC_SetIsOffstageNoncombatantHidingFalse((CHARACTER)_Character)
+THEN
+NOT DB_QUARIS_NCC_HidingOffstageNoncombatants(_Character);
+EXITSECTION
+
+ENDEXITSECTION
