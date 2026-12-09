@@ -1,0 +1,43 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Apply/Remove the noncombatant visual indicator status
+
+QRY
+QRY_QUARIS_NCC_OnSetIsNoncombatantTrue((CHARACTER)_Character)
+THEN
+PROC_QUARIS_NCC_ApplyNoncombatantStatus(_Character);
+
+QRY
+QRY_QUARIS_NCC_OnSetIsNoncombatantFalse((CHARACTER)_Character)
+THEN
+PROC_QUARIS_NCC_RemoveNoncombatantStatus(_Character);
+
+QRY
+QRY_QUARIS_NCC_OnNoncombatantUnretired((CHARACTER)_Character)
+THEN
+PROC_QUARIS_NCC_ApplyNoncombatantStatus(_Character);
+
+QRY
+QRY_QUARIS_NCC_OnNoncombatantRetired((CHARACTER)_Character)
+THEN
+PROC_QUARIS_NCC_RemoveNoncombatantStatus(_Character);
+
+// Setter wrappers
+
+PROC
+PROC_QUARIS_NCC_ApplyNoncombatantStatus((CHARACTER)_Character)
+THEN
+ApplyStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_MAIN", -1.0);
+ApplyStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL", -1.0);
+
+PROC
+PROC_QUARIS_NCC_RemoveNoncombatantStatus((CHARACTER)_Character)
+THEN
+RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_MAIN");
+RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL");
+EXITSECTION
+
+ENDEXITSECTION

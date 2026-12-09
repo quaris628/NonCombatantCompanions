@@ -1,0 +1,48 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Temporarily "retire" a noncombatant (died or left party)
+
+// Also see script GLO_QUARIS_NCC_HandleNoncombatantDeathRessurect
+// and script GLO_QUARIS_NCC_HandleNoncombatantLeaveRejoin
+
+PROC
+PROC_QUARIS_NCC_RetireNoncombatant((CHARACTER)_Character)
+THEN
+PROC_QUARIS_NCC_OnNoncombatantRetired(_Character);
+
+PROC
+PROC_QUARIS_NCC_UnretireNoncombatant((CHARACTER)_Character)
+THEN
+PROC_QUARIS_NCC_OnNoncombatantUnretired(_Character);
+
+// Events
+
+PROC
+PROC_QUARIS_NCC_OnNoncombatantRetired((CHARACTER)_Character)
+AND
+QRY_QUARIS_NCC_OnNoncombatantRetired(_Character)
+THEN
+DB_NOOP(1);
+
+PROC
+PROC_QUARIS_NCC_OnNoncombatantUnretired((CHARACTER)_Character)
+AND
+QRY_QUARIS_NCC_OnNoncombatantUnretired(_Character)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_OnNoncombatantRetired((CHARACTER)_Character)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_OnNoncombatantUnretired((CHARACTER)_Character)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION

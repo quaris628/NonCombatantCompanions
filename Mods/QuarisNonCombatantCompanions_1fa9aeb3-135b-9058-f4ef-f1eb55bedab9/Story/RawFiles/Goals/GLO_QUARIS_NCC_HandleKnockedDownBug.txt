@@ -1,0 +1,56 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// Fix to a softlock: When KnockedDown/Incapacitated/etc statuses are removed by
+// moving off-stage then that character's hotbar would remain permanently disabled
+// even after moving back on-stage.
+// But adding and (ideally very quickly) removing a hotbar-disabling status after
+// moving back on-stage seems to un-disable the hotbar, thus preventing the permanent softlock.
+
+// trigger handling
+
+QRY
+QRY_QUARIS_NCC_OnMovedOnstage((CHARACTER)_Character)
+THEN
+PROC_QUARIS_NCC_HandleKnockedDownBug(_Character);
+
+QRY
+QRY_QUARIS_NCC_OnNoncombatantUnretired((CHARACTER)_Character)
+AND
+DB_QUARIS_NCC_NoncombatantsWhoLeftPartyWhileOffstage(_Character)
+THEN
+NOT DB_QUARIS_NCC_NoncombatantsWhoLeftPartyWhileOffstage(_Character);
+PROC_QUARIS_NCC_IfNoncombatantsNotOffstage_HandleKnockedDownBug(_Character);
+
+PROC
+PROC_QUARIS_NCC_IfNoncombatantsNotOffstage_HandleKnockedDownBug((CHARACTER)_Character)
+AND
+NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+THEN
+PROC_QUARIS_NCC_HandleKnockedDownBug(_Character);
+
+// main handling
+
+PROC
+PROC_QUARIS_NCC_HandleKnockedDownBug((CHARACTER)_Character)
+THEN
+RemoveStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN");
+// Keep duration longer than or equal to 1.0 seconds
+// When I tested with durations shorter than 0.1, the status didn't seem to apply at all
+// When I tested with durations shorter than 1.0, the status sometimes applied, but sometimes didn't
+ApplyStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN", 1.0);
+RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay");
+RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay", 1000);
+
+IF
+ObjectTimerFinished(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay")
+AND
+IsOnStage(_Character, 1)
+THEN
+RemoveStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN");
+EXITSECTION
+
+ENDEXITSECTION

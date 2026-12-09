@@ -5,8 +5,8 @@ INITSECTION
 KBSECTION
 // Move party members off-stage
 
-PROC
-PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue()
+QRY
+QRY_QUARIS_NCC_OnSetAreNoncombatantsOffstageTrue()
 AND
 DB_PartyMembers(_PartyMember)
 AND
@@ -14,18 +14,40 @@ QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
 THEN
 PROC_QUARIS_NCC_MoveOffstage(_PartyMember);
 
-PROC
-PROC_QUARIS_NCC_IfNoncombatantsOffstageMoveOffstage((CHARACTER)_PartyMember)
+QRY
+QRY_QUARIS_NCC_OnSetIsNoncombatantTrue((CHARACTER)_Character)
 AND
 QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
-PROC_QUARIS_NCC_MoveOffstage(_PartyMember);
+PROC_QUARIS_NCC_MoveOffstage(_Character);
+
+QRY
+QRY_QUARIS_NCC_OnNoncombatantUnretired((CHARACTER)_Character)
+AND
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+THEN
+PROC_QUARIS_NCC_MoveOffstage(_Character);
 
 PROC
 PROC_QUARIS_NCC_MoveOffstage((CHARACTER)_PartyMember)
 THEN
 PROC_QUARIS_NCC_SetOffstageNoncombatantIsHiding(_PartyMember);
 PROC_SetOnStage(_PartyMember, 0);
+PROC_QUARIS_NCC_OnMovedOffstage(_PartyMember);
+
+// Events
+
+PROC
+PROC_QUARIS_NCC_OnMovedOffstage((CHARACTER)_Character)
+AND
+QRY_QUARIS_NCC_OnMovedOffstage(_Character)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_OnMovedOffstage((CHARACTER)_Character)
+THEN
+DB_NOOP(1);
 EXITSECTION
 
 ENDEXITSECTION

@@ -14,7 +14,7 @@ Died(_Character)
 AND
 QRY_QUARIS_NCC_WasOrIsNoncombatant(_Character)
 THEN
-PROC_QUARIS_NCC_TempRetireNoncombatant(_Character);
+PROC_QUARIS_NCC_RetireNoncombatant(_Character);
 
 IF
 Resurrected(_Character)

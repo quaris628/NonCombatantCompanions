@@ -1,0 +1,33 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Apply/Remove the former noncombatant visual indicator status
+
+QRY
+QRY_QUARIS_NCC_OnNoncombatantRetired((CHARACTER)_Character)
+THEN
+PROC_QUARIS_NCC_ApplyFormerNoncombatantStatus(_Character);
+
+QRY
+QRY_QUARIS_NCC_OnNoncombatantUnretired((CHARACTER)_Character)
+THEN
+PROC_QUARIS_NCC_RemoveFormerNoncombatantStatus(_Character);
+
+// Setter wrappers
+
+PROC
+PROC_QUARIS_NCC_ApplyFormerNoncombatantStatus((CHARACTER)_Character)
+THEN
+// if the character is dead, then attempting to apply this status
+// will fail (and do nothing), which should be fine
+ApplyStatus(_Character, "QUARIS_NCC_IS_FORMER_NONCOMBATANT_VISUAL_INDICATOR", -1.0);
+
+PROC
+PROC_QUARIS_NCC_RemoveFormerNoncombatantStatus((CHARACTER)_Character)
+THEN
+RemoveStatus(_Character, "QUARIS_NCC_IS_FORMER_NONCOMBATANT_VISUAL_INDICATOR");
+EXITSECTION
+
+ENDEXITSECTION
