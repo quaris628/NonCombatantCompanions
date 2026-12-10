@@ -1,0 +1,83 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// User interface for uninstalling
+
+// Using uninstall spell
+
+IF
+CastSpell(_Caster, "Shout_QUARIS_NCC_Uninstall", "shout", _, _)
+AND
+NOT QRY_QUARIS_NCC_IsAtLeastOneNoncombatantOffstage()
+THEN
+OpenMessageBoxYesNo((CHARACTER)_Caster, "QUARIS_NCC_PrepareUninstallAreYouSure_NoNoncombatantsAreOffstage");
+
+IF
+CastSpell(_Caster, "Shout_QUARIS_NCC_Uninstall", "shout", _, _)
+AND
+QRY_QUARIS_NCC_IsAtLeastOneNoncombatantOffstage()
+THEN
+OpenMessageBoxYesNo((CHARACTER)_Caster, "QUARIS_NCC_PrepareUninstallAreYouSure_AtLeastOneNoncombatantIsOffstage");
+
+IF
+MessageBoxYesNoClosed(_Caster, "QUARIS_NCC_PrepareUninstallAreYouSure_NoNoncombatantsAreOffstage", 1)
+THEN
+PROC_QUARIS_NCC_StartUninstall(_Caster);
+
+IF
+MessageBoxYesNoClosed(_Caster, "QUARIS_NCC_PrepareUninstallAreYouSure_AtLeastOneNoncombatantIsOffstage", 1)
+THEN
+PROC_QUARIS_NCC_StartUninstall(_Caster);
+
+// start uninstall
+PROC
+PROC_QUARIS_NCC_StartUninstall((CHARACTER)_Caster)
+AND
+DB_PartyMembers(_PartyMember)
+THEN
+ApplyStatus(_PartyMember, "QUARIS_NCC_INCAPACITATE_DURING_UNINSTALL", 1.0);
+RealtimeObjectTimerLaunch(_Caster, "QUARIS_NCC_StartUninstall_Delay", 200);
+
+// do uninstall
+IF
+ObjectTimerFinished(_Caster, "QUARIS_NCC_StartUninstall_Delay")
+AND
+QRY_QUARIS_NCC_OnUninstall()
+THEN
+// This should be long enough for the knocked-down status timer (~1.0s) to expire
+RealtimeObjectTimerLaunch(_Caster, "QUARIS_NCC_FinishUninstall_Delay", 1200);
+// We can remove the incapacitating status a bit earlier, since there's
+// a delay between it being removed and the hotbar being re-enabled.
+RealtimeObjectTimerLaunch(_Caster, "QUARIS_NCC_RemoveIncapacitatedDuringUninstallStatus_Delay", 800);
+
+// remove incapacitating status
+IF
+ObjectTimerFinished(_, "QUARIS_NCC_RemoveIncapacitatedDuringUninstallStatus_Delay")
+AND
+DB_PartyMembers(_PartyMember)
+THEN
+RemoveStatus(_PartyMember, "QUARIS_NCC_INCAPACITATE_DURING_UNINSTALL");
+
+// uninstall finished
+IF
+ObjectTimerFinished(_Caster, "QUARIS_NCC_FinishUninstall_Delay")
+THEN
+OpenMessageBox((CHARACTER)_Caster, "QUARIS_NCC_PrepareUninstallCompleted");
+
+// Helpers
+
+QRY
+QRY_QUARIS_NCC_IsAtLeastOneNoncombatantOffstage()
+AND
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+AND
+DB_PartyMembers(_PartyMember)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION

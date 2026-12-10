@@ -1,0 +1,13 @@
+new entry "QUARIS_NCC_INCAPACITATE_DURING_UNINSTALL"
+type "StatusData"
+data "StatusType" "INCAPACITATED"
+data "DisplayName" "he7781309g9372gc0e4g8de9g7a9ecba067cd;1"
+data "Description" "h540a9871g96e9g6e95g76e7g12c79cbd3e05;1"
+data "Icon" "Spell_Transmutation_Mending"
+data "AnimationLoop" "5f127742-79d4-4590-839f-6eb5ae45930d(REAC_Magic_External_Combat_01)"
+data "AnimationEnd" "5f127742-79d4-4590-839f-6eb5ae45930d(REAC_Magic_External_Combat_01)"
+data "StillAnimationPriority" "Dazed"
+data "StackId" "QUARIS_NCC_INCAPACITATE_DURING_UNINSTALL"
+data "TickType" "StartTurn"
+data "StatusPropertyFlags" "DisableOverhead"
+

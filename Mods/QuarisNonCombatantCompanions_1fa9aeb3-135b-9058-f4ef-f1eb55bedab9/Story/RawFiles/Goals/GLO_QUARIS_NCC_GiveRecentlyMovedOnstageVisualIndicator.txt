@@ -3,11 +3,22 @@ SubGoalCombiner SGC_AND
 INITSECTION
 
 KBSECTION
+// setter/getter wrappers
 
 QRY
 QRY_QUARIS_NCC_OnMovedOnstage((CHARACTER)_Character)
 THEN
+PROC_QUARIS_NCC_ApplyStatusRecentlyMovedOnStage(_Character);
+
+PROC
+PROC_QUARIS_NCC_ApplyStatusRecentlyMovedOnStage((CHARACTER)_Character)
+THEN
 ApplyStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR", 6.0);
+
+PROC
+PROC_QUARIS_NCC_RemoveStatusRecentlyMovedOnStage((CHARACTER)_Character)
+THEN
+RemoveStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR");
 EXITSECTION
 
 ENDEXITSECTION

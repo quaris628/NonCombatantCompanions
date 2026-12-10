@@ -49,7 +49,7 @@ AND
 QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
 DB_QUARIS_NCC_NoncombatantsWhoLeftPartyWhileOffstage(_Character);
-ApplyStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR", 6.0);
+PROC_QUARIS_NCC_ApplyStatusRecentlyMovedOnStage(_Character);
 EXITSECTION
 
 ENDEXITSECTION

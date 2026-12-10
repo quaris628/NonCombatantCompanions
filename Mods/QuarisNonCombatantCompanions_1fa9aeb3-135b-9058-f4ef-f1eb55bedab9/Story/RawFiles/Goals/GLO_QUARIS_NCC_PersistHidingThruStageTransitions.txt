@@ -5,8 +5,6 @@ INITSECTION
 KBSECTION
 // Handle syncing/displaying statuses while off-stage
 
-// Use separate DB to track whether someone is hiding, b/c HasAppliedStatus isn't reliable when off-stage
-
 PROC
 // Must read the SNEAKING status prior to moving offstage,
 // otherwise HasAppliedStatus might not return the correct value.
@@ -32,6 +30,8 @@ ApplyStatus(_Object, "SNEAKING", -1.0);
 
 // Noncombatant moves onstage => make their hiding status persist
 
+// This rule runs on uninstall if there were offstage noncombatants who went onstage.
+// Furthermore, it doing so is necessary to clear the is-offstage-noncombatant-hiding DB.
 IF
 // Must use WentOnStage to trigger this.
 // Triggering on QRY_QUARIS_NCC_OnMovedOnstage does NOT work.

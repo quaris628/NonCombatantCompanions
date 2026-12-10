@@ -1,0 +1,170 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// MoveNoncombatantsOnstage
+
+QRY
+QRY_QUARIS_NCC_OnUninstall()
+AND
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+AND
+DB_PartyMembers(_Character)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_Character)
+THEN
+PROC_QUARIS_NCC_MoveNoncombatantToFollowee(_Character);
+PROC_SetOnStage(_Character, 1);
+// HandleKnockedDownBug PROC_QUARIS_NCC_HandleKnockedDownBug
+RemoveStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN");
+// Keep duration longer than or equal to 1.0 seconds
+// When I tested with durations shorter than 0.1, the status didn't seem to apply at all
+// When I tested with durations shorter than 1.0, the status sometimes applied, but sometimes didn't
+ApplyStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN", 1.0);
+RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay");
+RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay", 1000);
+
+QRY
+QRY_QUARIS_NCC_OnUninstall()
+AND
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+AND
+DB_PartyMembers(_OwnerPartyMember)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_OwnerPartyMember)
+AND
+DB_Summons(_Summon)
+AND
+CharacterGetOwner((CHARACTER)_Summon, _OwnerPartyMember)
+THEN
+PROC_SetOnStage(_Summon, 1);
+// HandleKnockedDownBug PROC_QUARIS_NCC_HandleKnockedDownBug
+RemoveStatus(_Summon, "QUARIS_NCC_EMPTY_KNOCKED_DOWN");
+// Keep duration longer than or equal to 1.0 seconds
+// When I tested with durations shorter than 0.1, the status didn't seem to apply at all
+// When I tested with durations shorter than 1.0, the status sometimes applied, but sometimes didn't
+ApplyStatus(_Summon, "QUARIS_NCC_EMPTY_KNOCKED_DOWN", 1.0);
+RealtimeObjectTimerCancel(_Summon, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay");
+RealtimeObjectTimerLaunch(_Summon, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay", 1000);
+
+// Fallbacks
+
+QRY
+QRY_QUARIS_NCC_OnUninstall()
+AND
+DB_Players(_Character)
+AND
+IsOnStage(_Character, 0)
+THEN
+PROC_SetOnStage(_Character, 1);
+PROC_QUARIS_NCC_HandleKnockedDownBug(_Character);
+
+QRY
+QRY_QUARIS_NCC_OnUninstall()
+AND
+DB_QUARIS_NCC_Noncombatants(_Character)
+AND
+IsOnStage(_Character, 0)
+THEN
+PROC_SetOnStage(_Character, 1);
+PROC_QUARIS_NCC_HandleKnockedDownBug(_Character);
+
+QRY
+QRY_QUARIS_NCC_OnUninstall()
+AND
+DB_QUARIS_NCC_Noncombatants(_Character)
+THEN
+// GiveForcedOffstageVisualIndicator
+RemoveStatus(_Character, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR");
+// GiveForceOffstageToggle
+RemovePassive(_Character, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
+// GiveFormerNoncombatantVisualIndicator
+RemoveStatus(_Character, "QUARIS_NCC_IS_FORMER_NONCOMBATANT_VISUAL_INDICATOR");
+// GiveNoncombatantToggle
+RemovePassive(_Character, "QUARIS_NCC_IsNoncombatantToggle");
+// GiveNoncombatantVisualIndicator
+RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_MAIN");
+RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL");
+// GiveRecentlyMovedOnstageVisualIndicator
+RemoveStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR");
+// GiveUninstallSpell
+RemoveSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 0);
+// HandleLevelLoadUndoTeleport
+RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled");
+// PersistNoncombatantThruDialog
+// Just in case a dialog ends (and maybe the noncombatant leaves the party) in the same frame as the uninstall triggers
+ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay");
+
+QRY
+QRY_QUARIS_NCC_OnUninstall()
+AND
+DB_Players(_Character)
+THEN
+// GiveForcedOffstageVisualIndicator
+RemoveStatus(_Character, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR");
+// GiveForceOffstageToggle
+RemovePassive(_Character, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
+// GiveFormerNoncombatantVisualIndicator
+RemoveStatus(_Character, "QUARIS_NCC_IS_FORMER_NONCOMBATANT_VISUAL_INDICATOR");
+// GiveNoncombatantToggle
+RemovePassive(_Character, "QUARIS_NCC_IsNoncombatantToggle");
+// GiveNoncombatantVisualIndicator
+RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_MAIN");
+RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL");
+// GiveRecentlyMovedOnstageVisualIndicator
+RemoveStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR");
+// GiveUninstallSpell
+RemoveSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 0);
+// HandleLevelLoadUndoTeleport
+RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled");
+// PersistNoncombatantThruDialog
+// Just in case a dialog ends (and maybe the noncombatant leaves the party) in the same frame as the uninstall triggers
+ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay");
+
+// IsCharactersForceOffstageToggleOn
+QRY
+QRY_QUARIS_NCC_OnUninstall()
+AND
+DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn(_Character)
+THEN
+NOT DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn(_Character);
+
+// IsNoncombatant
+QRY
+QRY_QUARIS_NCC_OnUninstall()
+AND
+DB_QUARIS_NCC_Noncombatants(_Character)
+THEN
+NOT DB_QUARIS_NCC_Noncombatants(_Character);
+NOT DB_CustomDefeatedState(_Character, "QUARIS_NCC_Noncombatant");
+
+// IsOffstageNoncombatantHiding
+// Do NOT clear DB_QUARIS_NCC_HidingOffstageNoncombatants here.
+// It must remain until the WentOnStage event triggers the
+// rule in PersistHidingThruStageTransitions. Then that rule
+// will clear DB_QUARIS_NCC_HidingOffstageNoncombatants.
+
+QRY
+QRY_QUARIS_NCC_OnUninstall()
+THEN
+// AreNoncombatantsForcedOffstage
+NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
+NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
+// AreNoncombatantsOffstage
+NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
+NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
+// KeepOffstageNoncombatantsNearFollowee
+TimerCancel("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer");
+
+QRY
+QRY_QUARIS_NCC_OnUninstall()
+THEN
+DB_NOOP(1);
+
+// TODO: what if QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_ADD or a similar hidden technical status gets applied?
+// Maybe just incapacitate all players (with empty knocked down?), wait a frame or two, do the uninstall stuff (maybe twice?),
+// wait for timers and stuff, and finally re-capacitate all players?
+EXITSECTION
+
+ENDEXITSECTION
