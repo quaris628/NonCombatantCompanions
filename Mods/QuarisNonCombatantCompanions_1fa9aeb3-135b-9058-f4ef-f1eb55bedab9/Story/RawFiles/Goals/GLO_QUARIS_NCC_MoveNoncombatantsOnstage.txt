@@ -16,6 +16,19 @@ PROC_QUARIS_NCC_MoveNoncombatantToFollowee(_Noncombatant);
 PROC_QUARIS_NCC_MoveOnstage(_Noncombatant);
 PROC_QUARIS_NCC_PutOwnedSummonsOnstage(_Noncombatant);
 
+QRY
+QRY_QUARIS_NCC_OnNoncombatantRetired((CHARACTER)_FormerNoncombatant)
+AND
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+THEN
+PROC_QUARIS_NCC_MoveNoncombatantToFollowee(_FormerNoncombatant);
+PROC_QUARIS_NCC_MoveOnstage(_FormerNoncombatant);
+// Do not put owned summons on stage.
+// If the noncombatant retired because they died (e.g. through warding bond damage),
+// and are still in the active party, then the summons should stay off-stage.
+// If the noncombatant retired because they left the party, then all their
+// summons get dismissed.
+
 PROC
 PROC_QUARIS_NCC_PutOwnedSummonsOnstage((CHARACTER)_OwnerPartyMember)
 AND
