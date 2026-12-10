@@ -21,12 +21,24 @@ DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _FolloweePartyMember)
 AND
 QRY_QUARIS_NCC_CleanupGetFollowee(_Noncombatant)
 AND
+NOT QRY_QUARIS_NCC_AreBothInCamp(_Noncombatant, _FolloweePartyMember)
+AND
 GetPosition(_FolloweePartyMember, _TargetX, _TargetY, _TargetZ)
 AND
 FindValidPosition(_TargetX, _TargetY, _TargetZ, 10.0, _Noncombatant, 1, _ValidX, _ValidY, _ValidZ)
 THEN
 // Note that this will also teleport the character's summons, but not their followers
 PROC_QUARIS_NCC_Teleport(_Noncombatant, _ValidX, _ValidY, _ValidZ, 1, 0);
+
+
+QRY
+QRY_QUARIS_NCC_AreBothInCamp((CHARACTER)_Character1, (CHARACTER)_Character2)
+AND
+DB_InCamp(_Character1)
+AND
+DB_InCamp(_Character2)
+THEN
+DB_NOOP(1);
 EXITSECTION
 
 ENDEXITSECTION
