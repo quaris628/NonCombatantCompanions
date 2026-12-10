@@ -6,7 +6,7 @@
         <field name="UUID" type="IdTableFieldDefinition" value="32aa1dc4-231b-48ea-81b8-3a8976e5194f" />
         <field name="Name" type="NameTableFieldDefinition" value="QUARIS_NCC_INCAPACITATE_DURING_UNINSTALL" />
         <field name="DisplayName" type="TranslatedStringTableFieldDefinition" handle="he7781309g9372gc0e4g8de9g7a9ecba067cd" version="1" />
-        <field name="Description" type="TranslatedStringTableFieldDefinition" handle="h540a9871g96e9g6e95g76e7g12c79cbd3e05" version="1" />
+        <field name="Description" type="TranslatedStringTableFieldDefinition" handle="h540a9871g96e9g6e95g76e7g12c79cbd3e05" version="2" />
         <field name="Icon" type="StringTableFieldDefinition" value="Spell_Transmutation_Mending" />
         <field name="AnimationLoop" type="ShortNameTableFieldDefinition" value="5f127742-79d4-4590-839f-6eb5ae45930d" />
         <field name="AnimationEnd" type="ShortNameTableFieldDefinition" value="5f127742-79d4-4590-839f-6eb5ae45930d" />

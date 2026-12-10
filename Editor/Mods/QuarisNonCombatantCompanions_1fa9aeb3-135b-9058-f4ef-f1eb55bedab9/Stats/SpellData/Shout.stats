@@ -8,7 +8,7 @@
         <field name="TargetConditions" type="StringTableFieldDefinition" value="Self();" />
         <field name="Icon" type="StringTableFieldDefinition" value="Spell_Transmutation_Mending" />
         <field name="DisplayName" type="TranslatedStringTableFieldDefinition" handle="h4e03c926g6849gb831g3c94gf1cf4c02f84e" version="2" />
-        <field name="Description" type="TranslatedStringTableFieldDefinition" handle="h72373592g7ea6g8297gdcc5g17a90ce0455c" version="5" />
+        <field name="Description" type="TranslatedStringTableFieldDefinition" handle="h72373592g7ea6g8297gdcc5g17a90ce0455c" version="8" />
         <field name="CastSound" type="StringTableFieldDefinition" value="Spell_Cast_Utility_ComprehendLanguages_L1to3" />
         <field name="CastTextEvent" type="StringTableFieldDefinition" value="Cast" />
         <field name="SpellAnimation" type="CastAnimationsTableFieldDefinition" value="dd86aa43-8189-4d9f-9a5c-454b5fe4a197,,;,,;236087a5-5597-4ee7-ab06-75b01147f596,,;ee0b6a78-c6b6-4852-aecb-d7c474a37d68,,;cc5b0caf-3ed1-4711-a50d-11dc3f1fdc6a,,;,,;1715b877-4512-472e-9bd0-fd568a112e90,,;,,;,," />
