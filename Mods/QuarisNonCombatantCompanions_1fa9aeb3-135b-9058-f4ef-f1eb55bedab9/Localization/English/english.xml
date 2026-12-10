@@ -40,7 +40,7 @@
   <content contentuid="h9a6f68b1g10c6gb2a0g2ed8gca347082679b" version="1">Non-Combatant</content>
   <content contentuid="h1e430d5fgd74fg11faga6e3g29be40ccddd9" version="3">This creature will not join combat.&lt;br&gt;While any party member is in combat, this creature will vanish from the material plane.</content>
   <content contentuid="he31be52fgfef5g7b0cg61fbg48f656f0357a" version="1">Former Non-Combatant</content>
-  <content contentuid="hdb57e676gb260ge75fg3b2bg571e3329b59d" version="1">This creature will become a non-combatant again if they become an active party member.&lt;br&gt;Currently, this creature will join combat.</content>
+  <content contentuid="hdb57e676gb260ge75fg3b2bg571e3329b59d" version="2">Currently, this creature will join combat.&lt;br&gt;If they become an active party member again, then they will become a non-combatant.</content>
   <content contentuid="h4e03c926g6849gb831g3c94gf1cf4c02f84e" version="2">Prepare to Uninstall Non-Combatant Companions</content>
   <content contentuid="h72373592g7ea6g8297gdcc5g17a90ce0455c" version="5">To safely uninstall the Non-Combatant Companions mod:&lt;br&gt;1) Cast this spell&lt;br&gt;2) Confirm you're sure&lt;br&gt;3) Save the game&lt;br&gt;4) Uninstall (or disable) the mod&lt;br&gt;5) Load the save you just made</content>
   <content contentuid="hdf28184bg5115gbfe6gea5dge4998410aec7" version="7">To safely uninstall the Non-Combatant Companions mod:&lt;br&gt;1) Cast this spell&lt;br&gt;2) Confirm you're sure&lt;br&gt;3) Save the game&lt;br&gt;4) Uninstall (or disable) the Non-Combatant Companions mod&lt;br&gt;5) Load the save you just made; you can safely continue it without this mod now.</content>
