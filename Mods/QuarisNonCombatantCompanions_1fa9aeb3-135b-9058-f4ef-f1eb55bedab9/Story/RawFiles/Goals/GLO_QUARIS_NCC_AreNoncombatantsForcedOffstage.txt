@@ -3,21 +3,22 @@ SubGoalCombiner SGC_AND
 INITSECTION
 DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
 KBSECTION
+
+// setter/getter wrappers
+
 PROC
 PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageTrue()
-AND
-QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue()
 THEN
 NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
 DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
+PROC_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue();
 
 PROC
 PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse()
-AND
-QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageFalse()
 THEN
 NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
 DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
+PROC_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageFalse();
 
 QRY
 QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
@@ -27,6 +28,20 @@ THEN
 DB_NOOP(1);
 
 // Events for other code to hook into
+
+PROC
+PROC_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue()
+AND
+QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue()
+THEN
+DB_NOOP(1);
+
+PROC
+PROC_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageFalse()
+AND
+QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageFalse()
+THEN
+DB_NOOP(1);
 
 QRY
 QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue()

@@ -518802,21 +518802,22 @@ Goal(859)
 	}
 	KB
 	{
+		
+		// setter/getter wrappers
+		
 		PROC
 		PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageTrue()
-		AND
-		QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue()
 		THEN
 		NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
 		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
+		PROC_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue();
 		
 		PROC
 		PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse()
-		AND
-		QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageFalse()
 		THEN
 		NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1);
 		DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
+		PROC_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageFalse();
 		
 		QRY
 		QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
@@ -518826,6 +518827,20 @@ Goal(859)
 		DB_NOOP(1);
 		
 		// Events for other code to hook into
+		
+		PROC
+		PROC_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue()
+		AND
+		QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue()
+		THEN
+		DB_NOOP(1);
+		
+		PROC
+		PROC_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageFalse()
+		AND
+		QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageFalse()
+		THEN
+		DB_NOOP(1);
 		
 		QRY
 		QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue()
@@ -519593,8 +519608,6 @@ Goal(870)
 		IsOnStage(_Character, 1)
 		THEN
 		RemoveStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN");
-		
-		// TODO: on uninstall, ensure we wait until this ^ status is removed before stating ready for uninstall
 	}
 	EXIT
 	{
@@ -520265,7 +520278,6 @@ Goal(884)
 		THEN
 		ApplyStatus(_Object, "SNEAKING", -1.0);
 		PROC_QUARIS_NCC_SetIsOffstageNoncombatantHidingFalse((CHARACTER)_Object);
-		// TODO: wait to confirm uninstall complete until this ^ DB is cleared
 	}
 	EXIT
 	{
