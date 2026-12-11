@@ -25,6 +25,8 @@ QRY
 QRY_QUARIS_NCC_OnNoncombatantUnretired((CHARACTER)_Character)
 AND
 QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+AND
+NOT QRY_QUARIS_NCC_IsEndOfLaezelRomance2(_Character)
 THEN
 PROC_QUARIS_NCC_MoveOffstage(_Character);
 
