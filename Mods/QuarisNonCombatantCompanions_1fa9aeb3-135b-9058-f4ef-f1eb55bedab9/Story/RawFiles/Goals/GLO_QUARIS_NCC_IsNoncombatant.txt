@@ -18,6 +18,9 @@ IsDead(_Character, 0)
 AND
 // Also see script GLO_QUARIS_NCC_HandleNoncombatantLeaveRejoin
 DB_PartyMembers(_Character)
+AND
+// Also see script GLO_QUARIS_NCC_HandleLaezelRomance2
+NOT QRY_QUARIS_NCC_IsLaezelDuringHer2ndRomanceScene(_Character)
 THEN
 DB_NOOP(1);
 

@@ -1,9 +1,33 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-DB_QUARIS_NCC_LaezelRomance2_LaezelKeptOnStage(0);
+DB_QUARIS_NCC_LaezelRomance2_LaezelKeptFormerNoncombatant(0);
 KBSECTION
-// Lae'zel second romance scene exception to potentially moving off-stage immediately upon unretiring
+// Lae'zel second romance scene
+// TODO handle uninstall
+
+QRY
+QRY_QUARIS_NCC_IsLaezelDuringHer2ndRomanceScene((CHARACTER)_Character)
+AND
+DB_Camp_LaezelRomance2(1)
+AND
+_Character == S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12
+AND
+QRY_QUARIS_NCC_WasOrIsNoncombatant(_Character)
+THEN
+DB_QUARIS_NCC_LaezelRomance2_LaezelKeptFormerNoncombatant(1);
+
+PROC
+PROC_LongRest()
+AND
+DB_Camp_LaezelRomance2(1)
+AND
+DB_QUARIS_NCC_LaezelRomance2_LaezelKeptFormerNoncombatant(1)
+THEN
+NOT DB_QUARIS_NCC_LaezelRomance2_LaezelKeptFormerNoncombatant(1);
+PROC_QUARIS_NCC_UnretireNoncombatant((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12);
+
+/*
 
 // afaik this scene is the only way a former noncombatant can unretire while in combat
 
@@ -32,9 +56,6 @@ THEN
 NOT DB_QUARIS_NCC_LaezelRomance2_LaezelKeptOnStage(1);
 RemoveStatus(_Character, "QUARIS_NCC_LAEZEL_ROMANCE_2_LAEZEL_KEPT_ON_STAGE_VISUAL_INDICATOR");
 
-// TODO handle uninstall
-
-/*
 PROC
 PROC_ReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "ORI_Laezel_Romance2_ReadyToStartAfterDuel")
 THEN
