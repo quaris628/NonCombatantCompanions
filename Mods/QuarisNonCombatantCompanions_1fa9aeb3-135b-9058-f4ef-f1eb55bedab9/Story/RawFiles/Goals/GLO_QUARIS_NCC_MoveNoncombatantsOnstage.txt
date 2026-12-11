@@ -11,6 +11,8 @@ AND
 DB_PartyMembers(_Noncombatant)
 AND
 QRY_QUARIS_NCC_IsNoncombatant(_Noncombatant)
+AND
+QRY_QUARIS_NCC_OnSetAreNoncombatantsOffstageFalse_IsEndOfLaezelRomance2Exception(_Noncombatant)
 THEN
 PROC_QUARIS_NCC_MoveNoncombatantToFollowee(_Noncombatant);
 PROC_QUARIS_NCC_MoveOnstage(_Noncombatant);
