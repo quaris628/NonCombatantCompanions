@@ -519617,13 +519617,13 @@ Goal(871)
 {
 	INIT
 	{
-		DB_QUARIS_NCC_LaezelRomance2_LaezelKeptFormerNoncombatant(0);
+		//DB_QUARIS_NCC_LaezelRomance2_LaezelKeptFormerNoncombatant(0);
 	}
 	KB
 	{
 		// Lae'zel second romance scene
 		// TODO handle uninstall
-		
+		/*
 		QRY
 		QRY_QUARIS_NCC_IsLaezelDuringHer2ndRomanceScene((CHARACTER)_Character)
 		AND
@@ -519644,7 +519644,7 @@ Goal(871)
 		THEN
 		NOT DB_QUARIS_NCC_LaezelRomance2_LaezelKeptFormerNoncombatant(1);
 		PROC_QUARIS_NCC_UnretireNoncombatant((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12);
-		
+		*/
 		/*
 		
 		// afaik this scene is the only way a former noncombatant can unretire while in combat
@@ -519876,8 +519876,8 @@ Goal(875)
 		AND
 		// Also see script GLO_QUARIS_NCC_HandleNoncombatantDeathRessurect
 		IsDead(_Character, 0)
-		AND
-		NOT QRY_QUARIS_NCC_IsLaezelDuringHer2ndRomanceScene(_Character)
+		//AND
+		//NOT QRY_QUARIS_NCC_IsLaezelDuringHer2ndRomanceScene(_Character)
 		THEN
 		PROC_QUARIS_NCC_UnretireNoncombatant(_Character);
 		
@@ -519971,9 +519971,9 @@ Goal(878)
 		AND
 		// Also see script GLO_QUARIS_NCC_HandleNoncombatantLeaveRejoin
 		DB_PartyMembers(_Character)
-		AND
+		//AND
 		// Also see script GLO_QUARIS_NCC_HandleLaezelRomance2
-		NOT QRY_QUARIS_NCC_IsLaezelDuringHer2ndRomanceScene(_Character)
+		//NOT QRY_QUARIS_NCC_IsLaezelDuringHer2ndRomanceScene(_Character)
 		THEN
 		DB_NOOP(1);
 		
@@ -519994,7 +519994,7 @@ Goal(878)
 		NOT DB_QUARIS_NCC_Noncombatants(_Character)
 		THEN
 		DB_QUARIS_NCC_Noncombatants(_Character);
-		DB_CustomDefeatedState(_Character, "QUARIS_NCC_Noncombatant");
+		//DB_CustomDefeatedState(_Character, "QUARIS_NCC_Noncombatant");
 		PROC_QUARIS_NCC_OnSetIsNoncombatantTrue(_Character);
 		
 		// Note that this is not allowed to be changed by the user while noncombatant is off-stage

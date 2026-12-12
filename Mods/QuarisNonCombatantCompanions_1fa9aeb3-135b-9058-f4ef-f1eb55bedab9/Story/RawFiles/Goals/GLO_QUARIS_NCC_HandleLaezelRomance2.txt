@@ -1,11 +1,11 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-DB_QUARIS_NCC_LaezelRomance2_LaezelKeptFormerNoncombatant(0);
+//DB_QUARIS_NCC_LaezelRomance2_LaezelKeptFormerNoncombatant(0);
 KBSECTION
 // Lae'zel second romance scene
 // TODO handle uninstall
-
+/*
 QRY
 QRY_QUARIS_NCC_IsLaezelDuringHer2ndRomanceScene((CHARACTER)_Character)
 AND
@@ -26,7 +26,7 @@ DB_QUARIS_NCC_LaezelRomance2_LaezelKeptFormerNoncombatant(1)
 THEN
 NOT DB_QUARIS_NCC_LaezelRomance2_LaezelKeptFormerNoncombatant(1);
 PROC_QUARIS_NCC_UnretireNoncombatant((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12);
-
+*/
 /*
 
 // afaik this scene is the only way a former noncombatant can unretire while in combat
