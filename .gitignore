@@ -14,3 +14,11 @@
 !Mods/QuarisNonCombatantCompanions_1fa9aeb3-135b-9058-f4ef-f1eb55bedab9/**
 !Public/QuarisNonCombatantCompanions_1fa9aeb3-135b-9058-f4ef-f1eb55bedab9/**
 !Generated/Public/QuarisNonCombatantCompanions_1fa9aeb3-135b-9058-f4ef-f1eb55bedab9/**
+
+# Except blacklist these
+# (They do not have to be included in the .pak)
+Mods/*/Story/goals.raw
+Mods/*/Story/log.txt
+Mods/*/Story/story.div
+Mods/*/Story/story.div.osi
+Mods/*/Story/story_ac.dat
