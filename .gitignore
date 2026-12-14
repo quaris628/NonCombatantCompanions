@@ -8,3 +8,9 @@
 # Whitelist everything else
 !.gitignore
 **/.gitignore
+
+!Projects/QuarisNonCombatantCompanions_1fa9aeb3-135b-9058-f4ef-f1eb55bedab9/**
+!Editor/Mods/QuarisNonCombatantCompanions_1fa9aeb3-135b-9058-f4ef-f1eb55bedab9/**
+!Mods/QuarisNonCombatantCompanions_1fa9aeb3-135b-9058-f4ef-f1eb55bedab9/**
+!Public/QuarisNonCombatantCompanions_1fa9aeb3-135b-9058-f4ef-f1eb55bedab9/**
+!Generated/Public/QuarisNonCombatantCompanions_1fa9aeb3-135b-9058-f4ef-f1eb55bedab9/**
