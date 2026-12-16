@@ -118,6 +118,9 @@ RemoveStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR");
 RemoveSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 0);
 // HandleLevelLoadUndoTeleport
 RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled");
+// IsNoncombatant
+// Older, unreleased versions of the mod used to set this
+NOT DB_CustomDefeatedState(_Character, "QUARIS_NCC_Noncombatant");
 // PersistNoncombatantThruDialog
 // Just in case a dialog ends (and maybe the noncombatant leaves the party) in the same frame as the uninstall triggers
 ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay");
@@ -137,7 +140,6 @@ AND
 DB_QUARIS_NCC_Noncombatants(_Character)
 THEN
 NOT DB_QUARIS_NCC_Noncombatants(_Character);
-NOT DB_CustomDefeatedState(_Character, "QUARIS_NCC_Noncombatant");
 
 // IsOffstageNoncombatantHiding
 // Do NOT clear DB_QUARIS_NCC_HidingOffstageNoncombatants here.
