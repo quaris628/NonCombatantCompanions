@@ -1,0 +1,15 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+QRY
+QRY_GameOver_CharacterWarrantsGameOver((CHARACTER)_Character)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_Character)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION
