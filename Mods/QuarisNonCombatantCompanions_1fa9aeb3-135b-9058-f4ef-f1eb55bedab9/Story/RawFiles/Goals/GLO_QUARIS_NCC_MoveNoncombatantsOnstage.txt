@@ -41,7 +41,9 @@ PROC_QUARIS_NCC_MoveOnstage((CHARACTER)_Summon);
 PROC
 PROC_QUARIS_NCC_MoveOnstage((CHARACTER)_Character)
 THEN
-PROC_SetOnStage(_Character, 1);
+// Do not use PROC_SetOnStage, because if a character is in DB_Offstage,
+// then they are (at least sometimes) not included in dialog.
+SetOnStage(_Character, 1);
 PROC_QUARIS_NCC_OnMovedOnstage(_Character);
 
 // Events
