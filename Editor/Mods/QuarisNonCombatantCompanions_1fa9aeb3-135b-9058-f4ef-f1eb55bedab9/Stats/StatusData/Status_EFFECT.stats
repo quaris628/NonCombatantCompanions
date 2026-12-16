@@ -89,16 +89,5 @@
         <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;IgnoreResting;ApplyToDead" enumeration_type_name="StatusPropertyFlags" version="1" />
       </fields>
     </stat_object>
-    <stat_object is_substat="false">
-      <fields>
-        <field name="UUID" type="IdTableFieldDefinition" value="612b4e56-9c83-4013-bbe8-df86d042abec" />
-        <field name="Name" type="NameTableFieldDefinition" value="QUARIS_NCC_LAEZEL_ROMANCE_2_LAEZEL_KEPT_ON_STAGE_VISUAL_INDICATOR" />
-        <field name="DisplayName" type="TranslatedStringTableFieldDefinition" handle="hec177950gc9f5g8290gf967gf1d7cc17a7f4" version="1" />
-        <field name="Description" type="TranslatedStringTableFieldDefinition" handle="h577eba79g5f09gf396g0ef0ga79467ed6819" version="1" />
-        <field name="Icon" type="StringTableFieldDefinition" value="PassiveFeature_DefensiveDualist" />
-        <field name="StackId" type="StringTableFieldDefinition" value="QUARIIS_NCC_LAEZEL_ROMANCE_2_LAEZEL_KEPT_ON_STAGE_VISUAL_INDICATOR" />
-        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="DisableOverhead;IgnoreResting;ApplyToDead" enumeration_type_name="StatusPropertyFlags" version="1" />
-      </fields>
-    </stat_object>
   </stat_objects>
 </stats>

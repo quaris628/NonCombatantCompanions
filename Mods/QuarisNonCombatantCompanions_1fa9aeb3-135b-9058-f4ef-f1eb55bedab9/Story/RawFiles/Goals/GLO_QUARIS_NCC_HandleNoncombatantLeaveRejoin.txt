@@ -37,8 +37,6 @@ QRY_QUARIS_NCC_WasOrIsNoncombatant(_Character)
 AND
 // Also see script GLO_QUARIS_NCC_HandleNoncombatantDeathRessurect
 IsDead(_Character, 0)
-//AND
-//NOT QRY_QUARIS_NCC_IsLaezelDuringHer2ndRomanceScene(_Character)
 THEN
 PROC_QUARIS_NCC_UnretireNoncombatant(_Character);
 
