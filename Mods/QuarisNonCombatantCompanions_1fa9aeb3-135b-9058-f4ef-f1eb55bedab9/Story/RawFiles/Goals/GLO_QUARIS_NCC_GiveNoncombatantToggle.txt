@@ -50,6 +50,24 @@ AND
 HasPassive(_PartyMember, "QUARIS_NCC_IsNoncombatantToggle", 0)
 THEN
 AddPassive(_PartyMember, "QUARIS_NCC_IsNoncombatantToggle");
+
+// When shapeshifting changes a character's hotbar, toggleable passives
+// persist, but (at least sometimes) the toggle does not remain on their hotbar.
+// The below code ensures the UI toggle always persists across shapeshifted forms.
+
+IF
+ShapeshiftChanged(_Character, _, _, _)
+AND
+HasPassive(_Character, "QUARIS_NCC_IsNoncombatantToggle", 1)
+THEN
+RemovePassive(_Character, "QUARIS_NCC_IsNoncombatantToggle");
+// Some delay seems necessary; a 0 ms delay didn't work when I tested.
+RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_ShapeshiftChanged_ReaddIsNoncombatantToggle", 500);
+
+IF
+ObjectTimerFinished(_Character, "QUARIS_NCC_ShapeshiftChanged_ReaddIsNoncombatantToggle")
+THEN
+AddPassive(_Character, "QUARIS_NCC_IsNoncombatantToggle");
 EXITSECTION
 
 ENDEXITSECTION
