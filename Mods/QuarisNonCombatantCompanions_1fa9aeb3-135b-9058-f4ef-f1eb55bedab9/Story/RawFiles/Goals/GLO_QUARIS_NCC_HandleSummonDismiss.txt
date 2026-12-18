@@ -1,0 +1,32 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Handle noncombatants' summons being dismissed
+
+// Includes dismissal through any means: manually, owner leaves party, death, etc.
+
+// It doesn't really matter what happens to the summons themselves here;
+// the most important thing is that they don't persist in and clog up DBs,
+// which would essentially be a memory leak, unbounded and proportional to
+// the total number of summons dismissed in the entire playthrough.
+// (Companion characters not having their DBs cleaned up isn't as much of
+// a concern, since there's a finite and small number of them in the game.)
+
+IF
+CharacterLeftParty(_Summon)
+AND
+IsSummon(_Summon, 1)
+AND
+QRY_QUARIS_NCC_WasOrIsNoncombatant(_Summon)
+THEN
+// Removes from DB_Offstage
+PROC_SetOnStage(_Summon, 1);
+// IsNoncombatant
+NOT DB_QUARIS_NCC_Noncombatants(_Summon);
+// IsOffstageNoncombatantHiding
+NOT DB_QUARIS_NCC_HidingOffstageNoncombatants(_Summon);
+EXITSECTION
+
+ENDEXITSECTION

@@ -23,6 +23,8 @@ KBSECTION
 IF
 CharacterLeftParty(_Character)
 AND
+IsSummon(_Character, 0)
+AND
 QRY_QUARIS_NCC_WasOrIsNoncombatant(_Character)
 THEN
 PROC_QUARIS_NCC_RetireNoncombatant(_Character);
