@@ -28,27 +28,12 @@ THEN
 RemoveStatus(_Object, "QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_REMOVE");
 PROC_QUARIS_NCC_HandleDisableNoncombatantAttempt((CHARACTER)_Object);
 
-// Noncombatant summons something => make summon noncombatant
-
-IF
-CharacterJoinedParty(_Summon)
-AND
-IsSummon(_Summon, 1)
-AND
-DB_PartyMembers(_OwnerPartyMember)
-AND
-CharacterGetOwner(_Summon, _OwnerPartyMember)
-AND
-QRY_QUARIS_NCC_IsNoncombatant(_OwnerPartyMember)
-THEN
-PROC_QUARIS_NCC_SetIsNoncombatantTrue(_Summon);
-
 // Handle ui toggle enabled
 
 PROC
 PROC_QUARIS_NCC_HandleEnableNoncombatantAttempt((CHARACTER)_Companion)
 AND
-NOT QRY_QUARIS_NCC_IsNoncombatant(_Companion)
+NOT QRY_QUARIS_NCC_WasOrIsNoncombatant(_Companion)
 THEN
 PROC_QUARIS_NCC_IfAllowedMakeNoncombatant(_Companion);
 PROC_QUARIS_NCC_IfEnableNotAllowedUntoggleNoncombatant(_Companion);
@@ -70,7 +55,7 @@ DB_Summons(_Summon)
 AND
 CharacterGetOwner((CHARACTER)_Summon, _OwnerCompanion)
 AND
-NOT QRY_QUARIS_NCC_IsNoncombatant(_Summon)
+NOT QRY_QUARIS_NCC_WasOrIsNoncombatant(_Summon)
 THEN
 PROC_QUARIS_NCC_SetIsNoncombatantTrue(_Summon);
 
@@ -79,7 +64,7 @@ PROC_QUARIS_NCC_SetIsNoncombatantTrue(_Summon);
 PROC
 PROC_QUARIS_NCC_HandleDisableNoncombatantAttempt((CHARACTER)_Companion)
 AND
-QRY_QUARIS_NCC_IsNoncombatant(_Companion)
+QRY_QUARIS_NCC_WasOrIsNoncombatant(_Companion)
 THEN
 PROC_QUARIS_NCC_IfAllowedMakeCombatant(_Companion);
 PROC_QUARIS_NCC_IfDisableNotAllowedUntoggleNoncombatant(_Companion);

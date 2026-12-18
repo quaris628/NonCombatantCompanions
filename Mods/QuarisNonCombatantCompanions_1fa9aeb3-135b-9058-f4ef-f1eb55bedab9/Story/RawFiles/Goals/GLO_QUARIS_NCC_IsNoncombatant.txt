@@ -18,6 +18,8 @@ IsDead(_Character, 0)
 AND
 // Also see script GLO_QUARIS_NCC_HandleNoncombatantLeaveRejoin
 DB_PartyMembers(_Character)
+AND
+NOT QRY_QUARIS_NCC_IsForceRetiredNoncombatant(_Character)
 THEN
 DB_NOOP(1);
 
@@ -27,6 +29,17 @@ QRY
 QRY_QUARIS_NCC_WasOrIsNoncombatant((CHARACTER)_Character)
 AND
 DB_QUARIS_NCC_Noncombatants(_Character)
+THEN
+DB_NOOP(1);
+
+// Get whether temporarily retired
+
+QRY
+QRY_QUARIS_NCC_WasNoncombatant((CHARACTER)_Character)
+AND
+QRY_QUARIS_NCC_WasOrIsNoncombatant(_Character)
+AND
+NOT QRY_QUARIS_NCC_IsNoncombatant(_Character)
 THEN
 DB_NOOP(1);
 
@@ -48,6 +61,15 @@ DB_QUARIS_NCC_Noncombatants(_Character)
 THEN
 NOT DB_QUARIS_NCC_Noncombatants(_Character);
 PROC_QUARIS_NCC_OnSetIsNoncombatantFalse(_Character);
+
+// Overrides the result of IsNoncombatant
+
+QRY
+QRY_QUARIS_NCC_IsForceRetiredNoncombatant((CHARACTER)_Character)
+AND
+1 == 0
+THEN
+DB_NOOP(1);
 
 // Events
 

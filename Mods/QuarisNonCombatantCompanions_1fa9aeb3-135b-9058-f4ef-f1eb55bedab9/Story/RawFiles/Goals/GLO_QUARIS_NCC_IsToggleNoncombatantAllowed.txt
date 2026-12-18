@@ -28,6 +28,8 @@ QRY
 QRY_QUARIS_NCC_IsDisableNoncombatantAllowed((CHARACTER)_Character)
 AND
 NOT QRY_QUARIS_NCC_IsAnyPartyMemberInCombat()
+AND
+NOT QRY_QUARIS_NCC_WasNoncombatant(_Character)
 THEN
 DB_NOOP(1);
 EXITSECTION

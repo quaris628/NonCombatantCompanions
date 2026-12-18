@@ -158,6 +158,9 @@ NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
 // KeepOffstageNoncombatantsNearFollowee
 TimerCancel("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer");
+// StoryExceptionAstarionRitual
+NOT DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(0);
+NOT DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(1);
 
 QRY
 QRY_QUARIS_NCC_OnUninstall()

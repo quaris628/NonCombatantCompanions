@@ -27,6 +27,20 @@ AND
 QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
 PROC_QUARIS_NCC_MoveOffstage(_Character);
+// If the noncombatant unretired because they were resurrected or rejoined the party,
+// then they won't have any summons.
+// But if the noncombatant retired because of a story exception, then they might have
+// summons, which should be moved onstage.
+PROC_QUARIS_NCC_PutOwnedSummonsOffstage(_Character);
+
+PROC
+PROC_QUARIS_NCC_PutOwnedSummonsOffstage((CHARACTER)_OwnerPartyMember)
+AND
+DB_Summons(_Summon)
+AND
+CharacterGetOwner((CHARACTER)_Summon, _OwnerPartyMember)
+THEN
+PROC_QUARIS_NCC_MoveOffstage((CHARACTER)_Summon);
 
 PROC
 PROC_QUARIS_NCC_MoveOffstage((CHARACTER)_PartyMember)

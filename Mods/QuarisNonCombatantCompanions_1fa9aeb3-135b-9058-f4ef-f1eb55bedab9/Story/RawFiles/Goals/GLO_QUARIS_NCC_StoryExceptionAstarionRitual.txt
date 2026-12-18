@@ -1,0 +1,87 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(0);
+KBSECTION
+// If Cazador pulls Astarion into the ritual, then force Astarion into combat
+
+// This exception is necessary because if Astarion goes offstage, then he's
+// a ritual source but it's impossible to Help him or otherwise remove him
+// from the ritual.
+
+// Note that zombie astarion will never be considered a noncombatant, since
+// zombie astarion will not be a party member.
+
+// TODO astarion being teleported as part of the ritual might be interfered with by
+// HandleLevelLoadUndoTeleport ? If it happens within ~0.5s after a save was loaded. Test this.
+
+// We want to force Astarion onstage as early as possible, so that the following things work...
+// - This mod's teleports (when moving noncombatants on-stage, moving offstage noncombatants to followees,
+//   and undoing the unsolicited level-load teleport) shouldn't happen after (and therefore undo)
+//   the vanilla code teleporting astarion to the ritual circle.
+// - His conditions are more likely to correctly display
+// - He has more time to "get up" from being knocked down after moving on-stage
+// Could also try triggering on this?
+//StatusApplied(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, "LOW_CAZADORSPALACE_RITUAL_INCAPACITATED", _, _)
+IF
+FlagSet(LOW_CazadorsPalace_RitualRoom_Event_TeleportAstarion_1318f561-8b32-4ac2-bb85-a4f2b93f53d4, _, _)
+AND
+QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255)
+THEN
+DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(1);
+PROC_QUARIS_NCC_RetireNoncombatant((CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255);
+PROC_QUARIS_NCC_StoryExceptionAstarionRitual_RetireSummons();
+ApplyStatus((CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, "QUARIS_NCC_STORY_EXCEPTION_ASTARION_RITUAL", -1.0);
+
+PROC
+PROC_QUARIS_NCC_StoryExceptionAstarionRitual_RetireSummons()
+AND
+DB_PartyMembers(_Summon)
+AND
+IsSummon(_Summon, 1)
+AND
+CharacterGetOwner(_Summon, (CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255)
+THEN
+PROC_QUARIS_NCC_RetireNoncombatant(_Summon);
+
+QRY
+QRY_QUARIS_NCC_IsForceRetiredNoncombatant((CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255)
+AND
+DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(1)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsForceRetiredNoncombatant(_Summon)
+AND
+DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(1)
+AND
+IsSummon(_Summon, 1)
+AND
+CharacterGetOwner(_Summon, (CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_OnAllPartyMembersExitedFromCombat()
+AND
+DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(1)
+THEN
+NOT DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(1);
+PROC_QUARIS_NCC_UnretireNoncombatant((CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255);
+PROC_QUARIS_NCC_StoryExceptionAstarionRitual_UnretireSummons();
+RemoveStatus((CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, "QUARIS_NCC_STORY_EXCEPTION_ASTARION_RITUAL");
+
+PROC
+PROC_QUARIS_NCC_StoryExceptionAstarionRitual_UnretireSummons()
+AND
+DB_PartyMembers(_Summon)
+AND
+IsSummon(_Summon, 1)
+AND
+CharacterGetOwner(_Summon, (CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255)
+THEN
+PROC_QUARIS_NCC_UnretireNoncombatant(_Summon);
+EXITSECTION
+
+ENDEXITSECTION

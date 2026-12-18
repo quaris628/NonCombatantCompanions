@@ -23,6 +23,8 @@ QRY_QUARIS_NCC_WasOrIsNoncombatant(_Character)
 AND
 // Also see script GLO_QUARIS_NCC_HandleNoncombatantLeaveRejoin
 DB_PartyMembers(_Character)
+AND
+NOT QRY_QUARIS_NCC_IsForceRetiredNoncombatant(_Character)
 THEN
 PROC_QUARIS_NCC_UnretireNoncombatant(_Character);
 EXITSECTION

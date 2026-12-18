@@ -51,4 +51,6 @@
   <content contentuid="h52fd9038g7eafg643dgce16g57c7c418524a" version="2">Are you sure you want to prepare to uninstall the Non-Combatant Companions mod?&lt;br&gt;&lt;br&gt;Non-Combatants who are currently vanished will reappear.</content>
   <content contentuid="he7781309g9372gc0e4g8de9g7a9ecba067cd" version="1">Preparing for uninstall, please wait...</content>
   <content contentuid="h540a9871g96e9g6e95g76e7g12c79cbd3e05" version="2">The Non-Combatant Companions mod is preparing itself to be uninstalled. Every party member's hotbar is disabled during this process.&lt;br&gt;This should take no more than 2 seconds.</content>
+  <content contentuid="hf264a2b7g5924g84adg938dgf140f358e7fd" version="2">Forced into Combat</content>
+  <content contentuid="h0609a20agacd0gae7fg93bag4e1ce6954a4e" version="20">Cazador's infernal ritual requires Astarion's presence.&lt;br&gt;Astarion and his summons are combatants until combat ends (even if Astarion dies or leaves the party and becomes an active party member again).</content>
 </contentList>

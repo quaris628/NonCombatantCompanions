@@ -1,0 +1,40 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// Noncombatant summons something => make summon noncombatant
+
+IF
+CharacterJoinedParty(_Summon)
+AND
+IsSummon(_Summon, 1)
+AND
+DB_PartyMembers(_OwnerPartyMember)
+AND
+CharacterGetOwner(_Summon, _OwnerPartyMember)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_OwnerPartyMember)
+THEN
+PROC_QUARIS_NCC_SetIsNoncombatantTrue(_Summon);
+
+// Former noncombatant summons something => make summon former noncombatant
+// (Can only happen in specific story exceptions, e.g. Astarion in Cazador's ritual)
+
+IF
+CharacterJoinedParty(_Summon)
+AND
+IsSummon(_Summon, 1)
+AND
+DB_PartyMembers(_OwnerPartyMember)
+AND
+CharacterGetOwner(_Summon, _OwnerPartyMember)
+AND
+QRY_QUARIS_NCC_WasNoncombatant(_OwnerPartyMember)
+THEN
+PROC_QUARIS_NCC_SetIsNoncombatantTrue(_Summon);
+PROC_QUARIS_NCC_RetireNoncombatant(_Summon);
+EXITSECTION
+
+ENDEXITSECTION

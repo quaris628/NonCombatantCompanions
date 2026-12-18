@@ -66,3 +66,12 @@ data "Icon" "PassiveFeature_DefensiveDualist"
 data "StackId" "QUARIS_NCC_IS_FORMER_NONCOMBATANT_VISUAL_INDICATOR"
 data "StatusPropertyFlags" "DisableOverhead;IgnoreResting;ApplyToDead"
 
+new entry "QUARIS_NCC_STORY_EXCEPTION_ASTARION_RITUAL"
+type "StatusData"
+data "StatusType" "EFFECT"
+data "DisplayName" "hf264a2b7g5924g84adg938dgf140f358e7fd;2"
+data "Description" "h0609a20agacd0gae7fg93bag4e1ce6954a4e;20"
+data "Icon" "Action_WildShape_Bat"
+data "StackId" "QUARIS_NCC_STORY_EXCEPTION_ASTARION_RITUAL"
+data "StatusPropertyFlags" "IgnoreResting;ApplyToDead"
+
