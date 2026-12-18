@@ -1,0 +1,29 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// Ungrouped noncombatants wandering into combat without any combatants around
+// can make them get stuck in an infinite loop of exiting and joining combat.
+// This should decrease the severity of the issue, though it doesn't prevent it.
+// If the issue happens, it can be resolved by grouping the noncombatant to a
+// combatant, so that the noncombatant teleports to them, thus exiting the loop.
+
+QRY
+QRY_QUARIS_NCC_OnAllPartyMembersExitedFromCombat()
+AND
+DB_PartyMembers(_PartyMember)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_PartyMember)
+THEN
+SetCanJoinCombat(_PartyMember, 0);
+ObjectTimerLaunch(_PartyMember, "QUARIS_NCC_SetCanJoinCombatTrue_Delay", 6000);
+
+IF
+ObjectTimerFinished(_PartyMember, "QUARIS_NCC_SetCanJoinCombatTrue_Delay")
+THEN
+SetCanJoinCombat(_PartyMember, 1);
+EXITSECTION
+
+ENDEXITSECTION
