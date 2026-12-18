@@ -32,6 +32,7 @@ DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(1);
 PROC_QUARIS_NCC_RetireNoncombatant((CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255);
 PROC_QUARIS_NCC_StoryExceptionAstarionRitual_RetireSummons();
 ApplyStatus((CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, "QUARIS_NCC_STORY_EXCEPTION_ASTARION_RITUAL", -1.0);
+TeleportTo(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, S_LOW_CazadorsPalace_RitualRoom_SpawnPosition_004_737c59cc-e0ec-4821-b059-d8f0c05089a6, "LOW_CazadorsPalace_RitualRoom_AstarionTeleportedDuringDialog", 0, 0, 0, 1, 1);
 
 PROC
 PROC_QUARIS_NCC_StoryExceptionAstarionRitual_RetireSummons()
