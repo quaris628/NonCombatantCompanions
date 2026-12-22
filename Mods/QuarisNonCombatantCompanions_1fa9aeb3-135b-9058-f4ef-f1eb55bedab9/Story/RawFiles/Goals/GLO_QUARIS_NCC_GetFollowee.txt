@@ -5,8 +5,7 @@ DB_QUARIS_NCC_NoncombatantAndFollowee((CHARACTER)NULL_00000000-0000-0000-0000-00
 KBSECTION
 // Determine where noncombatants should go after combat:
 // If noncombatant grouped with someone controlled by a player, then go to them
-// If noncombatant is not grouped with any player-controlled characters, and is grouped with the host avatar, then go to host avatar
-// If noncombatant is not grouped with any player-controlled characters, is grouped with one or more avatars and none are the host, then go to any grouped avatar
+// If noncombatant is not grouped with any player-controlled characters, is grouped with one or more avatars, then go to any grouped avatar
 // If noncombatant is not grouped with any player-controlled characters, and is grouped with only non-avatar combatants, then go to any grouped combatant
 // If noncombatant is not grouped with any player-controlled characters, and is not grouped with any combatants, then go to themselves (this will still move them a little bit to avoid harmful surfaces, if needed)
 
@@ -28,29 +27,13 @@ QRY_OnlyOnce("QUARIS_NCC_GetFollowee_PartyMemberControlledByPlayer")
 THEN
 DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _PartyMember);
 
-// host avatar
-QRY
-QRY_QUARIS_NCC_GetFollowee((CHARACTER)_Noncombatant)
-AND
-NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
-AND
-GetHostCharacter(_HostAvatar)
-AND
-QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Noncombatant, _HostAvatar, 1)
-THEN
-DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _HostAvatar);
-
-// non-host avatars
+// avatars
 QRY
 QRY_QUARIS_NCC_GetFollowee((CHARACTER)_Noncombatant)
 AND
 QRY_OnlyOnce_Reset("QUARIS_NCC_GetFollowee_NonHostAvatars")
 AND
 NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
-AND
-GetHostCharacter(_HostCharacter)
-AND
-QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Noncombatant, _HostCharacter, 0)
 AND
 DB_Avatars(_Avatar)
 AND
@@ -85,6 +68,8 @@ QRY
 QRY_QUARIS_NCC_GetFollowee((CHARACTER)_Noncombatant)
 AND
 NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
+AND
+NOT QRY_QUARIS_NCC_IsGroupedWithAnyAvatar(_Noncombatant)
 AND
 DB_PartyMembers(_PartyMembers)
 AND
