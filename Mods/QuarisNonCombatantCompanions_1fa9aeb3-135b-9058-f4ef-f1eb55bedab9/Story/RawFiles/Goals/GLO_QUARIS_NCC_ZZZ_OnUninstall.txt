@@ -3,10 +3,19 @@ SubGoalCombiner SGC_AND
 INITSECTION
 
 KBSECTION
+// Phase 1 is (mainly) for un-vanishing noncombatants normally
+// There's a ~0s delay between phase 1 and 2, to allow the phase 1 moving-on-stage etc to happen before phase 2
+// Phase 2 is (mainly) a fallback for ensuring every party member is onstage and actually in the party
+// There's a ~1s delay between phase 2 and 3, to give the knocked-down bug handling time to complete
+// Phase 3 is a final cleanup of everything else: DBs, statuses, passives, etc. that were added by this mod
+
+// There are a lot of fallbacks in here that are probably unnecessary, but I'd rather be safe than sorry,
+// given that it's pretty hard to test in-game whether something can ever be improperly uninstalled.
+
 // MoveNoncombatantsOnstage
 
 QRY
-QRY_QUARIS_NCC_OnUninstall()
+QRY_QUARIS_NCC_OnUninstall_Phase1()
 AND
 QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 AND
@@ -16,6 +25,7 @@ QRY_QUARIS_NCC_IsNoncombatant(_Character)
 THEN
 PROC_QUARIS_NCC_MoveNoncombatantToFollowee(_Character);
 PROC_SetOnStage(_Character, 1);
+PROC_QUARIS_NCC_RejoinPartyAfterTempLeave(_Character);
 // HandleKnockedDownBug PROC_QUARIS_NCC_HandleKnockedDownBug
 RemoveStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN");
 // Keep duration longer than or equal to 1.0 seconds
@@ -26,7 +36,7 @@ RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay
 RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay", 1000);
 
 QRY
-QRY_QUARIS_NCC_OnUninstall()
+QRY_QUARIS_NCC_OnUninstall_Phase1()
 AND
 QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 AND
@@ -39,6 +49,7 @@ AND
 CharacterGetOwner((CHARACTER)_Summon, _OwnerPartyMember)
 THEN
 PROC_SetOnStage(_Summon, 1);
+PROC_QUARIS_NCC_RejoinPartyAfterTempLeave(_Summon);
 // HandleKnockedDownBug PROC_QUARIS_NCC_HandleKnockedDownBug
 RemoveStatus(_Summon, "QUARIS_NCC_EMPTY_KNOCKED_DOWN");
 // Keep duration longer than or equal to 1.0 seconds
@@ -51,7 +62,7 @@ RealtimeObjectTimerLaunch(_Summon, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay", 
 // Fallbacks
 
 QRY
-QRY_QUARIS_NCC_OnUninstall()
+QRY_QUARIS_NCC_OnUninstall_Phase2()
 AND
 DB_Players(_Character)
 AND
@@ -61,7 +72,7 @@ PROC_SetOnStage(_Character, 1);
 PROC_QUARIS_NCC_HandleKnockedDownBug(_Character);
 
 QRY
-QRY_QUARIS_NCC_OnUninstall()
+QRY_QUARIS_NCC_OnUninstall_Phase2()
 AND
 DB_QUARIS_NCC_Noncombatants(_Character)
 AND
@@ -71,7 +82,7 @@ PROC_SetOnStage(_Character, 1);
 PROC_QUARIS_NCC_HandleKnockedDownBug(_Character);
 
 QRY
-QRY_QUARIS_NCC_OnUninstall()
+QRY_QUARIS_NCC_OnUninstall_Phase3()
 AND
 DB_QUARIS_NCC_Noncombatants(_Character)
 THEN
@@ -95,9 +106,12 @@ RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled
 // PersistNoncombatantThruDialog
 // Just in case a dialog ends (and maybe the noncombatant leaves the party) in the same frame as the uninstall triggers
 ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay");
+// TempLeavePartyTrackGrouping
+ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreOldGroupings_DetachDelay");
+ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreOldGroupings_AttachDelay");
 
 QRY
-QRY_QUARIS_NCC_OnUninstall()
+QRY_QUARIS_NCC_OnUninstall_Phase3()
 AND
 DB_Players(_Character)
 THEN
@@ -124,10 +138,13 @@ NOT DB_CustomDefeatedState(_Character, "QUARIS_NCC_Noncombatant");
 // PersistNoncombatantThruDialog
 // Just in case a dialog ends (and maybe the noncombatant leaves the party) in the same frame as the uninstall triggers
 ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay");
+// TempLeavePartyTrackGrouping
+ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreOldGroupings_DetachDelay");
+ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreOldGroupings_AttachDelay");
 
 // IsCharactersForceOffstageToggleOn
 QRY
-QRY_QUARIS_NCC_OnUninstall()
+QRY_QUARIS_NCC_OnUninstall_Phase3()
 AND
 DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn(_Character)
 THEN
@@ -135,7 +152,7 @@ NOT DB_QUARIS_NCC_CharactersWithForceOffstageToggleOn(_Character);
 
 // IsNoncombatant
 QRY
-QRY_QUARIS_NCC_OnUninstall()
+QRY_QUARIS_NCC_OnUninstall_Phase3()
 AND
 DB_QUARIS_NCC_Noncombatants(_Character)
 THEN
@@ -147,8 +164,48 @@ NOT DB_QUARIS_NCC_Noncombatants(_Character);
 // rule in PersistHidingThruStageTransitions. Then that rule
 // will clear DB_QUARIS_NCC_HidingOffstageNoncombatants.
 
+// TempLeaveParty
 QRY
-QRY_QUARIS_NCC_OnUninstall()
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_TempLeftParty(_Character)
+THEN
+NOT DB_QUARIS_NCC_TempLeftParty(_Character);
+
+// TempLeaveParty
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_InterceptEventCharacterLeftParty(_Character)
+THEN
+NOT DB_QUARIS_NCC_InterceptEventCharacterLeftParty(_Character);
+
+// TempLeaveParty
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character)
+THEN
+NOT DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character);
+
+// TempLeavePartyTrackGrouping
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_OldGroupings(_Character1, _Character2)
+THEN
+NOT DB_QUARIS_NCC_OldGroupings(_Character1, _Character2);
+
+// TempLeavePartyTrackSupergrouping
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_OldSupergroupedWithAvatars(_Character1, _Character2)
+THEN
+NOT DB_QUARIS_NCC_OldSupergroupedWithAvatars(_Character1, _Character2);
+
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
 THEN
 // AreNoncombatantsForcedOffstage
 NOT DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
@@ -163,13 +220,19 @@ NOT DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(0);
 NOT DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(1);
 
 QRY
-QRY_QUARIS_NCC_OnUninstall()
+QRY_QUARIS_NCC_OnUninstall_Phase1()
 THEN
 DB_NOOP(1);
 
-// TODO: what if QUARIS_NCC_IS_NONCOMBATANT_HIDDEN_TECHNICAL_ADD or a similar hidden technical status gets applied?
-// Maybe just incapacitate all players (with empty knocked down?), wait a frame or two, do the uninstall stuff (maybe twice?),
-// wait for timers and stuff, and finally re-capacitate all players?
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase2()
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+THEN
+DB_NOOP(1);
 EXITSECTION
 
 ENDEXITSECTION

@@ -44,13 +44,28 @@ RealtimeObjectTimerLaunch(_Caster, "QUARIS_NCC_StartUninstall_Delay", 200);
 IF
 ObjectTimerFinished(_Caster, "QUARIS_NCC_StartUninstall_Delay")
 AND
-QRY_QUARIS_NCC_OnUninstall()
+QRY_QUARIS_NCC_OnUninstall_Phase1()
+THEN
+RealtimeObjectTimerLaunch(_Caster, "QUARIS_NCC_UninstallPhase2_Delay", 0);
+
+IF
+ObjectTimerFinished(_Caster, "QUARIS_NCC_UninstallPhase2_Delay")
+AND
+QRY_QUARIS_NCC_OnUninstall_Phase2()
 THEN
 // This should be long enough for the knocked-down status timer (~1.0s) to expire
-RealtimeObjectTimerLaunch(_Caster, "QUARIS_NCC_FinishUninstall_Delay", 1200);
+RealtimeObjectTimerLaunch(_Caster, "QUARIS_NCC_UninstallPhase3_Delay", 1200);
 // We can remove the incapacitating status a bit earlier, since there's
 // a delay between it being removed and the hotbar being re-enabled.
 RealtimeObjectTimerLaunch(_Caster, "QUARIS_NCC_RemoveIncapacitatedDuringUninstallStatus_Delay", 800);
+
+IF
+ObjectTimerFinished(_Caster, "QUARIS_NCC_UninstallPhase3_Delay")
+AND
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+THEN
+// uninstall finished
+OpenMessageBox((CHARACTER)_Caster, "QUARIS_NCC_PrepareUninstallCompleted");
 
 // remove incapacitating status
 IF
