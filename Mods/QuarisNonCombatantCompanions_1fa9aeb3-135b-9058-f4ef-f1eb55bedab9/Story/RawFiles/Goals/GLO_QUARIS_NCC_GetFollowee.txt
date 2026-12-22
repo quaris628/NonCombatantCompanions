@@ -22,7 +22,7 @@ DB_PartyMembers(_PartyMember)
 AND
 IsControlled(_PartyMember, 1)
 AND
-InSamePartyGroup(_Noncombatant, _PartyMember, 1)
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Noncombatant, _PartyMember, 1)
 AND
 QRY_OnlyOnce("QUARIS_NCC_GetFollowee_PartyMemberControlledByPlayer")
 THEN
@@ -36,7 +36,7 @@ NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
 AND
 GetHostCharacter(_HostAvatar)
 AND
-InSamePartyGroup(_Noncombatant, _HostAvatar, 1)
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Noncombatant, _HostAvatar, 1)
 THEN
 DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _HostAvatar);
 
@@ -50,11 +50,11 @@ NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
 AND
 GetHostCharacter(_HostCharacter)
 AND
-InSamePartyGroup(_Noncombatant, _HostCharacter, 0)
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Noncombatant, _HostCharacter, 0)
 AND
 DB_Avatars(_Avatar)
 AND
-InSamePartyGroup(_Noncombatant, _Avatar, 1)
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Noncombatant, _Avatar, 1)
 AND
 QRY_OnlyOnce("QUARIS_NCC_GetFollowee_NonHostAvatars")
 THEN
@@ -72,7 +72,7 @@ NOT QRY_QUARIS_NCC_IsGroupedWithAnyAvatar(_Noncombatant)
 AND
 DB_PartyMembers(_PartyMembers)
 AND
-InSamePartyGroup(_Noncombatant, _PartyMembers, 1)
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Noncombatant, _PartyMembers, 1)
 AND
 NOT QRY_QUARIS_NCC_IsNoncombatant(_PartyMembers)
 AND
@@ -88,7 +88,7 @@ NOT QRY_QUARIS_NCC_IsGroupedWithAnyPartyMemberControlledByPlayer(_Noncombatant)
 AND
 DB_PartyMembers(_PartyMembers)
 AND
-InSamePartyGroup(_Noncombatant, _PartyMembers, 1)
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Noncombatant, _PartyMembers, 1)
 AND
 QRY_QUARIS_NCC_IsNoncombatant(_PartyMembers)
 THEN
@@ -104,7 +104,7 @@ QRY_QUARIS_NCC_IsGroupedWithAnyAvatar((CHARACTER)_Character)
 AND
 DB_Avatars(_Avatar)
 AND
-InSamePartyGroup(_Character, _Avatar, 1)
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Character, _Avatar, 1)
 THEN
 DB_NOOP(1);
 
@@ -117,7 +117,7 @@ DB_PartyMembers(_PartyMember)
 AND
 IsControlled(_PartyMember, 1)
 AND
-InSamePartyGroup(_Character, _PartyMember, 1)
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Character, _PartyMember, 1)
 THEN
 DB_NOOP(1);
 
@@ -127,7 +127,7 @@ QRY_QUARIS_NCC_CleanupGetFollowee((CHARACTER)_Noncombatant)
 AND
 DB_PartyMembers(_PartyMembers)
 AND
-InSamePartyGroup(_Noncombatant, _PartyMembers, 1)
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Noncombatant, _PartyMembers, 1)
 THEN
 NOT DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _PartyMembers);
 EXITSECTION

@@ -1,0 +1,164 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_NCC_OldGroupings((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+// TODO: Uninstall handling
+KBSECTION
+// Track old groupings, so they can be queried while offstage and restored upon rejoin
+
+// Query groupings
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+InSamePartyGroup(_Character1, _Character2, 1)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+DB_QUARIS_NCC_OldGroupings(_Character1, _Character2)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+DB_QUARIS_NCC_OldGroupings(_Character2, _Character1)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 0)
+AND
+_Character1 != _Character2
+AND
+InSamePartyGroup(_Character1, _Character2, 0)
+AND
+NOT DB_QUARIS_NCC_OldGroupings(_Character1, _Character2)
+AND
+NOT DB_QUARIS_NCC_OldGroupings(_Character2, _Character1)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+_Character1 == _Character2
+THEN
+DB_NOOP(1);
+
+// Save groupings
+
+PROC
+PROC_QUARIS_NCC_SaveGroupings((CHARACTER)_Character)
+AND
+DB_PartyMembers(_PartyMember)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_PartyMember, _Character, 1)
+AND
+_PartyMember != _Character
+THEN
+DB_QUARIS_NCC_OldGroupings(_Character, _PartyMember);
+
+// Restore groupings
+
+PROC
+PROC_QUARIS_NCC_RestoreOldGroupings((CHARACTER)_Character)
+THEN
+// TODO: Is there a better way than 2 delays? This is vulnerable to being messed up by spam clicking
+RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_RestoreOldGroupings_DetachDelay", 0);
+
+IF
+ObjectTimerFinished(_Character, "QUARIS_NCC_RestoreOldGroupings_DetachDelay")
+THEN
+DetachFromPartyGroup((CHARACTER)_Character);
+RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_RestoreOldGroupings_AttachDelay", 0);
+
+IF
+ObjectTimerFinished(_Character, "QUARIS_NCC_RestoreOldGroupings_AttachDelay")
+THEN
+PROC_QUARIS_NCC_ReattachToPartyGroups((CHARACTER)_Character);
+PROC_QUARIS_NCC_ClearOldGroupings((CHARACTER)_Character);
+
+
+PROC
+PROC_QUARIS_NCC_ReattachToPartyGroups((CHARACTER)_Character)
+AND
+// Only regroup with one character, b/c otherwise the groups can get messed up.
+// (e.g. characters ABC are grouped, C temp leaves, A and B ungroup, C rejoins;
+// C should group with either A or B, but A and B should remain ungrouped.)
+QRY_OnlyOnce_Reset("QUARIS_NCC_ReattachToPartyGroups")
+AND
+QRY_QUARIS_NCC_GetFollowee(_Character)
+AND
+DB_QUARIS_NCC_NoncombatantAndFollowee(_Character, _Followee)
+AND
+QRY_QUARIS_NCC_CleanupGetFollowee(_Character)
+AND
+DB_QUARIS_NCC_OldGroupings(_Character, _PartyMember)
+AND
+// Prioritize re-grouping with followee (if it is not themselves)
+NOT QRY_QUARIS_NCC_ReattachToPartyGroups_Internal_Followee(_Character, _Followee)
+AND
+// Otherwise, re-group with any noncombatant
+QRY_QUARIS_NCC_ReattachToPartyGroups_Internal_Noncombatants(_Character, _Followee, _PartyMember)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_ReattachToPartyGroups_Internal_Followee((CHARACTER)_Character, (CHARACTER)_Followee)
+AND
+_Character != _Followee
+AND
+QRY_OnlyOnce("QUARIS_NCC_ReattachToPartyGroups")
+THEN
+// The direction of linking here actually matters; one of these characters
+// might be ungrouped from other people they're already grouped with.
+// TODO figure that out; but it's usually working fine, so it's probably good enough for now.
+AttachToPartyGroup(_Character, _Followee);
+// Must prevent AttachToPartyGroup being called a second time for the same character
+// (Otherwise, the second call might ungroup characters, b/c it TOGGLES links; it doesn't always attach.)
+PROC_QUARIS_NCC_ClearOldGroupings(_Character);
+
+QRY
+QRY_QUARIS_NCC_ReattachToPartyGroups_Internal_Noncombatants((CHARACTER)_Character, (CHARACTER)_Followee, (CHARACTER)_PartyMember)
+AND
+_Character == _Followee
+AND
+QRY_OnlyOnce("QUARIS_NCC_ReattachToPartyGroups")
+THEN
+// The direction of linking here actually matters; one of these characters
+// might be ungrouped from other people they're already grouped with.
+// TODO figure that out; but it's usually working fine, so it's probably good enough for now.
+AttachToPartyGroup(_Character, _PartyMember);
+// Must prevent AttachToPartyGroup being called a second time for the same character
+// (Otherwise, the second call might ungroup characters, b/c it TOGGLES links; it doesn't always attach.)
+PROC_QUARIS_NCC_ClearOldGroupings(_Character);
+
+// Anyone leaves party => clear their old groupings
+// Important so that noncombatants don't use their single re-group call on them
+QRY
+QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty((CHARACTER)_Character)
+THEN
+PROC_QUARIS_NCC_ClearOldGroupings(_Character);
+
+// Clear old groupings
+
+PROC
+PROC_QUARIS_NCC_ClearOldGroupings((CHARACTER)_Character)
+AND
+DB_QUARIS_NCC_OldGroupings(_Character, _PartyMember)
+THEN
+NOT DB_QUARIS_NCC_OldGroupings(_Character, _PartyMember);
+
+PROC
+PROC_QUARIS_NCC_ClearOldGroupings((CHARACTER)_Character)
+AND
+DB_QUARIS_NCC_OldGroupings(_PartyMember, _Character)
+THEN
+NOT DB_QUARIS_NCC_OldGroupings(_PartyMember, _Character);
+EXITSECTION
+
+ENDEXITSECTION

@@ -14,6 +14,7 @@ PROC_QUARIS_NCC_TempLeaveParty((CHARACTER)_Character)
 THEN
 DB_QUARIS_NCC_TempLeftParty(_Character);
 DB_QUARIS_NCC_InterceptEventCharacterLeftParty(_Character);
+PROC_QUARIS_NCC_SaveGroupings(_Character);
 MakeNPC(_Character);
 PROC_QUARIS_NCC_OnTempLeaveParty(_Character);
 
@@ -26,6 +27,7 @@ NOT DB_QUARIS_NCC_TempLeftParty(_Character);
 DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character);
 MakePlayer(_Character);
 PROC_QUARIS_NCC_OnRejoinPartyAfterTempLeave(_Character);
+PROC_QUARIS_NCC_RestoreOldGroupings(_Character);
 
 // Intercept CharacterJoinedParty
 
