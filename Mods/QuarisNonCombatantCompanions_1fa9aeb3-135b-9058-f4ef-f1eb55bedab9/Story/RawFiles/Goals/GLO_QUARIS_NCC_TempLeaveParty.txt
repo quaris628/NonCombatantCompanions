@@ -26,8 +26,8 @@ THEN
 NOT DB_QUARIS_NCC_TempLeftParty(_Character);
 DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character);
 MakePlayer(_Character);
-PROC_QUARIS_NCC_OnRejoinPartyAfterTempLeave(_Character);
 PROC_QUARIS_NCC_RestoreOldGroupings(_Character);
+PROC_QUARIS_NCC_OnRejoinPartyAfterTempLeave(_Character);
 
 // Intercept CharacterJoinedParty
 
