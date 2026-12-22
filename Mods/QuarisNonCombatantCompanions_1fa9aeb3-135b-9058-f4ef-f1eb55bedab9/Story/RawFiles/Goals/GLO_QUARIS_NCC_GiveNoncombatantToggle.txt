@@ -21,8 +21,8 @@ PROC_QUARIS_NCC_SetUpIsNoncombatantToggle(_PartyMember);
 
 // Character joins party => set up toggle
 
-IF
-CharacterJoinedParty(_PartyMember)
+QRY
+QRY_QUARIS_NCC_UnsolicitedCharacterJoinedParty((CHARACTER)_PartyMember)
 AND
 // probably unnecessary, but just in case of shennanigans with definitions not exactly matching...
 DB_PartyMembers(_PartyMember)

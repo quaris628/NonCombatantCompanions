@@ -12,8 +12,8 @@ DB_PartyMembers(_PartyMember)
 THEN
 PROC_QUARIS_NCC_ApplyStatusForcedOffstageVisualIndicator(_PartyMember);
 
-IF
-CharacterJoinedParty(_Character)
+QRY
+QRY_QUARIS_NCC_UnsolicitedCharacterJoinedParty((CHARACTER)_Character)
 AND
 QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 THEN
@@ -26,8 +26,8 @@ DB_PartyMembers(_PartyMember)
 THEN
 PROC_QUARIS_NCC_RemoveStatusForcedOffstageVisualIndicator(_PartyMember);
 
-IF
-CharacterLeftParty(_Character)
+QRY
+QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty((CHARACTER)_Character)
 THEN
 PROC_QUARIS_NCC_RemoveStatusForcedOffstageVisualIndicator(_Character);
 

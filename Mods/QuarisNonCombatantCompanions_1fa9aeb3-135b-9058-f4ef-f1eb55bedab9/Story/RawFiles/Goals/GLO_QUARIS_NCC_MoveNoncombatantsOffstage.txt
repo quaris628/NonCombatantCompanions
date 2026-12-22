@@ -51,6 +51,7 @@ PROC_QUARIS_NCC_BeforeMoveOffstage_SetIsOffstageNoncombatantHiding(_PartyMember)
 // Do not use PROC_SetOnStage, because if a character is in DB_Offstage,
 // then they are (at least sometimes) not included in dialog.
 SetOnStage(_PartyMember, 0);
+PROC_QUARIS_NCC_TempLeaveParty(_PartyMember);
 PROC_QUARIS_NCC_OnMovedOffstage(_PartyMember);
 
 // Events

@@ -19,8 +19,8 @@ DB_PartyMembers(_PartyMember)
 THEN
 PROC_QUARIS_NCC_InitForceOffstageToggle(_PartyMember);
 
-IF
-CharacterJoinedParty(_PartyMember)
+QRY
+QRY_QUARIS_NCC_UnsolicitedCharacterJoinedParty((CHARACTER)_PartyMember)
 AND
 DB_PartyMembers(_PartyMember)
 THEN

@@ -14,8 +14,8 @@ KBSECTION
 // (Companion characters not having their DBs cleaned up isn't as much of
 // a concern, since there's a finite and small number of them in the game.)
 
-IF
-CharacterLeftParty(_Summon)
+QRY
+QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty((CHARACTER)_Summon)
 AND
 IsSummon(_Summon, 1)
 AND

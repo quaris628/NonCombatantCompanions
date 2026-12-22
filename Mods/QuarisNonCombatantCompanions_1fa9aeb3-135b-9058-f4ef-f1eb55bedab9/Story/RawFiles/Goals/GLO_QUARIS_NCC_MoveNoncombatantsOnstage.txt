@@ -53,6 +53,7 @@ THEN
 // Do not use PROC_SetOnStage, because if a character is in DB_Offstage,
 // then they are (at least sometimes) not included in dialog.
 SetOnStage(_Character, 1);
+PROC_QUARIS_NCC_RejoinPartyAfterTempLeave(_Character);
 PROC_QUARIS_NCC_OnMovedOnstage(_Character);
 
 // Events
