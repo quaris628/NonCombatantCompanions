@@ -49,6 +49,9 @@ _Character1 == _Character2
 THEN
 DB_NOOP(1);
 
+// TODO: Also make QRY_QUARIS_NCC_WasOrIsInSamePartyGroup return true for
+// characters A and B if A has OldGroupings to C and C is InSamePartyGroup with B
+
 // Save groupings
 
 PROC
