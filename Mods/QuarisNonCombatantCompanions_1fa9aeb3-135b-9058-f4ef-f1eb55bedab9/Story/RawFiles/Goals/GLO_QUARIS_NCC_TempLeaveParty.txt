@@ -4,7 +4,6 @@ INITSECTION
 DB_QUARIS_NCC_TempLeftParty((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 DB_QUARIS_NCC_InterceptEventCharacterLeftParty((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 DB_QUARIS_NCC_InterceptEventCharacterJoinedParty((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
-// TODO: Uninstall handling
 KBSECTION
 // Make characters temporarily leave the party, but not go to camp
 // Currently happens for noncombatants who move offstage, though that might change in the future

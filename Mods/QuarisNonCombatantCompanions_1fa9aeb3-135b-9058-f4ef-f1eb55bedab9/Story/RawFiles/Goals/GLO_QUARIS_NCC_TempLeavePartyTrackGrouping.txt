@@ -2,7 +2,6 @@ Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
 DB_QUARIS_NCC_OldGroupings((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
-// TODO: Uninstall handling
 KBSECTION
 // Track old groupings, so they can be queried while offstage and restored upon rejoin
 
