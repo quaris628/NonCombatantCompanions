@@ -64,6 +64,8 @@ PROC_QUARIS_NCC_SetIsNoncombatantTrue(_Summon);
 PROC
 PROC_QUARIS_NCC_HandleDisableNoncombatantAttempt((CHARACTER)_Companion)
 AND
+NOT DB_QUARIS_NCC_WaitAfterPassiveRemove(_Companion, "QUARIS_NCC_IsNoncombatantToggle")
+AND
 QRY_QUARIS_NCC_WasOrIsNoncombatant(_Companion)
 THEN
 PROC_QUARIS_NCC_IfAllowedMakeCombatant(_Companion);

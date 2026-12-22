@@ -103,6 +103,8 @@ RemoveStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR");
 RemoveSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 0);
 // HandleLevelLoadUndoTeleport
 RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled");
+// HandlePassiveGivenToShapeshifted
+ObjectTimerCancel(_Character, "QUARIS_NCC_ShapeshiftChanged_WaitAfterPassiveRemoved");
 // PersistNoncombatantThruDialog
 // Just in case a dialog ends (and maybe the noncombatant leaves the party) in the same frame as the uninstall triggers
 ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay");
@@ -132,6 +134,8 @@ RemoveStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR");
 RemoveSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 0);
 // HandleLevelLoadUndoTeleport
 RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled");
+// HandlePassiveGivenToShapeshifted
+ObjectTimerCancel(_Character, "QUARIS_NCC_ShapeshiftChanged_WaitAfterPassiveRemoved");
 // IsNoncombatant
 // Older, unreleased versions of the mod used to set this
 NOT DB_CustomDefeatedState(_Character, "QUARIS_NCC_Noncombatant");
@@ -141,6 +145,22 @@ ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatan
 // TempLeavePartyTrackGrouping
 ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreOldGroupings_DetachDelay");
 ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreOldGroupings_AttachDelay");
+
+// HandlePassiveGivenToShapeshifted
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_ListenForShapeshiftLoss(_Character, _Passive)
+THEN
+NOT DB_QUARIS_NCC_ListenForShapeshiftLoss(_Character, _Passive);
+
+// HandlePassiveGivenToShapeshifted
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_WaitAfterPassiveRemove(_Character, _Passive)
+THEN
+NOT DB_QUARIS_NCC_WaitAfterPassiveRemove(_Character, _Passive);
 
 // IsCharactersForceOffstageToggleOn
 QRY

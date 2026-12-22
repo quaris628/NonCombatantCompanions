@@ -1,0 +1,72 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_NCC_ListenForShapeshiftLoss((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, "");
+DB_QUARIS_NCC_WaitAfterPassiveRemove((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, "");
+KBSECTION
+// Works around a bug about toggleable passives being given while someone is shapeshifted:
+// when un-shapeshifting, the passive stays, but the toggle is removed from the hotbar.
+
+PROC
+PROC_QUARIS_NCC_ReapplyPassiveOnShapeshiftLoss((CHARACTER)_Character, (STRING)_Passive)
+THEN
+DB_QUARIS_NCC_ListenForShapeshiftLoss(_Character, _Passive);
+
+// Shapeshift gained => cancel
+
+IF
+ShapeshiftChanged(_Character, _, _, _ShapeshiftStatus)
+AND
+_ShapeshiftStatus != ""
+AND
+DB_QUARIS_NCC_ListenForShapeshiftLoss(_Character, _Passive)
+THEN
+NOT DB_QUARIS_NCC_ListenForShapeshiftLoss(_Character, _Passive);
+
+// On shapeshift lost
+
+IF
+ShapeshiftChanged(_Character, _, _, "")
+AND
+DB_QUARIS_NCC_ListenForShapeshiftLoss(_Character, _Passive)
+AND
+HasPassive(_Character, _Passive, 1)
+AND
+QRY_QUARIS_NCC_OnShapeshiftLoss_BeforeRemovePassive(_Character, _Passive)
+THEN
+NOT DB_QUARIS_NCC_ListenForShapeshiftLoss(_Character, _Passive);
+DB_QUARIS_NCC_WaitAfterPassiveRemove(_Character, _Passive);
+RemovePassive(_Character, _Passive);
+ObjectTimerCancel(_Character, "QUARIS_NCC_ShapeshiftChanged_WaitAfterPassiveRemoved");
+RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_ShapeshiftChanged_WaitAfterPassiveRemoved", 500);
+
+IF
+ObjectTimerFinished(_Character, "QUARIS_NCC_ShapeshiftChanged_WaitAfterPassiveRemoved")
+AND
+DB_QUARIS_NCC_WaitAfterPassiveRemove((CHARACTER)_Character, _Passive)
+THEN
+NOT DB_QUARIS_NCC_WaitAfterPassiveRemove((CHARACTER)_Character, _Passive);
+AddPassive(_Character, _Passive);
+PROC_QUARIS_NCC_OnShapeshiftLoss_AfterReaddPassive((CHARACTER)_Character, _Passive);
+
+// Events
+
+QRY
+QRY_QUARIS_NCC_OnShapeshiftLoss_BeforeRemovePassive((CHARACTER)_Character, (STRING)_Passive)
+THEN
+DB_NOOP(1);
+
+PROC
+PROC_QUARIS_NCC_OnShapeshiftLoss_AfterReaddPassive((CHARACTER)_Character, (STRING)_Passive)
+AND
+QRY_QUARIS_NCC_OnShapeshiftLoss_AfterReaddPassive(_Character, _Passive)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_OnShapeshiftLoss_AfterReaddPassive((CHARACTER)_Character, (STRING)_Passive)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION

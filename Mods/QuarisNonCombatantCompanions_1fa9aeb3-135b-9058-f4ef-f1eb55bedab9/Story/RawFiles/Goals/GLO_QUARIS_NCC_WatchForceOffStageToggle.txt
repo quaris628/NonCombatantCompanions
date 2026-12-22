@@ -25,7 +25,14 @@ IF
 StatusApplied(_Object, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_HIDDEN_TECHNICAL_REMOVE", _, _)
 THEN
 RemoveStatus(_Object, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_HIDDEN_TECHNICAL_REMOVE");
-PROC_QUARIS_NCC_SetIsCharactersForceOffstageToggleOnFalse((CHARACTER)_Object);
+PROC_QUARIS_NCC_HandleDisableNoncombatantsAreForcedOffstageAttempt((CHARACTER)_Object);
+
+PROC
+PROC_QUARIS_NCC_HandleDisableNoncombatantsAreForcedOffstageAttempt((CHARACTER)_Character)
+AND
+NOT DB_QUARIS_NCC_WaitAfterPassiveRemove(_Character, "QUARIS_NCC_ForceNoncombatantsOffstageToggle")
+THEN
+PROC_QUARIS_NCC_SetIsCharactersForceOffstageToggleOnFalse(_Character);
 PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse();
 EXITSECTION
 

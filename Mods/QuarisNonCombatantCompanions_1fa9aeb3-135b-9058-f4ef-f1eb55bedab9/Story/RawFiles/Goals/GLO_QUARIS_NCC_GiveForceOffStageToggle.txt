@@ -64,6 +64,7 @@ AND
 HasPassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle", 0)
 THEN
 AddPassive(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
+PROC_QUARIS_NCC_ReapplyPassiveOnShapeshiftLoss(_PartyMember, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
 
 PROC
 PROC_QUARIS_NCC_ToggleForceNoncombatantsOffstageIfTrackedOnAndForceOff((CHARACTER)_PartyMember)
@@ -92,23 +93,14 @@ NOT QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 THEN
 RemoveStatus(_PartyMember, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR");
 
-// When shapeshifting changes a character's hotbar, toggleable passives
-// persist, but (at least sometimes) the toggle does not remain on their hotbar.
-// The below code ensures the UI toggle always persists across shapeshifted forms.
+// Handle the passive being re-added after losing shapeshift
 
-IF
-ShapeshiftChanged(_Character, _, _, _)
+QRY
+QRY_QUARIS_NCC_OnShapeshiftLoss_AfterReaddPassive(_Character, "QUARIS_NCC_ForceNoncombatantsOffstageToggle")
 AND
-HasPassive(_Character, "QUARIS_NCC_ForceNoncombatantsOffstageToggle", 1)
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
-RemovePassive(_Character, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
-// Some delay seems necessary; a 0 ms delay didn't work when I tested.
-RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_ShapeshiftChanged_ReaddForceNoncombatantsOffstageToggle", 500);
-
-IF
-ObjectTimerFinished(_Character, "QUARIS_NCC_ShapeshiftChanged_ReaddForceNoncombatantsOffstageToggle")
-THEN
-AddPassive(_Character, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
+TogglePassive(_Character, "QUARIS_NCC_ForceNoncombatantsOffstageToggle");
 EXITSECTION
 
 ENDEXITSECTION
