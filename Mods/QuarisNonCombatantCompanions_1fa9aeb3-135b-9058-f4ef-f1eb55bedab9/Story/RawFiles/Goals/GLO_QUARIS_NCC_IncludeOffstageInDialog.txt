@@ -1,0 +1,40 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Allow offstage-and-left-party noncombatants to join dialogs
+
+// Override vanilla functions for including companions in dialogs
+// b/c they call GetReservedUserID which returns a nonsense value for NPCs
+
+// Copied from GLO_InclusionNodes and modified
+QRY
+QRY_Inclusion_CompanionInclusion((GUIDSTRING)_Speaker, (DIALOGRESOURCE)_Dialog)
+AND
+NOT DB_Avatars((CHARACTER)_Speaker)
+AND
+NOT DB_Is_Polymorphed(_Speaker)
+AND
+DB_DialogRequestCache_SpeakerList_Players(_Dialog,_,_PlayerInDialog,_)
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame((CHARACTER)_Speaker, (CHARACTER)_PlayerInDialog)
+THEN
+DB_NOOP(1);
+
+// Copied from GLO_InclusionNodes and modified
+QRY
+QRY_Inclusion_MultiplayerProblem_AlreadyHasSpeakerWithUserID((DIALOGRESOURCE)_InclusionDialog,(INTEGER)_Inst,(INTEGER)_UserID)
+AND
+DB_DialogRequestCache_SpeakerList_Players(_InclusionDialog,_Inst,_ExistingSpeaker,_)
+AND
+DB_Players(_Player)
+AND
+GetReservedUserID(_Player, _UserID)
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame((CHARACTER)_ExistingSpeaker, _Player)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION

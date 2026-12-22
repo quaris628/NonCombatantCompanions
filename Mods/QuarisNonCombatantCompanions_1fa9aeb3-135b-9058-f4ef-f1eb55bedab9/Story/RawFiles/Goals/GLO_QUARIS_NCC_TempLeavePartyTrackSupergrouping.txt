@@ -1,0 +1,51 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_NCC_OldSupergroupedWithAvatars((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+// TODO: Uninstall stuff
+KBSECTION
+// Query supergrouped-with-avatar
+
+QRY
+QRY_QUARIS_NCC_WasSupergroupedWithAvatar((CHARACTER)_Character, (CHARACTER)_Avatar)
+AND
+DB_QUARIS_NCC_OldSupergroupedWithAvatars(_Character, _Avatar)
+THEN
+DB_NOOP(1);
+
+// Save supergrouped-with-avatar
+
+PROC
+PROC_QUARIS_NCC_SaveSupergroupedWithAvatars((CHARACTER)_Character)
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Character, _Avatar)
+THEN
+DB_QUARIS_NCC_OldSupergroupedWithAvatars(_Character, _Avatar);
+
+// Rejoin party => clear supergrouped-with-avatar
+
+QRY
+QRY_QUARIS_NCC_OnRejoinPartyAfterTempLeave(_Character)
+THEN
+PROC_QUARIS_NCC_ClearOldSupergroupedWithAvatars(_Character);
+
+// Clear supergrouped-with-avatar
+
+PROC
+PROC_QUARIS_NCC_ClearOldSupergroupedWithAvatars((CHARACTER)_Character)
+AND
+DB_QUARIS_NCC_OldSupergroupedWithAvatars(_Character, _Avatar)
+THEN
+NOT DB_QUARIS_NCC_OldSupergroupedWithAvatars(_Character, _Avatar);
+
+PROC
+PROC_QUARIS_NCC_ClearOldSupergroupedWithAvatars((CHARACTER)_Character)
+AND
+DB_QUARIS_NCC_OldSupergroupedWithAvatars(_Avatar, _Character)
+THEN
+NOT DB_QUARIS_NCC_OldSupergroupedWithAvatars(_Avatar, _Character);
+EXITSECTION
+
+ENDEXITSECTION

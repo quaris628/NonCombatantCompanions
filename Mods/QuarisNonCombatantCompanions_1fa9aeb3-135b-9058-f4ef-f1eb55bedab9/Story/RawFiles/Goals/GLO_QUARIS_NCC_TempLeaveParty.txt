@@ -15,6 +15,7 @@ THEN
 DB_QUARIS_NCC_TempLeftParty(_Character);
 DB_QUARIS_NCC_InterceptEventCharacterLeftParty(_Character);
 PROC_QUARIS_NCC_SaveGroupings(_Character);
+PROC_QUARIS_NCC_SaveSupergroupedWithAvatars(_Character);
 MakeNPC(_Character);
 PROC_QUARIS_NCC_OnTempLeaveParty(_Character);
 

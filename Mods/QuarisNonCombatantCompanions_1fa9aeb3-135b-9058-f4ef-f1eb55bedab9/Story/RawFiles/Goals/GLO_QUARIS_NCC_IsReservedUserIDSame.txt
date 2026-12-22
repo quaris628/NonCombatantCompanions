@@ -1,0 +1,63 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Query for whether GetReservedUserID returns matching ids for two characters
+// Includes handling for noncombatants who temporarily left the party, whose
+// GetReservedUserID result is not helpful while they're not in the party.
+
+QRY
+QRY_QUARIS_NCC_IsReservedUserIDSame((CHARACTER)_Character1, (CHARACTER)_Character2)
+AND
+GetReservedUserID(_Character1, _UserID)
+AND
+GetReservedUserID(_Character2, _UserID)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsReservedUserIDSame((CHARACTER)_Character1, (CHARACTER)_Character2)
+AND
+DB_Avatars(_Avatar1)
+AND
+QRY_QUARIS_NCC_WasSupergroupedWithAvatar(_Character1, _Avatar1)
+AND
+GetReservedUserID(_Avatar1, _UserID)
+AND
+GetReservedUserID(_Character2, _UserID)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsReservedUserIDSame((CHARACTER)_Character1, (CHARACTER)_Character2)
+AND
+GetReservedUserID(_Character1, _UserID)
+AND
+DB_Avatars(_Avatar2)
+AND
+QRY_QUARIS_NCC_WasSupergroupedWithAvatar(_Character2, _Avatar2)
+AND
+GetReservedUserID(_Avatar2, _UserID)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsReservedUserIDSame((CHARACTER)_Character1, (CHARACTER)_Character2)
+AND
+DB_Avatars(_Avatar1)
+AND
+QRY_QUARIS_NCC_WasSupergroupedWithAvatar(_Character1, _Avatar1)
+AND
+GetReservedUserID(_Avatar1, _UserID)
+AND
+DB_Avatars(_Avatar2)
+AND
+QRY_QUARIS_NCC_WasSupergroupedWithAvatar(_Character2, _Avatar2)
+AND
+GetReservedUserID(_Avatar2, _UserID)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION
