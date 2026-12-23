@@ -1,13 +1,17 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-
+DB_QUARIS_NCC_StartedLongRest_DeferHandleKnockedDownBug(0);
 KBSECTION
 IF
 RequestEndTheDaySuccess()
 AND
 QRY_QUARIS_NCC_AreNoncombatantsForcedOffstage()
 THEN
+DB_QUARIS_NCC_StartedLongRest_DeferHandleKnockedDownBug(1);
+// I'm pretty sure (but not 100% sure) that if a party member has a KNOCKED_DOWN status
+// when a long rest starts, then they start the night with the SLEEPING status.
+// So we can't give them the knocked-down status for the softlock bug workaround now.
 PROC_QUARIS_NCC_SetAreNoncombatantsForcedOffstageFalse();
 PROC_QUARIS_NCC_SyncToggleForceNoncombatantsOffstage();
 

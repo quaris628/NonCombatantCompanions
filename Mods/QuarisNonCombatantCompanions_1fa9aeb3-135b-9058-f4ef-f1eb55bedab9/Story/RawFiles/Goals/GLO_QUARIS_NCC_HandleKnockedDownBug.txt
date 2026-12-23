@@ -3,7 +3,6 @@ SubGoalCombiner SGC_AND
 INITSECTION
 
 KBSECTION
-
 // Fix to a softlock: When KnockedDown/Incapacitated/etc statuses are removed by
 // moving off-stage then that character's hotbar would remain permanently disabled
 // even after moving back on-stage.
@@ -36,6 +35,8 @@ PROC_QUARIS_NCC_HandleKnockedDownBug(_Character);
 
 PROC
 PROC_QUARIS_NCC_HandleKnockedDownBug((CHARACTER)_Character)
+AND
+NOT DB_QUARIS_NCC_StartedLongRest_DeferHandleKnockedDownBug(1)
 THEN
 RemoveStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN");
 // Keep duration longer than or equal to 1.0 seconds
@@ -51,6 +52,24 @@ AND
 IsOnStage(_Character, 1)
 THEN
 RemoveStatus(_Character, "QUARIS_NCC_EMPTY_KNOCKED_DOWN");
+
+PROC
+PROC_QUARIS_NCC_HandleKnockedDownBug((CHARACTER)_Character)
+AND
+DB_QUARIS_NCC_StartedLongRest_DeferHandleKnockedDownBug(1)
+THEN
+// I'm pretty sure (but not 100% sure) that if a party member has a KNOCKED_DOWN status
+// when a long rest starts, then they start the night with the SLEEPING status.
+// So we can't give them the knocked-down status for the softlock bug workaround now.
+// Instead, defer making them knocked-down until... sometime, idk.
+// The duration of this delay is just a guess, but it seems to work.
+RealtimeObjectTimerLaunch(_Character, "QUARIS_NCC_HandleKnockedDownBug_LongRestDelay", 1000);
+
+IF
+ObjectTimerFinished(_Character, "QUARIS_NCC_HandleKnockedDownBug_LongRestDelay")
+THEN
+NOT DB_QUARIS_NCC_StartedLongRest_DeferHandleKnockedDownBug(1);
+PROC_QUARIS_NCC_HandleKnockedDownBug((CHARACTER)_Character);
 EXITSECTION
 
 ENDEXITSECTION
