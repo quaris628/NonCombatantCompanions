@@ -1,0 +1,841 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Extensions/supplements for vanilla code querying IsPartyMember,
+// so that offstage noncombatants are handled more appropriately
+// in those situations.
+
+// ----- Main/most important function -----
+
+// QRY_Characters
+QRY
+QRY_IsPartyMember((GUIDSTRING)_Obj,(INTEGER)_IncludeNotControllable)
+AND
+IsCharacter(_Obj, 1)
+AND
+//IsPartyMember((CHARACTER)_Obj, _IncludeNotControllable, 1)
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+AND
+QRY_QUARIS_NCC_IsNoncombatant((CHARACTER)_Obj)
+THEN
+DB_NOOP(1);
+// Note offstage noncombatants will be included regardless of what _IncludeNotControllable is set to
+
+// ----- general stuff -----
+
+// BG3_SavegamePatches
+// reference only queries entries in DB_Avatars; no extra handling needed
+
+// Act2_GLO_LevelTravelers
+PROC
+PROC_RegionSwapReadyCheck(_,_TeleportString,0)
+AND
+DB_SCL_General_BlockAct1Teleports(_TeleportString)
+AND
+DB_SCL_General_BlockAct1Character(_Character, _)
+AND
+DB_Players((CHARACTER)_Character)
+AND
+//IsPartyMember(_Character, 0, 1)
+IsPartyMember(_Character, 0, 0)
+AND
+QRY_IsPartyMember(_Character, 0)
+THEN
+SetFlag((FLAG)SCL_Event_TravelBackToAct1_c1f1104f-3908-4013-a1f9-76ba2738e37c, _Character, 0);
+
+// GLO_Checkpoints
+IF
+Teleported(_Character, _, _X, _Y, _Z, _NewX, _NewY, _NewZ, _Reason) //Checking on the Use of the Teleporter is insufficient because it does not mark following characters as having bypassed the checkpoint.
+AND
+_Reason != "RegionSwap"
+AND
+//IsPartyMember(_Character, 1, 1)
+IsPartyMember(_Character, 1, 0)
+AND
+QRY_IsPartyMember(_Character, 1)
+AND
+NOT QRY_CharacterIsHidden(_Character)
+AND
+DB_CheckpointTeleporter((ITEM)_Teleporter,(CHARACTER)_Guard, (TRIGGER)_BeforeTrigger,(TRIGGER)_PastTrigger, (STRING)_CheckpointID)
+AND
+DB_CheckPoint(_, _, _, _, _, _CheckpointID, _Flag, _, _)
+AND
+NOT DB_GlobalFlag(_Flag)
+AND
+NOT DB_Defeated(_Guard)
+AND
+PositionIsInTrigger(_X, _Y, _Z, _BeforeTrigger, 1)
+AND
+PositionIsInTrigger(_NewX, _NewY, _NewZ, _PastTrigger, 1)
+AND
+QRY_RegisterGuardedTeleporterUse(_Guard, _Character)
+AND
+GetFaction(_Guard, _GuardFaction)
+THEN
+PROC_Checkpoint_IllegalTeleport(_Guard, _Character, _Teleporter);
+DB_HostileToPlayerGroup(_GuardFaction, _Character);
+
+// GLO_Spells > StatusRemoved(_Char,_Status,_,_ApplyStoryActionID) x3
+// TODO this might have a single-frame vulnerability? investigate further
+IF
+DB_Spells_CrimeReactTo_OnEnd(_Char,_Caster,_Status,_StopCrimeName,_ApplyStoryActionID)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_Char)
+THEN
+NOT DB_Spells_CrimeReactTo_OnEnd(_Char,_Caster,_Status,_StopCrimeName,_ApplyStoryActionID);
+
+// GLO_Surrender > PROC_Surrender((CHARACTER)_NPC,(GUIDSTRING)_Cause)
+QRY
+QRY_CustomSurrenderReaction((GUIDSTRING)_Enemy)
+AND
+IsPartyMember((CHARACTER)_Enemy, 1, 0)
+AND
+NOT QRY_IsPartyMember((CHARACTER)_Enemy, 1)
+THEN
+DB_NOOP(1);
+
+// _Attitude
+// next 4 functions
+
+PROC
+PROC_MakeNPCHostile((CHARACTER)_Player,(CHARACTER)_Npc)
+AND
+IsDead(_Npc,0)
+AND
+//IsPartyMember(_Player,0,1)
+IsPartyMember(_Player, 0, 0)
+AND
+QRY_IsPartyMember(_Player, 0)
+AND
+// Also has handling below for the case where _Player is onstage and _Npc is truly an NPC
+//IsPartyMember(_Npc,1,0)
+NOT QRY_IsPartyMember(_Npc, 1)
+THEN
+PROC_SetRelationTemporaryHostile(_Npc,_Player);
+
+PROC
+PROC_MakeNPCHostile((CHARACTER)_Npc,(CHARACTER)_Player)
+AND
+IsDead(_Npc,0)
+AND
+//IsPartyMember(_Player,0,1)
+IsPartyMember(_Player, 0, 0)
+AND
+QRY_IsPartyMember(_Player, 0)
+THEN
+PROC_SetRelationTemporaryHostile(_Npc,_Player);
+
+// The below queries prevent noncombatants from incorrectly being
+// considered NPCs by the vanilla versions of the above procedures
+
+QRY
+QRY_RegisterHostileNonCombatantCrime((CHARACTER)_NPC, (CHARACTER)_Player)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_NPC)
+THEN
+DB_NOOP(1);
+
+// It is possible for a child to be raised as an undead summon and then made a noncombatant,
+// in which case they'd slip through vanilla's implementation of QRY_RegisterHostileNonCombatantCrime,
+// which lets its THEN block call PROC_CharacterRegisterCrime.
+// This should handle that situation by ensuring PROC_CharacterRegisterCrime doesn't do anything.
+QRY
+QRY_CRIME_BlockRegisterCrime((CHARACTER)_Char,(STRING)_CrimeType,(GUIDSTRING)_Evidence,(CHARACTER)_Victim,(INTEGER)_CrimeID)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_Victim)
+THEN
+DB_NOOP(1);
+
+// _CRIME_CorpseLooting
+QRY
+QRY_CorpseLooting_BlockMakeOwned((CHARACTER)_Character)
+AND
+IsPartyMember(_Character, 1, 0)
+AND
+QRY_IsPartyMember(_Character, 1)
+THEN
+DB_NOOP(1);
+
+// ----- BEGIN _CRIME_CrimeTriggers -----
+
+// _CRIME_CrimeTriggers has a LOT that needs handling
+
+IF
+AutomatedDialogEnded(_Dialog,_Inst)
+AND
+DB_Crime_RequestedDialogWithTension(_CrimeType,_Dialog,_Warner,_Criminal1,_Criminal2,_Criminal3,_Criminal4)
+AND
+DB_DialogNPCs(_Inst,_Warner,_)
+AND
+DB_Crime_WarningAD_Target(_CrimeType,_CrimeID,_Warner,_Player)
+AND
+//IsPartyMember(_Player,1,1)
+IsPartyMember(_Player, 1, 0)
+AND
+QRY_IsPartyMember(_Player, 1)
+AND
+DB_Crime_WarningCount(_Pos,_CrimeType,(CHARACTER)_Player,_Warner)
+AND
+DB_Crime_CrimeWarningFlags(_Pos,_Flag)
+AND
+GetFlag((FLAG)_Flag,_Player,1) // flagType: Object
+AND
+IntegerSum(_Pos,1,_NewPos)
+THEN
+NOT DB_Crime_RequestedDialogWithTension(_CrimeType,_Dialog,_Warner,_Criminal1,_Criminal2,_Criminal3,_Criminal4);
+ClearFlag((FLAG)_Flag, _Player, 0); // flagType: Object
+NOT DB_Crime_WarningCount(_Pos,_CrimeType,_Player,_Warner);
+DB_Crime_WarningCount(_NewPos,_CrimeType,_Player,_Warner);
+
+// _CRIME_CrimeTriggers > PROC_WaitForEndOfCrimeAD
+// Special handling might be needed, but I don't think I can do anything about this.
+// The consequences are SetEntityEventDialog(_Criminal, "WaitOnDialogEnd", _Dialog, 1)
+// might get called for offstage noncombatants.
+// According to https://docs.baldursgate3.game/index.php?title=SetEntityEventDialog
+// "Event is not sent to Osiris, and must be caught in Anubis/Constellations."
+// TODO investigate further ^
+
+// _CRIME_CrimeTriggers > PROC_CRIME_TryRegisterAssaultLikeCrime
+// I'm pretty sure so special handling is needed, because its _NPC parameter (2nd param) could
+// not ever be passed an offstage noncombatant argument.
+// For GLO_Spells and GLO_Spells_Banishment, there's already a check for NOT DB_PartyMembers.
+// For _CRIME_Silence and _CRIME_Sunlight, I'm pretty sure IterateCharactersAround won't trigger
+// its passed event for offstage characters.
+// TODO investigate IterateCharactersAround further ^
+
+// _CRIME_CrimeTriggers > UsingSpellOnTarget(_Player,(CHARACTER)_Npc,"Teleportation_Netherswap",_,_,_)
+// I'm pretty sure no handling is necessary here, because
+// 1) An offstage noncombatant shouldn't be able to be targeted by spells.
+// 2) I can't find any other reference to "Teleportation_Netherswap" anywhere in the vanilla files,
+//    so I suspect this rule is left over from a partially-removed spell.
+// I could prevent this by making an alt implementation in QRY_IsAnyInCombat that makes it
+// succeed if there's a mismatch between IsPartyMember and QRY_IsPartyMember (b/c the only
+// other reference to QRY_IsAnyInCombat already has some QRY_IsPartyMember checks), but
+// I think the risk of incompatibility with other mods potentially querying QRY_IsAnyInCombat
+// is higher than the risk of leaving the vanilla rule as-is (since the latter is so low).
+
+IF
+CharacterStoleItem(_Character,_Item,_ItemTemplate,_,_,_,_Victim,_SrcContainer,_Amount,_Value)
+AND
+//IsPartyMember(_Character,0,1)
+IsPartyMember(_Character, 0, 0)
+AND
+QRY_IsPartyMember(_Character, 0)
+AND
+// do not register Steal for stealing from a container. The problem with doing this is
+// that NPCs will detect missing items from a barrel without looking into it
+_SrcContainer==NULL_00000000-0000-0000-0000-000000000000
+AND
+GetPosition(_Character,_X,_Y,_Z)
+AND
+RealSum(_Y,0.5,_YUp)
+THEN
+DB_CRIME_StealQueuedID(_Character,_Victim,_X,_YUp,_Z,"Steal");
+DB_CRIME_StealQueued(_Character,_Item,_ItemTemplate,_Victim,_Amount,_Value);
+PROC_CRIME_PreventMoveForbiddenItem(_Item);
+TimerCancel("CRIME_ProcessThefts");
+TimerLaunch("CRIME_ProcessThefts",0);
+
+IF
+CharacterStoleItem(_Character,_Item,_ItemTemplate,_,_,_,_Victim,_SrcContainer,_Amount,_Value)
+AND
+//IsPartyMember(_Character,0,1)
+IsPartyMember(_Character, 0, 0)
+AND
+QRY_IsPartyMember(_Character, 0)
+AND
+_SrcContainer!=NULL_00000000-0000-0000-0000-000000000000
+AND
+DB_Is_InCombat(_Character,_CombatID)
+AND
+GetPosition(_Character,_X,_Y,_Z)
+AND
+RealSum(_Y,0.5,_YUp)
+THEN
+DB_CRIME_StealQueuedID(_Character,_Victim,_X,_YUp,_Z,"Steal_NoCrimescene");
+DB_CRIME_StealQueued(_Character,_Item,_ItemTemplate,_Victim,_Amount,_Value);
+PROC_CRIME_PreventMoveForbiddenItem(_Item);
+TimerCancel("CRIME_ProcessThefts");
+TimerLaunch("CRIME_ProcessThefts",0);
+
+// _CRIME_CrimeTriggers > PROC_CrimeAddToAttackedDBIfAssaultCombat
+// I don't think there's anything I can do about this one
+// Maybe ensure noncombatants are never added to DB_Is_InCombat? Which seems like
+// a good idea in general. But I don't think there's a way to do that either,
+// at least not without a 1-frame vulnerability.
+// TODO investigate further ^
+// I suspect this code would be triggered in vanilla if you attack an npc in camp,
+// it starts combat, and companions who are not in the active party join the fight?
+
+// _CRIME_CrimeTriggers > QRY_BlockPickpocket
+// _CRIME_CrimeTriggers > RequestPickpocket(_Player,_Npc)
+// _CRIME_CrimeTriggers > CharacterPickpocketFailed(_Player,_Npc)
+// _CRIME_CrimeTriggers > RequestPickpocket(_Player,_OtherPlayer)
+// _CRIME_CrimeTriggers > QRY_CrimeWarningPickPocketFailed_NpcDoesNOTCheckEvidence
+// No special handling needed for the above pickpocketing-related references.
+// You can't (or at the very least, shouldn't be able to) pickpocket offstage characters;
+// you can't even target/select them.
+// I don't think I'd be able to do anything about these anyway.
+// TODO double check CharacterPickpocketFailed? Is there a single-frame vulnerability here?
+
+// _CRIME_CrimeTriggers > Saw(_NPC,_Player,1)
+// _CRIME_CrimeTriggers > PROC_CrimeVandaliseCheckOwner
+// Should be handled already by the alt implementation of QRY_CRIME_BlockRegisterCrime (in this file, above)
+// TODO: for PROC_CrimeVandaliseCheckOwner, verify DB_Crime_Vandalise will get cleared
+
+PROC
+PROC_StartCrimeDialog((INTEGER)_CrimeID,(DIALOGRESOURCE)_CrimeDialog,0,(CHARACTER)_NPC,(CHARACTER)_Criminal,(CHARACTER)_Criminal2,(CHARACTER)_Criminal3,(CHARACTER)_Criminal4)
+AND
+//IsPartyMember(_Criminal,1,1)
+IsPartyMember(_Criminal, 1, 0)
+AND
+QRY_IsPartyMember(_Criminal, 1)
+AND
+DialogStartCrimeDialog(_CrimeID,_CrimeDialog,_NPC,NULL_00000000-0000-0000-0000-000000000000,NULL_00000000-0000-0000-0000-000000000000,NULL_00000000-0000-0000-0000-000000000000,NULL_00000000-0000-0000-0000-000000000000,_Success,_DialogID)
+AND
+CrimeGetType(_CrimeID,_CrimeType)
+THEN
+PROC_StartDialog_PreDialogStarted(_CrimeDialog,_Success, _DialogID, _NPC, NULL_00000000-0000-0000-0000-000000000000, NULL_00000000-0000-0000-0000-000000000000, NULL_00000000-0000-0000-0000-000000000000, NULL_00000000-0000-0000-0000-000000000000, NULL_00000000-0000-0000-0000-000000000000);
+PROC_CrimeDialogSetupFlags(_CrimeID,_NPC,_Criminal,_Criminal2,_Criminal3,_Criminal4,_CrimeDialog);
+DB_Crime_WarningAD_Target(_CrimeType,_CrimeID,_NPC,_Criminal); // in AD we don't have player, so to clear Warning flags, store target player in this DB
+DB_CheckInterrupt(_CrimeID,_NPC);
+PROC_HandleCrimeDialog(_NPC,_Criminal,_Criminal2,_Criminal3,_Criminal4,_CrimeDialog,_Success,0);
+DB_Interrupted(_CrimeID,_NPC,1);
+
+// _CRIME_CrimeTriggers > PROC_StartCrimeDialog
+// Not sure if I can do anything about this?
+// Maybe there's something to an alt implementation of QRY_AnyCrimeSpeakerUnavailableForDialog
+// but it seems like it would have to be pretty complex
+// TODO investigate further ^
+
+
+IF
+UsingSpellOnTarget(_Player,_Item,"Target_Knock",_,_,_)
+AND
+_Player != NULL_00000000-0000-0000-0000-000000000000
+AND
+IsCharacter((CHARACTER)_Player, 1)
+AND
+//IsPartyMember((CHARACTER)_Player,0,1)
+IsPartyMember((CHARACTER)_Player, 0, 0)
+AND
+QRY_IsPartyMember((CHARACTER)_Player, 0)
+AND
+IsItem(_Item,1)
+AND
+IgnoreGenerics((ITEM)_Item,0)
+AND
+GetOwner((ITEM)_Item,_Owner)
+AND
+NOT QRY_CharacterIsNull(_Owner)
+AND
+// Should be handled already by the alt implementation of QRY_CRIME_BlockRegisterCrime (in this file, above)
+IsPartyMember(_Owner,1,0)
+AND
+HasActiveStatus(_Item,"SILENCED",0)
+THEN
+PROC_CharacterRegisterCrime(_Player,"KnockSpell",_Item,(CHARACTER)_Owner,0);
+
+QRY
+QRY_GetMoveForbiddenItemInfo((CHARACTER)_Mover, (ITEM)_Item, (CHARACTER)_Owner)
+AND
+//IsPartyMember(_Mover,0,1)
+IsPartyMember(_Mover, 0, 0)
+AND
+QRY_IsPartyMember(_Mover, 0)
+AND
+IsItem(_Item,1)
+AND
+CanSitOn((ITEM)_Item,0)
+AND
+IgnoreGenerics(_Item,0)
+AND
+QRY_CrimeIsNPCOwner(_Owner)
+THEN
+SysClear("DB_QRYRTN_GetMoveForbiddenItemInfo",2);
+DB_QRYRTN_GetMoveForbiddenItemInfo(_Owner,"MoveForbiddenItem");
+
+PROC
+PROC_ProcessLootCorpse((CHARACTER)_Looter,(CHARACTER)_Corpse)
+AND
+NOT DB_CustomLootCorpseResponse(_Looter,_Corpse,_)
+AND
+DB_OwnedCorpse(_Corpse,_CorpseOwner)
+AND
+//IsPartyMember(_Looter,0,1)
+IsPartyMember(_Looter, 0, 0)
+AND
+QRY_IsPartyMember(_Looter, 0)
+AND
+// Should be at least partially handled already by the alt implementation of
+// QRY_CRIME_BlockRegisterCrime (in this file, above)
+// TODO: investigate further to be sure ^
+// might be able to do something with removing noncombatants from all DB_OwnedCorpse owner slots?
+IsPartyMember(_CorpseOwner,1,0)
+THEN
+PROC_CrimeRegisterOwnedCorpseInteraction(_Looter,_Corpse,_CorpseOwner,"Looting",0);
+
+IF
+ForceMoveStarted(_Player,(CHARACTER)_Corpse,_)
+AND
+DB_OwnedCorpse(_Corpse,_CorpseOwner)
+AND
+IsCharacter((CHARACTER)_Player,1)
+AND
+//IsPartyMember(_Player,0,1)
+IsPartyMember(_Player, 0, 0)
+AND
+QRY_IsPartyMember(_Player, 0)
+THEN
+PROC_CrimeRegisterOwnedCorpseInteraction(_Player,_Corpse,_CorpseOwner,"Moving",0);
+
+IF
+UsingSpellOnTarget(_Caster,_Corpse,_Spell,_,_,_)
+AND
+DB_CRIME_AnimateDeadSpells(_Spell)
+AND
+DB_OwnedCorpse((CHARACTER)_Corpse,_CorpseOwner)
+AND
+//IsPartyMember((CHARACTER)_Caster,0,1)
+IsPartyMember((CHARACTER)_Caster, 0, 0)
+AND
+QRY_IsPartyMember((CHARACTER)_Caster, 0)
+THEN
+PROC_CrimeRegisterOwnedCorpseInteraction(_Caster,_Corpse,_CorpseOwner,"Reanimating",0);
+
+PROC
+PROC_ProcessCombineItem(_Player,_ItemA,_ItemB,_ItemC,_ItemD,_ItemE,_RequestID)
+AND
+NOT QRY_CombineItemHasCustomResult(_Player,_ItemA,_ItemB,_ItemC,_ItemD,_ItemE)
+AND
+//IsPartyMember(_Player,0,1)
+IsPartyMember(_Player, 0, 0)
+AND
+QRY_IsPartyMember(_Player, 0)
+THEN
+PROC_ProcessCombineItem_CheckRegisterUseForbiddenItem_NonNull(_Player,_ItemA,_RequestID);
+PROC_ProcessCombineItem_CheckRegisterUseForbiddenItem_NonNull(_Player,_ItemB,_RequestID);
+PROC_ProcessCombineItem_CheckRegisterUseForbiddenItem_NonNull(_Player,_ItemC,_RequestID);
+PROC_ProcessCombineItem_CheckRegisterUseForbiddenItem_NonNull(_Player,_ItemD,_RequestID);
+PROC_ProcessCombineItem_CheckRegisterUseForbiddenItem_NonNull(_Player,_ItemE,_RequestID);
+
+// _CRIME_CrimeTriggers > QRY_CrimeIsValidItemRequest(
+// This query is never referenced (just defined).
+
+// _CRIME_CrimeTriggers > QRY_CrimeIsNPCOwner
+// No extra handling needed; already checks NOT DB_PartOfTheTeam()
+
+// ----- END _CRIME_CrimeTriggers -----
+
+// _CRIME_GuardKiller
+QRY
+QRY_CRIME_Guards_GuardKillerExcludeWitness((CHARACTER)_Witness)
+AND
+IsPartyMember(_Witness, 1, 0)
+AND
+QRY_IsPartyMember(_Witness, 1)
+THEN
+DB_NOOP(1);
+
+// _CRIME_Prison
+// next 2 functions
+
+PROC
+PROC_CrimeDoPerformArrest((INTEGER)_Inst,(STRING)_Region)
+AND
+// Summons/followers
+DB_DialogNPCs(_Inst,_Player,_)
+AND
+//IsPartyMember((CHARACTER)_Player,0,1)
+IsPartyMember((CHARACTER)_Player, 0, 0)
+AND
+QRY_IsPartyMember((CHARACTER)_Player, 0)
+AND
+// The first NPC is always the confronting NPC, never a party member
+DB_DialogNPCs(_Inst,_Arrester,1)
+THEN
+PROC_CrimePerformArrest((CHARACTER)_Arrester,_Player,_Region);
+
+PROC
+PROC_CrimeDoPerformArrest((INTEGER)_Inst,(STRING)_Region)
+AND
+DB_DialogPlayers(_Inst,_Player,_)
+AND
+//IsPartyMember((CHARACTER)_Player,0,1)
+IsPartyMember((CHARACTER)_Player, 0, 0)
+AND
+QRY_IsPartyMember((CHARACTER)_Player, 0)
+AND
+DB_DialogNPCs(_Inst,_Arrester,1)
+THEN
+PROC_CrimePerformArrest((CHARACTER)_Arrester,_Player,_Region);
+
+// _CRIME_Silence
+IF
+TimerFinished("CRIME_CheckSilenceHelperOwner")
+AND
+DB_CRIME_PotentialSilenceCasting(_Owner,_Helper,_StoryActionID)
+AND
+GetOwner(_Helper,_Owner)
+AND
+//IsPartyMember((CHARACTER)_Owner,1,1)
+IsPartyMember((CHARACTER)_Owner, 1, 0)
+AND
+QRY_IsPartyMember((CHARACTER)_Owner, 1)
+AND
+GUIDToString(_Helper,_HelperString)
+AND
+Concatenate("CRIME_SilenceAssault_",_HelperString,_AssaultEvent)
+AND
+Concatenate("CRIME_SilenceAssault_Finished_",_HelperString,_FinishEvent)
+THEN
+DB_CRIME_SilenceCaster(_Helper,_Owner,_AssaultEvent,_FinishEvent,_StoryActionID);
+IterateCharactersAround(_Helper,6.0,_AssaultEvent,_FinishEvent);
+
+
+// _Disturbance_NPCRestoration
+// This should be fine because PROC_SelfHealing_Check( is the only
+// affected code path, and it already checks NOT DB_PartyMembers().
+// But still clear DB_SelfHealing_ImportantResources_OriginalValues()
+// in case it persisting causes problems if the mod is uninstalled or
+// interacts with another mod weirdly; it's probably safer to be as
+// close to vanilla as feasible.
+IF
+DB_SelfHealing_ImportantResources_OriginalValues(_NPC, _Resource, _Level, _OriginalAmount)
+AND
+IsPartyMember(_NPC, 1, 0)
+AND
+QRY_IsPartyMember(_NPC, 1)
+THEN
+NOT DB_SelfHealing_ImportantResources_OriginalValues(_NPC, _Resource, _Level, _OriginalAmount);
+
+
+// _Disturbance_PickupWeapon
+// next 3 functions
+
+// The "if in DB, remove from DB" method isn't bulletproof;
+// There's a single frame where some rules might trigger incorrectly.
+// However, I can't find a better option here.
+IF
+DB_CRIME_DisarmedNPC(_Character, _Weapon, _WeaponSlot, _X, _Y, _Z)
+AND
+IsPartyMember(_Character, 1, 0)
+AND
+QRY_IsPartyMember(_Character, 1)
+THEN
+NOT DB_CRIME_DisarmedNPC(_Character, _Weapon, _WeaponSlot, _X, _Y, _Z);
+
+// This should ensure QRY_CRIME_IsEnabled returns false in the unlikely
+// event that it's queried in _Disturbance_PickupWeapon because of the
+// one-frame vulnerability in the above rule.
+QRY
+QRY_QUARIS_NCC_OnSetIsNoncombatantTrue((CHARACTER)_Character)
+THEN
+DB_CharacterCrimeDisabled(_Character, "PickUpDisarmedEquipment");
+
+QRY
+QRY_QUARIS_NCC_OnSetIsNoncombatantFalse((CHARACTER)_Character)
+THEN
+NOT DB_CharacterCrimeDisabled(_Character, "PickUpDisarmedEquipment");
+
+// _Trade
+// Noncombatants *might* have been a trader at one point if someone also
+// uses the mod that allows turning any NPC into a companion.
+// This should ensure loot is never generated on their corpse when they die.
+QRY
+QRY_QUARIS_NCC_OnSetIsNoncombatantTrue((CHARACTER)_Character)
+THEN
+DB_TradeTreasureGeneratedEver(_Character);
+
+QRY
+QRY_QUARIS_NCC_OnSetIsNoncombatantFalse((CHARACTER)_Character)
+THEN
+NOT DB_TradeTreasureGeneratedEver(_Character);
+// TODO handle this ^ better?
+// It's not great to never clean this up when someone is no longer a noncombatant 
+// But don't want to make killing and resurrecting a trader while toggling their
+// noncombatant state give players infinite loot
+// And handle uninstall?
+
+// __AAA_FirstGoal
+// no extra handling needed; QRY_IsPlayerActor already has a "in DB_Players()" alternate implementation
+// (and it explicitly excludes summons and followers)
+
+// ----- Story/location-specific stuff -----
+
+// Act1_FOR_SchoolOgres > Saw(_Ogre,_Enemy,_)
+// I don't think there's anything I can do about this.
+// Ogres shouldn't be able to see anyone who is offstage though, so it should (usually?) be fine.
+// TODO is there any 1-frame vulnerability here ^? Investigate further
+
+// Act1_FOR_UnfortunateGnomeGen
+IF
+UseStarted(_Character, S_FOR_UnfortunateGnome_Lever2_3c4f6a14-7b10-48ec-ace1-6324142cb994)
+AND
+//IsPartyMember(_Character, 1, 1)
+IsPartyMember(_Character, 1, 0)
+AND
+QRY_IsPartyMember(_Character, 1)
+AND
+QRY_OnlyOnce("FOR_UnfortunateGnome_SlowDown")
+AND
+DB_Players(_Character)
+AND
+NOT DB_GlobalFlag(GLO_UnfortunateGnome_State_Still_d58850bc-2eac-8105-99b1-fec5d247b746)
+AND
+NOT QRY_UnfortunateGnome_Slowdown_WithGoblins(_Character, 0)
+AND
+QRY_StartDialog_Fixed((DIALOGRESOURCE)FOR_UnfortunateGnome_SlowDown_NoGoblins_8859f0e0-0d0b-e54f-c141-7dff95ae05a4, _Character)
+THEN
+DB_NOOP(1);
+
+// Act1_FOR_UnfortunateGnomeGen
+IF
+UseStarted(_Character, S_FOR_UnfortunateGnome_Lever_50b03092-6db1-4469-b21d-2104758ce130)
+AND
+//IsPartyMember(_Character, 1, 1)
+IsPartyMember(_Character, 1, 0)
+AND
+QRY_IsPartyMember(_Character, 1)
+AND
+QRY_OnlyOnce("FOR_UnfortunateGnome_SpeedUp")
+AND
+DB_Players(_Character)
+AND
+NOT QRY_UnfortunateGnome_Slowdown_WithGoblins(_Character, 1)
+AND
+QRY_StartDialogCustom_Fixed((DIALOGRESOURCE)FOR_UnfortunateGnome_SpeedUp_b7098519-067a-43ee-1446-1ef3a604de87, _Character, 0, 0, 0, 0)
+THEN
+DB_NOOP(1);
+
+// Gustav > Act1_OriginMoments_Wyll
+// I don't understand what's going on with this vanilla file. It exists, but isn't showing up in the editor.
+// I'm guessing this is some EA-only stuff for Wyll that was removed later. E.g. it has some stuff about his eye.
+// Still handle this event, just in case. Maybe a mod to restore EA deleted scenes/story could trigger this.
+IF
+TextEvent("GOB_HappyTorturers_WyllOM_TriggerAD")
+AND
+//IsPartyMember(S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d,1,1)
+IsPartyMember(S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d, 1, 0)
+AND
+QRY_IsPartyMember(S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d, 1)
+THEN
+PROC_TryStartAD(GOB_HappyTorturers_AD_CambionSign_c830eb11-af8f-d40a-43fd-8fde8af22d79,S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d);
+
+// Act1_PLA_TavernInvestigation
+IF
+UseStarted(_Player, S_PLA_TavernInvestigation_Obstruction_649559a6-2430-412f-983b-7a136f7be9c9)
+AND
+IsInTrigger(_Player, S_PLA_TavernInvestigation_Obstruction_SimpleClear_67e53b6e-fec3-4ba3-acd0-3395ac26821e, 0)
+AND
+DB_CantTalk(_Player)
+AND
+GetFlag(PLA_TavernInvestigation_State_TriedOnce_578df9b5-0b25-d7cc-0180-e29d765a63a4, (GUIDSTRING)_Player, 0)
+AND
+//IsPartyMember((CHARACTER)_Player, 1, 1)
+IsPartyMember((CHARACTER)_Player, 1, 0)
+AND
+QRY_IsPartyMember((CHARACTER)_Player, 1)
+THEN
+RequestActiveRoll(_Player, S_PLA_TavernInvestigation_Obstruction_649559a6-2430-412f-983b-7a136f7be9c9, "Athletics", (DIFFICULTYCLASS)DC_Legacy_15_bddbb9b8-a242-4c3e-a2eb-3fd274c0c539, "PLA_TavernInvestigation_RollSuccess");
+
+// Act1_PLA_TavernInvestigation
+IF
+UseStarted(_Player, S_PLA_TavernInvestigation_Obstruction_649559a6-2430-412f-983b-7a136f7be9c9)
+AND
+IsInTrigger(_Player, S_PLA_TavernInvestigation_Obstruction_SimpleClear_67e53b6e-fec3-4ba3-acd0-3395ac26821e, 0)
+AND
+NOT DB_CantTalk(_Player)
+AND
+NOT QRY_PLA_FlamingFistsDialogue(_Player)
+AND
+NOT DB_QRYRTN_StartDialog_FailReason(_)
+AND
+NOT QRY_PLA_AddToFlamingFists(_Player)
+AND
+GetFlag(PLA_TavernInvestigation_State_TriedOnce_578df9b5-0b25-d7cc-0180-e29d765a63a4, (GUIDSTRING)_Player, 0)
+AND
+//IsPartyMember((CHARACTER)_Player, 1, 1)
+IsPartyMember((CHARACTER)_Player, 1, 0)
+AND
+QRY_IsPartyMember((CHARACTER)_Player, 1)
+THEN
+PROC_TrySkillCheck(_Player, S_PLA_TavernInvestigation_Obstruction_649559a6-2430-412f-983b-7a136f7be9c9, "Athletics", (DIFFICULTYCLASS)DC_Legacy_15_bddbb9b8-a242-4c3e-a2eb-3fd274c0c539, "PLA_TavernInvestigation_RollSuccess");
+
+// Act1_PLA_TavernInvestigation
+IF
+UseStarted(_Player, S_PLA_TavernInvestigation_Obstruction_649559a6-2430-412f-983b-7a136f7be9c9)
+AND
+IsInTrigger(_Player, S_PLA_TavernInvestigation_Obstruction_SimpleClear_67e53b6e-fec3-4ba3-acd0-3395ac26821e, 1)
+AND
+//IsPartyMember(_Player, 1, 1)
+IsPartyMember(_Player, 1, 0)
+AND
+QRY_IsPartyMember(_Player, 1)
+THEN
+SetFlag(PLA_TavernInvestigation_Quest_WallCollapsed_391d017d-cbfb-768a-086d-ea404313eab4, NULL_00000000-0000-0000-0000-000000000000, 0);
+
+// Act1_PLA_TavernInvestigation_Surroundings > EnteredTrigger(_Char, S_PLA_Tavern_StartCollapse_9243881a-3da1-449e-9834-bd8113290897) x2
+// Probably should NOT include offstage noncombatants in these two IsPartyMember checks
+// I.e. offstage noncombatants wandering into or teleporting into the room with
+// the trapped half elf shouldn't trigger the collapse starting.
+// (Being offstage might even mean they don't enter the trigger to begin with?)
+
+// Act1_PLA_TavernInvestigation_Surroundings
+IF
+CharacterLootedCharacter(_Player, S_PLA_Tavern_DeadCiv1_1ed658d0-e88a-4b7b-ab9e-1e520ae7d0c7)
+AND
+//IsPartyMember(_Player, 1, 1)
+IsPartyMember(_Player, 1, 0)
+AND
+QRY_IsPartyMember(_Player, 1)
+THEN
+SetFlag(PLA_DeadCiv1_Knows_Seen_114d5031-e195-4575-9197-8d3cda728a3f, _Player, 0);
+
+// Act1_UND_MyconidCircle_BroodingMyconid
+PROC
+PROC_UND_BroodingSovereign_GoHome((CHARACTER)_Player)
+AND
+DB_UND_NecroMushrooms_Corpse(_Corpse,S_UND_Myconid_BroodingSovereign_82af0858-d739-4c9d-84c8-5e6760e22e46)
+AND
+//IsPartyMember(_Corpse,1,1)
+IsPartyMember(_Corpse, 1, 0)
+AND
+QRY_IsPartyMember(_Corpse, 1)
+THEN
+PROC_RemovePartyFollower(_Corpse);
+
+// Act1_UND_MyconidCircle_BroodingMyconid > EntityEvent((CHARACTER)_Char,"UND_BroodingSovereign_GetMushroomCorpses")
+// No need for extra handling b/c it already checks DB_Dead
+// (b/c noncombatants who are dead will never be offstage)
+
+// Act1_UND_TransitionCinematic
+PROC
+PROC_BlockUseOfItem(_Player, _Teleporter)
+AND
+DB_UND_Teleporter(_CinematicPoint, _Teleporter, _CinematicBox, _Dialog, _PastTrigger)
+AND
+NOT DB_CustomUseItemResponse(_Player, _Teleporter, 0)
+AND
+//IsPartyMember(_Player, 1, 1)
+IsPartyMember(_Player, 1, 0)
+AND
+QRY_IsPartyMember(_Player, 1)
+AND
+QRY_UND_TransitionCinematic(_Teleporter)
+AND
+DB_Players(_Player)
+AND
+NOT QRY_StartDialogCustom_Fixed(_Dialog, _Player, 0, 0, 0, 0)
+THEN
+DB_CustomUseItemResponse(_Player, _Teleporter, 0);
+TeleportTo(_Player, _CinematicPoint, "", 1, 1, 1);
+PROC_UND_UpdateCinematicTriggerExit(_CinematicBox, _PastTrigger);
+
+// Act1_UND_TransitionCinematic
+IF
+TextEvent("UND_TransitionCinematic_ActivateHideoutElevator")
+AND
+DB_UND_Teleporter(_CinematicPoint, (ITEM)S_PLA_ZhentDungeon_LiftDown_2e18ea36-cf07-49df-a3f6-f98ec020e4af, _CinematicBox, _Dialog, _PastTrigger)
+AND
+GetHostCharacter((CHARACTER)_Player)
+AND
+//IsPartyMember(_Player, 1, 1)
+IsPartyMember(_Player, 1, 0)
+AND
+QRY_IsPartyMember(_Player, 1)
+AND
+QRY_UND_TransitionCinematic((ITEM)S_PLA_ZhentDungeon_LiftDown_2e18ea36-cf07-49df-a3f6-f98ec020e4af)
+AND
+DB_Players(_Player)
+AND
+QRY_StartDialog(_Dialog, _Player)
+THEN
+TeleportTo(_Player, _CinematicPoint, "", 1, 1, 1);
+PROC_UND_UpdateCinematicTriggerExit(_CinematicBox, _PastTrigger);
+NOT DB_UND_Transitioncinematic_Started(_CinematicPoint, S_PLA_ZhentDungeon_LiftDown_2e18ea36-cf07-49df-a3f6-f98ec020e4af);
+
+// Act1_UND_TransitionCinematic
+IF
+TextEvent("UND_TransitionCinematic_ClimbDown")
+AND
+DB_UND_Teleporter(_CinematicPoint, (ITEM)S_GOB_TempleAccess_Stairs_79bd8cb0-c407-49f3-b35b-9a5c9da9f20a, _CinematicBox, _Dialog, _PastTrigger)
+AND
+GetHostCharacter((CHARACTER)_Player)
+AND
+//IsPartyMember(_Player, 1, 1)
+IsPartyMember(_Player, 1, 0)
+AND
+QRY_IsPartyMember(_Player, 1)
+AND
+QRY_UND_TransitionCinematic((ITEM)S_GOB_TempleAccess_Stairs_79bd8cb0-c407-49f3-b35b-9a5c9da9f20a)
+AND
+DB_Players(_Player)
+AND
+QRY_StartDialog(_Dialog, _Player)
+THEN
+TeleportTo(_Player, _CinematicPoint, "", 1, 1, 1);
+PROC_UND_UpdateCinematicTriggerExit(_CinematicBox, _PastTrigger);
+NOT DB_UND_Transitioncinematic_Started(_CinematicPoint, S_GOB_TempleAccess_Stairs_79bd8cb0-c407-49f3-b35b-9a5c9da9f20a);
+
+// Act1_UND_TransitionCinematic
+IF
+TextEvent("UND_TransitionCinematic_ClimbUp")
+AND
+DB_UND_Teleporter(_CinematicPoint, (ITEM)S_SHA_TempleAccess_StairsDownstairs_3780fa8f-9257-4998-81c4-1b28c293b26e, _CinematicBox, _Dialog, _PastTrigger)
+AND
+GetHostCharacter((CHARACTER)_Player)
+AND
+//IsPartyMember(_Player, 1, 1)
+IsPartyMember(_Player, 1, 0)
+AND
+QRY_IsPartyMember(_Player, 1)
+AND
+QRY_UND_TransitionCinematic((ITEM)S_SHA_TempleAccess_StairsDownstairs_3780fa8f-9257-4998-81c4-1b28c293b26e)
+AND
+DB_Players(_Player)
+AND
+QRY_StartDialog(_Dialog, _Player)
+THEN
+TeleportTo(_Player, _CinematicPoint, "", 1, 1, 1);
+PROC_UND_UpdateCinematicTriggerExit(_CinematicBox, _PastTrigger);
+NOT DB_UND_Transitioncinematic_Started(_CinematicPoint, S_SHA_TempleAccess_StairsDownstairs_3780fa8f-9257-4998-81c4-1b28c293b26e);
+
+// GLO_HagMasks
+IF
+Equipped(_Mask, _Player)
+AND
+DB_HAG_Hagmasks(_Mask, _Helper)
+AND
+//IsPartyMember(_Player, 0, 1)
+IsPartyMember(_Player, 0, 0)
+AND
+QRY_IsPartyMember(_Player, 0)
+AND
+NOT DB_GlobalFlag((FLAG)HAG_Hag_State_HagDefeated_7a1acad0-589f-ae02-f712-f0d24080d720)
+THEN
+PROC_HAG_PutOnMask(_Player, _Mask, _Helper);
+
+// GLO_HagMasks
+IF
+DialogEnded(HAG_HagLair_PutOnMask_9ff28737-20bc-67a9-8f79-b9171a3ea729, _ID)
+AND
+DB_DialogNPCs(_ID, _Helper, 1)
+AND
+DB_DialogPlayers(_ID, _Player, 1)
+AND
+DB_HAG_Hagmasks(_Mask, (ITEM)_Helper)
+AND
+IsEquipped(_Mask, 0)
+AND
+//IsPartyMember((CHARACTER)_Player, 0, 1)
+IsPartyMember((CHARACTER)_Player, 0, 0)
+AND
+QRY_IsPartyMember((CHARACTER)_Player, 0)
+THEN
+Equip((CHARACTER)_Player, _Mask);
+EXITSECTION
+
+ENDEXITSECTION
