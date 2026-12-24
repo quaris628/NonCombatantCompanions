@@ -64,7 +64,7 @@ RealtimeObjectTimerLaunch(_Summon, "QUARIS_NCC_EMPTY_KNOCKED_DOWN_RemoveDelay", 
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase2()
 AND
-DB_Players(_Character)
+DB_PartyMembers(_Character)
 AND
 IsOnStage(_Character, 0)
 THEN
@@ -115,7 +115,7 @@ ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreOldGroupings_AttachDelay");
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase3()
 AND
-DB_Players(_Character)
+DB_PartyMembers(_Character)
 THEN
 // GiveForcedOffstageVisualIndicator
 RemoveStatus(_Character, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR");
