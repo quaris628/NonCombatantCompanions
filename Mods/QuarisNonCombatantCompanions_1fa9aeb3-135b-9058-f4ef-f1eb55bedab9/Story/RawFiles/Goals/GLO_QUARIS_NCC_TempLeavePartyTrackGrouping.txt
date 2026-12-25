@@ -5,7 +5,21 @@ DB_QUARIS_NCC_OldGroupings((CHARACTER)NULL_00000000-0000-0000-0000-000000000000,
 KBSECTION
 // Track old groupings, so they can be queried while offstage and restored upon rejoin
 
+// TODO: Test summons?
+
+// TODO: unlink old groupings when two onstage party members who are a part of the group unlink;
+//       i.e. preserve transitive nature of the relationship
+
+// ^ These are necessary for some corrections to vanilla InSamePartyGroup references to work
+
 // Query groupings
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+_Character1 == _Character2
+THEN
+DB_NOOP(1);
 
 QRY
 QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
@@ -17,14 +31,29 @@ DB_NOOP(1);
 QRY
 QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
 AND
-DB_QUARIS_NCC_OldGroupings(_Character1, _Character2)
+QRY_QUARIS_NCC_HasOldGroupings(_Character1, _Character2)
 THEN
 DB_NOOP(1);
 
 QRY
 QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
 AND
-DB_QUARIS_NCC_OldGroupings(_Character2, _Character1)
+DB_PartyMembers(_Character3)
+AND
+InSamePartyGroup(_Character1, _Character3, 1)
+AND
+QRY_QUARIS_NCC_HasOldGroupings(_Character3, _Character2)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+DB_PartyMembers(_Character3)
+AND
+InSamePartyGroup(_Character2, _Character3, 1)
+AND
+QRY_QUARIS_NCC_HasOldGroupings(_Character3, _Character1)
 THEN
 DB_NOOP(1);
 
@@ -35,21 +64,25 @@ _Character1 != _Character2
 AND
 InSamePartyGroup(_Character1, _Character2, 0)
 AND
-NOT DB_QUARIS_NCC_OldGroupings(_Character1, _Character2)
+NOT QRY_QUARIS_NCC_HasOldGroupings(_Character1, _Character2)
+THEN
+DB_NOOP(1);
+
+// helper for the above queries
+QRY
+QRY_QUARIS_NCC_HasOldGroupings((CHARACTER)_Character1, (CHARACTER)_Character2)
 AND
-NOT DB_QUARIS_NCC_OldGroupings(_Character2, _Character1)
+DB_QUARIS_NCC_OldGroupings(_Character1, _Character2)
 THEN
 DB_NOOP(1);
 
 QRY
-QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+QRY_QUARIS_NCC_HasOldGroupings((CHARACTER)_Character1, (CHARACTER)_Character2)
 AND
-_Character1 == _Character2
+DB_QUARIS_NCC_OldGroupings(_Character2, _Character1)
 THEN
 DB_NOOP(1);
 
-// TODO: Also make QRY_QUARIS_NCC_WasOrIsInSamePartyGroup return true for
-// characters A and B if A has OldGroupings to C and C is InSamePartyGroup with B
 
 // Save groupings
 
