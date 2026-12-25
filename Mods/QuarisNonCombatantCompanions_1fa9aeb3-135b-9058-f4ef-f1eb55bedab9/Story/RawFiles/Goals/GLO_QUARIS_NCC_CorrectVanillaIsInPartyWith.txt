@@ -1,0 +1,432 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Extensions/supplements for vanilla code querying IsInPartyWith,
+// so that offstage noncombatants are handled more appropriately
+// in those situations.
+
+// DB_PartyMembers(_CharacterA) AND DB_PartyMembers(_CharacterB)
+// seems like a good substitute. It should catch followers and summons.
+
+// InSamePartyGroup is rather tightly coupled with this check,
+// so some of its handling is here, in cases where the two queries
+// can't easily be decoupled.
+// QRY_QUARIS_NCC_WasOrIsInSamePartyGroup is a good substitute.
+
+// ----- general -----
+
+// Z_Shared_CharacterCreation
+// I'm pretty darn sure this won't need any extra handling.
+// But it's easy to add, so why not? Just in case...
+PROC
+PROC_MovePartyToStart((CHARACTER)_NewChar,(STRING)_LevelName,(STRING)_Movie)
+AND
+NOT DB_CharacterCreationNoTeleport(1)
+AND
+DB_TeleportedToStartCharacters(_Char)
+AND
+//IsInPartyWith(_Char,_NewChar,1)
+IsInPartyWith(_Char, _NewChar, 0)
+AND
+DB_PartyMembers(_Char)
+AND
+DB_PartyMembers(_NewChar)
+THEN
+DB_AlreadyTeleported(1);
+
+// _Greevers_Little_Helpers
+PROC
+PROC_GEN_UpdateHostileToPlayerGroupForPartyMember((CHARACTER)_PartyMember, (FACTION)_Faction, (GUIDSTRING)_ID)
+AND
+NOT DB_HostileToPlayerGroup(_Faction, _PartyMember)
+AND
+DB_HostileToPlayerGroup(_Faction, _OtherPlayer)
+AND
+DB_Is_InCombat(_OtherPlayer, _ID)
+AND
+//IsInPartyWith(_PartyMember, _OtherPlayer, 1)
+IsInPartyWith(_PartyMember, _OtherPlayer, 0)
+AND
+DB_PartyMembers(_PartyMember)
+AND
+DB_PartyMembers(_OtherPlayer)
+THEN
+DB_HostileToPlayerGroup(_Faction, _PartyMember);
+
+// _Greevers_Little_Helpers
+PROC
+PROC_GEN_UpdateHostilePlayerGroupForFaction((CHARACTER)_Player, (FACTION)_Faction, (GUIDSTRING)_ID)
+AND
+DB_PartyMembers(_OtherPartyMember)
+AND
+NOT DB_HostileToPlayerGroup(_Faction, _OtherPartyMember)
+AND
+DB_Is_InCombat(_OtherPartyMember, _ID)
+AND
+//IsInPartyWith(_Player, _OtherPartyMember, 1)
+IsInPartyWith(_Player, _OtherPartyMember, 0)
+AND
+DB_PartyMembers(_Player)
+THEN
+DB_HostileToPlayerGroup(_Faction, _OtherPartyMember);
+
+// _Waypoints
+QRY
+QRY_UnlockWaypoint_AlreadyUnlockedForParty((STRING)_WaypointID,(CHARACTER)_Player)
+AND
+DB_WaypointUnlocked(_WaypointID,_OtherPlayer)
+AND
+_OtherPlayer != _Player
+AND
+//IsInPartyWith(_OtherPlayer,_Player,1)
+DB_PartyMembers(_OtherPlayer)
+AND
+DB_PartyMembers(_Player)
+THEN
+DB_NOOP(1);
+
+// _Waypoints
+PROC
+PROC_UnlockWaypoint_RecordDB((STRING)_WaypointID,(CHARACTER)_Player)
+AND
+DB_Players((CHARACTER)_OtherPlayer)
+AND
+//IsInPartyWith(_OtherPlayer,_Player,1)
+IsInPartyWith(_OtherPlayer, _Player, 0)
+AND
+DB_PartyMembers(_OtherPlayer)
+AND
+DB_PartyMembers(_Player)
+THEN
+DB_WaypointUnlocked(_WaypointID,_OtherPlayer);
+
+// _Waypoints
+PROC
+PROC_LockWaypoint_DBRecord((STRING)_WaypointID,(CHARACTER)_Player)
+AND
+DB_Players((CHARACTER)_OtherPlayer)
+AND
+//IsInPartyWith(_OtherPlayer,_Player,1)
+IsInPartyWith(_OtherPlayer, _Player, 0)
+AND
+DB_PartyMembers(_OtherPlayer)
+AND
+DB_PartyMembers(_Player)
+THEN
+NOT DB_WaypointUnlocked(_WaypointID,_OtherPlayer);
+
+// _Waypoints
+IF
+CharacterJoinedParty(_Joiner)
+AND
+DB_Players(_Joiner)
+AND
+DB_Players(_PartyMember)
+AND
+_Joiner != _PartyMember
+AND
+//IsInPartyWith(_PartyMember, _Joiner, 1)
+IsInPartyWith(_PartyMember, _Joiner, 0)
+// idk why IsInPartyWith is queried here; afaik it's redundant with the DB_Players checks
+THEN
+PROC_WayPoints_ShareWayPointState(_Joiner, _PartyMember);
+
+// __PROC
+QRY
+QRY_Conditional_IsInPartyWith(1,(GUIDSTRING)_Obj,(CHARACTER)_Char)
+AND
+NOT QRY_Conditional_IsInPartyWith_IsNotCharacterCheck((GUIDSTRING)_Obj)
+AND
+DB_PartyMembers((CHARACTER)_Obj)
+AND
+DB_PartyMembers(_Char)
+THEN
+DB_NoOp(1);
+
+// ----- specific story events/locations -----
+
+// Act1_FOR_Boosters
+QRY
+QRY_FOR_SeluneStash_TryPartyMoment((CHARACTER)_Character)
+AND
+//IsInPartyWith(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679, _Character, 1)
+DB_PartyMembers(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679)
+AND
+DB_PartyMembers(_Character)
+AND
+GetDistanceTo(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679, S_FOR_SeluneStash_Chest_3121a64d-b19f-43eb-aade-b641429366c4, _Dist)
+AND
+_Dist < 12.0
+AND
+QRY_OnlyOnce("FOR_SeluneStashOM_MomentStarted")
+THEN
+DB_NOOP(1);
+
+// Act1_FOR_Boosters
+PROC
+PROC_FOR_SeluneStash_PlayerMessedWithContents((ITEM)_Item)
+AND
+NOT DB_Avatars((CHARACTER)S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679)
+AND
+NOT GetInventoryOwner(_Item, S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679)
+AND
+GetInventoryOwner(_Item, _Player)
+AND
+DB_Players((CHARACTER)_Player)
+AND
+//IsInPartyWith(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679, _Player, 1)
+IsInPartyWith(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679, _Player, 0)
+AND
+DB_PartyMembers(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679)
+AND
+NOT DB_GlobalFlag((FLAG)FOR_SeluneStash_State_ConvincedShadowheart_b507bd98-09bc-01b6-50e0-711f4378d8c4)
+AND
+QRY_OnlyOnce("FOR_SeluneStash_StoleItems")
+THEN
+RequestActiveRoll(_Player, S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679, "SleightOfHand", (DIFFICULTYCLASS)DC_Legacy_15_bddbb9b8-a242-4c3e-a2eb-3fd274c0c539, "FOR_SeluneStash_StealFromStash");
+
+// Act1_GOB_WolfPens
+QRY
+QRY_GOB_WolfPens_HalsinNeedsToStopPlayer((CHARACTER)_Player, (CHARACTER)_HalsinOwner)
+AND
+_Player != _HalsinOwner
+AND
+//IsInPartyWith(_HalsinOwner, _Player, 1)
+//AND
+//InSamePartyGroup(_HalsinOwner, _Player, 1)
+DB_PartyMembers(_HalsinOwner)
+AND
+DB_PartyMembers(_Player)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_HalsinOwner, _Player, 1)
+THEN
+DB_NOOP(1);
+
+// Gustav > Act1_OriginMoments_Wyll
+// I don't understand what's going on with this vanilla file. It exists, but isn't showing up in the editor.
+// I'm guessing this is some EA-only stuff for Wyll that was removed later. E.g. it has some stuff about his eye.
+// Still handle this event, just in case. Maybe a mod to restore EA deleted scenes/story could trigger this.IF
+IF
+AddedTo(ORI_Wyll_WyllsEyeball_000_5f20f6df-d3ee-49cc-823a-7c03aabce554,(CHARACTER)_Player, _)
+AND
+GetDistanceTo(_Player,S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d,_Dist)
+AND
+_Dist<=10.0
+AND
+NOT DB_PlayerInCamp(_Player)
+AND
+//IsInPartyWith(S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d,_Player,1)
+IsInPartyWith(S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d, _Player, 0)
+AND
+DB_PartyMembers(S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d)
+AND
+DB_PartyMembers(_Player)
+AND
+QRY_OnlyOnce("ORI_Wyll_FoundEyeball")
+THEN
+PROC_TryStartAD(Wyll_AD_FoundEyeball_703a221c-01ac-b06d-2d0e-674f5baea2cd,S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d);
+
+// Act1_UND_EbonLake
+PROC
+PROC_UND_EbonLake_Raft_ComposeCrew((CHARACTER)_Character)
+AND
+DB_Players(_Character2)
+AND
+_Character != _Character2
+AND
+//IsInPartyWith(_Character2, _Character, 1)
+//AND
+//InSamePartyGroup(_Character2, _Character, 1)
+InSamePartyGroup(_Character2, _Character, 0)
+AND
+DB_PartyMembers(_Character)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Character2, _Character, 1)
+THEN
+DB_UND_EbonLake_Raft_Crew(_Character2);
+
+// Act1_UND_EbonLake
+PROC
+PROC_UND_EbonLake_Raft_ComposeCrew((CHARACTER)_Character)
+AND
+DB_UND_EbonLake_ReadyPlayers(_Character2)
+AND
+_Character2 != _Character
+AND
+_Character2 != NULL_00000000-0000-0000-0000-000000000000
+AND
+DB_Players(_Character3)
+AND
+_Character3 != _Character
+AND
+_Character3 != _Character2
+AND
+//IsInPartyWith(_Character3, _Character2, 1)
+//AND
+//InSamePartyGroup(_Character3, _Character2, 1)
+InSamePartyGroup(_Character3, _Character2, 0)
+AND
+DB_PartyMembers(_Character2)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Character3, _Character2, 1)
+THEN
+DB_UND_EbonLake_Raft_Crew(_Character3);
+
+// Act1_UND_MyconidCircle_BroodingMyconid
+QRY
+QRY_UND_BroodingSovereign_NeedsToStopPlayer((CHARACTER)_Player, (CHARACTER)_BroodingLeader)
+AND
+_Player != _BroodingLeader
+AND
+//IsInPartyWith(_BroodingLeader, _Player, 1)
+//AND
+//InSamePartyGroup(_BroodingLeader, _Player, 1)
+DB_PartyMembers(_BroodingLeader)
+AND
+DB_PartyMembers(_Player)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_BroodingLeader, _Player, 1)
+THEN
+DB_NOOP(1);
+
+// Act2_SCL_Misc
+IF
+TemplateAddedTo(LOOT_GEN_Idol_Selune_Silver_A_a8491759-fcb1-41bb-8290-035de4bd747f, _,(CHARACTER)_Player, _)
+AND
+DB_Players(_Player)
+AND
+_Player != S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679
+AND
+//IsInPartyWith(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679, _Player, 1)
+IsInPartyWith(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679, _Player, 0)
+AND
+DB_PartyMembers(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679)
+AND
+GetDistanceTo(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679, _Player, _Dist)
+AND
+_Dist < 8.0
+AND
+QRY_OnlyOnce("SH_SeluneIdol")
+THEN
+PROC_TryStartAD((DIALOGRESOURCE)SCL_PIckedUpSeluneIdol_PAD_6793fc28-e7ce-5b61-d812-90211b318bff, S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679);
+
+
+// Act2_TWN_Hospital
+IF
+EnteredTrigger(_Player, S_TWN_BloodBank_AstarionReactionTrigger_0a838d1b-8958-4452-a042-f8414dcfef3d)
+AND
+//IsInPartyWith(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, _Player, 1)
+IsInPartyWith(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, _Player, 0)
+AND
+DB_PartyMembers(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255)
+AND
+DB_PartyMembers(_Player)
+AND
+GetDistanceTo(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, _Player, _Dist)
+AND
+_Dist < 8.0
+AND
+QRY_OnlyOnce("TWN_BloodBankApproached")
+THEN
+PROC_TryStartAD((DIALOGRESOURCE)TWN_ApproachedBloodBankInventoryList_PAD_7ad869f1-904c-88d3-8abe-7a0fbfec4596, S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255);
+PROC_TriggerUnregisterForPlayers(S_TWN_BloodBank_AstarionReactionTrigger_0a838d1b-8958-4452-a042-f8414dcfef3d);
+
+// Act2_TWN_Hospital
+IF
+AddedTo(S_TWN_BloodBankInventoryList_ccf165b7-1cf6-4111-a8a5-54526a50396d, (CHARACTER)_Player, _)
+AND
+DB_Players(_Player)
+AND
+//IsInPartyWith(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, _Player, 1)
+IsInPartyWith(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, _Player, 0)
+AND
+DB_PartyMembers(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255)
+AND
+GetDistanceTo(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, _Player, _Dist)
+AND
+_Dist < 8.0
+AND
+QRY_OnlyOnce("TWN_BloodBankInventoryList")
+THEN
+PROC_TryStartAD((DIALOGRESOURCE)TWN_InteractedWithBloodBankInventoryList_PAD_c770e379-31e0-f7d0-45a2-2f541a240e52, S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255);
+
+// Act2_TWN_Hospital
+IF
+GameBookInterfaceClosed(S_TWN_BloodBankInventoryList_ccf165b7-1cf6-4111-a8a5-54526a50396d, _Player)
+AND
+//IsInPartyWith(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, _Player, 1)
+IsInPartyWith(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, _Player, 0)
+AND
+DB_PartyMembers(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255)
+AND
+DB_PartyMembers(_Player)
+AND
+GetDistanceTo(S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, _Player, _Dist)
+AND
+_Dist < 8.0
+AND
+QRY_OnlyOnce("TWN_BloodBankInventoryList")
+THEN
+PROC_TryStartAD((DIALOGRESOURCE)TWN_InteractedWithBloodBankInventoryList_PAD_c770e379-31e0-f7d0-45a2-2f541a240e52, S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255);
+//END_REGION Blood Bank
+
+// Act2_TWN_MarchingArmy
+PROC
+PROC_TWN_MarchingArmy_PrepareCriminals((CHARACTER)_MainCriminal)
+AND
+DB_Players(_OtherCriminal) // including the main criminal (original _Player)
+AND
+//IsInPartyWith(_OtherCriminal, _MainCriminal, 1)
+//AND
+//InSamePartyGroup(_OtherCriminal, _MainCriminal, 1)
+InSamePartyGroup(_OtherCriminal, _MainCriminal, 0)
+AND
+DB_PartyMembers(_MainCriminal)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_OtherCriminal, _MainCriminal, 1)
+THEN
+DB_TWN_MarchingArmy_Criminals((CHARACTER)_MainCriminal, (CHARACTER)_OtherCriminal); // need a separate DB. Teleporting the first criminal in prison unlinks him from the group
+
+
+// Act2_TWN_Tollhouse
+IF
+AddedTo(S_TWN_SelunePrayerBook_f64d6149-a6ad-4279-bdc6-b0399a14dedf, (CHARACTER)_Player, _)
+AND
+DB_Players(_Player)
+AND
+_Player != S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679
+AND
+//IsInPartyWith(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679, _Player, 1)
+IsInPartyWith(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679, _Player, 0)
+AND
+DB_PartyMembers(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679)
+AND
+GetDistanceTo(S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679, _Player, _Dist)
+AND
+_Dist < 8.0
+AND
+QRY_OnlyOnce("TWN_SelunePrayerBook")
+THEN
+PROC_TryStartAD((DIALOGRESOURCE)TWN_PickedUpSelunePrayerBook_PAD_efd4ae26-2c33-374b-2dcc-a622ba8a9106, S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679);
+
+// Act3_WYR_WyrmRock_Prison
+QRY
+QRY_WYR_WyrmRockPrison_FlorrickNeedsToStopPlayer((CHARACTER)_Player, (CHARACTER)_FlorrickOwner)
+AND
+_Player != _FlorrickOwner
+AND
+//IsInPartyWith(_FlorrickOwner, _Player, 1)
+//AND
+//InSamePartyGroup(_FlorrickOwner, _Player, 1)
+DB_PartyMembers(_FlorrickOwner)
+AND
+DB_PartyMembers(_Player)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_FlorrickOwner, _Player, 1)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION
