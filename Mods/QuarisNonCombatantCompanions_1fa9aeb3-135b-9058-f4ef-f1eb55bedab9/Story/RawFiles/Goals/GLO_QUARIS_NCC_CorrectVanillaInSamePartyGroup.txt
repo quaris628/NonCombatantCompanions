@@ -1,0 +1,433 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Extensions/supplements for vanilla code querying InSamePartyGroup,
+// so that offstage noncombatants are handled more appropriately
+// in those situations.
+
+// IsInPartyWith is rather tightly coupled with this check.
+// In cases where the two queries can't easily be decoupled,
+// both are handled in GLO_QUARIS_NCC_CorrectVanillaIsInPartyWith.
+
+// A good substitute for InSamePartyGroup is
+// QRY_QUARIS_NCC_WasOrIsInSamePartyGroup
+
+// ----- general -----
+
+// GLO_Camp
+PROC
+PROC_Camp_Leave((CHARACTER)_Player)
+AND
+NOT DB_LeaveCamp_ReturnPos(_Player,_,_,_)
+AND
+DB_ActiveCamp(_ActiveCamp)
+AND
+DB_Camp(_ActiveCamp,_,_AreaTrigger,_)
+AND
+DB_Players(_AnyPlayer)
+AND
+_Player != _AnyPlayer
+AND
+//InSamePartyGroup(_Player,_AnyPlayer,1)
+InSamePartyGroup(_Player, _AnyPlayer, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Player, _AnyPlayer, 1)
+AND
+GetPosition(_AnyPlayer,_X,_Y,_Z)
+AND
+NOT DB_LeaveCamp_ReturnPos(_Player,_,_,_)
+AND
+NOT QRY_CAMP_PositionIsInACamp(_X,_Y,_Z)
+THEN
+DB_LeaveCamp_ReturnPos(_Player,_X,_Y,_Z);
+
+// GLO_PartyPresets > PROC_AddDebugCharToParty
+// Seems to be for debugging; don't bother handling it
+
+// _CRIME_CrimeTriggers
+PROC
+PROC_CRIME_RecheckOnFastTravel((INTEGER)_CrimeID,(CHARACTER)_Character)
+AND
+DB_PlayerTrespassing(_Character,_CrimeID,_Trigger)
+AND
+// When fast travelling, all chained characters (= characters in the same party group)
+// are teleported -> immediately stop it for all of them
+DB_PartyMembers(_PartyMember)
+AND
+//InSamePartyGroup(_PartyMember,_Character,1)
+InSamePartyGroup(_PartyMember, _Character, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_PartyMember, _Character, 1)
+AND
+IsInTrigger(_PartyMember,_Trigger,0)
+THEN
+NOT DB_PlayerTrespassing(_PartyMember,_CrimeID,_Trigger);
+CharacterStopCrimeWithID(_PartyMember,_CrimeID);
+
+// _Greevers_Little_Helpers - 0 of 1 handled in GLO_QUARIS_NCC_CorrectVanillaIsInPartyWith
+QRY
+QRY_IsNotAloneInPartyGroup((CHARACTER)_Char)
+AND
+DB_Players(_Other)
+AND
+_Char != _Other
+AND
+//InSamePartyGroup(_Char,_Other,1)
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Char, _Other, 1)
+THEN
+DB_NOOP(1);
+
+// _Waypoints - 0 of 1 handled in GLO_QUARIS_NCC_CorrectVanillaIsInPartyWith
+PROC
+PROC_WaypointTeleport_TeleportLinkedPlayers((CHARACTER)_Player,(TRIGGER)_Trigger)
+AND
+DB_Players(_OtherPlayer)
+AND
+_Player != _OtherPlayer
+AND
+//InSamePartyGroup(_Player,_OtherPlayer,1)
+InSamePartyGroup(_Player, _OtherPlayer, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Player, _OtherPlayer, 1)
+AND
+NOT QRY_WaypointTeleport_PlayerBlocked(_OtherPlayer)
+THEN
+TeleportTo(_OtherPlayer,_Trigger,"GLO_PlayerWaypointTeleported",0,1,1);
+PROC_WaypointTeleported(_OtherPlayer,_Trigger);
+
+// ----- specific story events/locations -----
+
+// Act1_DEN_CapturedGoblin
+QRY
+QRY_REALLY_BlockFastTravel(_Char)
+AND
+_Char != NULL_00000000-0000-0000-0000-000000000000
+AND
+DB_DEN_CapturedGoblin_Follow(_Own,_)
+AND
+NOT DB_GlobalFlag(DEN_CapturedGoblin_Range_1e967693-8ef9-13c6-4238-12448dc965fd)
+AND
+//InSamePartyGroup(_Own,_Char,1)
+InSamePartyGroup(_Own, _Char, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Own, _Char, 1)
+AND
+QRY_DEN_CapturedGoblin_WaypointDialog(_Own)
+THEN
+DB_NOOP(1);
+
+// Act1_GOB_WolfPens - 1 of 1 handled in GLO_QUARIS_NCC_CorrectVanillaIsInPartyWith
+
+// Act1_UND_EbonLake x2 - 2 of 2 handled in GLO_QUARIS_NCC_CorrectVanillaIsInPartyWith
+
+// Act1_UND_FairyRings
+QRY
+QRY_UND_FairyRings_TeleportedThroughCircle((CHARACTER)_Character)
+AND
+DB_UND_FairyRings_Teleported(_Anchor, _Circle)
+AND
+//InSamePartyGroup(_Anchor, _Character, 1)
+InSamePartyGroup(_Anchor, _Character, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Anchor, _Character, 1)
+AND
+GetDistanceTo(_Character, _Anchor, _Distance)
+AND
+_Distance < 10.0
+THEN
+DB_QRYRTN_UND_FairyRings_TeleportedThroughCircle(_Circle);
+
+// Act1_UND_MyconidCircle_BroodingMyconid - 1 of 1 handled in GLO_QUARIS_NCC_CorrectVanillaIsInPartyWith
+
+// GLO_Origin_Gale_Death
+IF
+DialogEnded(_, _ID)
+AND
+DB_DialogPlayers(_ID, _Actor, _)
+AND
+DB_SpotPlayers_Spotted((CHARACTER)S_GLO_Gale_DeathVoice_736c736b-34d8-4dc6-98ac-3f78378ad06d, "GLO_Gale_DeathVoice", _Character)
+AND
+//InSamePartyGroup(_Character, (CHARACTER)_Actor, 1)
+InSamePartyGroup(_Character, (CHARACTER)_Actor, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Character, (CHARACTER)_Actor, 1)
+THEN
+PROC_ORI_Gale_TryDeathVoice((CHARACTER)_Character);
+
+// GLO_Origin_Gale_Death
+QRY
+QRY_ORI_Gale_DeathSpeakerBlock((CHARACTER)_Char)
+AND
+DB_Players(_Player)
+AND
+//InSamePartyGroup(_Char, _Player, 1)
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Char, _Player, 1)
+AND
+IsSpeakerReserved(_Player, 1)
+THEN
+DB_NOOP(1);
+
+// Act2_COL_General
+QRY
+QRY_COL_ElevatorEmbark()
+AND
+DB_InRegion(_Character, (TRIGGER)S_COL_OnElevator_a7e75c66-71e1-4326-84a3-adc73964d56c)
+AND
+DB_COL_Elevator_CurrentPosition(_CurrentPos)
+AND
+DB_COL_Elevator_NearElevator(_CurrentPos, _NearElevator)
+AND
+DB_InRegion(_OtherCharacter, _NearElevator)
+AND
+NOT DB_CantMove(_OtherCharacter)
+AND
+NOT DB_InRegion(_OtherCharacter, (TRIGGER)S_COL_OnElevator_a7e75c66-71e1-4326-84a3-adc73964d56c)
+AND
+NOT DB_COL_Elevator_Embarking(_OtherCharacter)
+AND
+//InSamePartyGroup(_Character, _OtherCharacter, 1)
+InSamePartyGroup(_Character, _OtherCharacter, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Character, _OtherCharacter, 1)
+THEN
+PROC_CharacterMoveTo(_OtherCharacter, _Character, "Walk", "COL_Elevator_Embarked");
+DB_COL_Elevator_Embarking(_OtherCharacter);
+
+// Act2_SCL_ShadowCurse
+IF
+DB_SCL_ShadowCurse_ValidTarget(_Character)
+AND
+NOT DB_SCL_ShadowCurse_NotPartyProtected(_Character)
+AND
+DB_PartyMembers((CHARACTER)_Character)
+AND
+IsControlled(_Character, 0)
+AND
+DB_PartyMembers(_Player)
+AND
+IsControlled(_Player, 1)
+AND
+//InSamePartyGroup(_Player, _Character, 1)
+InSamePartyGroup(_Player, _Character, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Player, _Character, 1)
+AND
+DB_SCL_ShadowCurse_EnvironmentalConditions(_Player)
+THEN
+DB_SCL_ShadowCurse_NotPartyProtected(_Character);
+
+// Act2_SCL_ShadowCurse
+IF
+DB_SCL_ShadowCurse_NotPartyProtected(_Character)
+AND
+DB_PartyMembers((CHARACTER)_Character)
+AND
+NOT DB_SCL_ShadowCurse_InBlightedArea(_Character)
+AND
+IsControlled(_Character, 0)
+AND
+DB_PartyMembers(_Player)
+AND
+IsControlled(_Player, 1)
+AND
+//InSamePartyGroup(_Player, _Character, 1)
+InSamePartyGroup(_Player, _Character, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Player, _Character, 1)
+AND
+NOT DB_SCL_ShadowCurse_ValidTarget(_Player)
+AND
+NOT DB_SCL_ShadowCurse_EnvironmentalConditions(_Player)	//only share immunity if it's because of lightsources
+THEN
+NOT DB_SCL_ShadowCurse_NotPartyProtected(_Character);
+DB_SCL_ShadowCurse_PartyProtectedBy(_Character, _Player);
+
+// Act2_SCL_ShadowCurse
+IF
+DB_PartyMembers((CHARACTER)_Character)
+AND
+NOT DB_SCL_ShadowCurse_ValidTarget(_Character)
+AND
+NOT DB_SCL_ShadowCurse_EnvironmentalConditions(_Character)	
+AND
+IsControlled(_Character, 1)
+AND
+DB_PartyMembers(_Player)
+AND
+NOT DB_SCL_ShadowCurse_InBlightedArea(_Player)	//don't party protect when in blighted areas
+AND
+IsControlled(_Player, 0)
+AND
+//InSamePartyGroup(_Player, _Character, 1)
+InSamePartyGroup(_Player, _Character, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Player, _Character, 1)
+AND
+DB_SCL_ShadowCurse_ValidTarget(_Player)
+THEN
+NOT DB_SCL_ShadowCurse_NotPartyProtected(_Player);
+DB_SCL_ShadowCurse_PartyProtectedBy(_Player, _Character);
+
+// Act2_SCL_ShadowCurse
+IF
+AttachedToPartyGroup(_Character)
+AND
+DB_SCL_ShadowCurse_NotPartyProtected(_Character)
+AND
+NOT DB_SCL_ShadowCurse_InBlightedArea(_Character)	
+AND
+IsControlled(_Character, 0)
+AND
+DB_PartyMembers(_Player)
+AND
+IsControlled(_Player, 1)
+AND
+//InSamePartyGroup(_Character, _Player, 1)
+InSamePartyGroup(_Character, _Player, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Character, _Player, 1)
+AND
+NOT DB_SCL_ShadowCurse_EnvironmentalConditions(_Player)	//only share immunity if it's because of lightsources
+THEN
+NOT DB_SCL_ShadowCurse_NotPartyProtected(_Character);
+DB_SCL_ShadowCurse_PartyProtectedBy(_Character, _Player);
+
+// Act2_SCL_ShadowCurse
+IF
+AttachedToPartyGroup(_Character)
+AND
+NOT DB_SCL_ShadowCurse_EnvironmentalConditions(_Character)	//only share immunity if it's because of lightsources
+AND
+IsControlled(_Character, 1)
+AND
+DB_PartyMembers(_Player)
+AND
+DB_SCL_ShadowCurse_NotPartyProtected(_Player)
+AND
+NOT DB_SCL_ShadowCurse_InBlightedArea(_Player)	
+AND
+//InSamePartyGroup(_Player, _Character, 1)
+InSamePartyGroup(_Player, _Character, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Player, _Character, 1)
+THEN
+NOT DB_SCL_ShadowCurse_NotPartyProtected(_Player);
+DB_SCL_ShadowCurse_PartyProtectedBy(_Player, _Character);
+
+// Act2_SCL_ShadowCurse
+IF
+AttachedToPartyGroup(_Character)
+AND
+IsControlled(_Character, 0)
+AND
+DB_PartyMembers(_Player)
+AND
+DB_SCL_ShadowCurse_NotPartyProtected(_Player)
+AND
+//InSamePartyGroup(_Player, _Character, 1)
+InSamePartyGroup(_Player, _Character, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Player, _Character, 1)
+THEN
+DB_SCL_ShadowCurse_NotPartyProtected(_Character);
+
+// Act2_SCL_ShadowCurse
+IF
+GainedControl(_Character)
+AND
+DB_SCL_ShadowCurse_EnvironmentalConditions(_Character)
+AND
+DB_PartyMembers(_Player)
+AND
+DB_SCL_ShadowCurse_ValidTarget(_Player)
+AND
+//InSamePartyGroup(_Player, _Character, 1)
+InSamePartyGroup(_Player, _Character, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Player, _Character, 1)
+THEN
+DB_SCL_ShadowCurse_NotPartyProtected(_Player);
+
+// Act2_SCL_ShadowCurse
+IF
+GainedControl(_Character)
+AND
+NOT DB_SCL_ShadowCurse_EnvironmentalConditions(_Character)	//only share immunity if it's because of lightsources
+AND
+DB_PartyMembers(_Player)
+AND
+DB_SCL_ShadowCurse_ValidTarget(_Player)
+AND
+NOT DB_SCL_ShadowCurse_InBlightedArea(_Player)	
+AND
+//InSamePartyGroup(_Player, _Character, 1)
+InSamePartyGroup(_Player, _Character, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Player, _Character, 1)
+THEN
+NOT DB_SCL_ShadowCurse_NotPartyProtected(_Player);
+DB_SCL_ShadowCurse_PartyProtectedBy(_Player, _Character);
+
+// Act2_SHA_Trials_Generics
+PROC
+PROC_SHA_Trials_MagicTeleport((GUIDSTRING)_Target, (GUIDSTRING)_TeleportPosition, (GUIDSTRING)_Caster)
+AND
+IsCharacter(_Target, 1)
+AND
+DB_Players(_OtherTarget)
+AND
+_Target != _OtherTarget
+AND
+//InSamePartyGroup((CHARACTER)_Target, (CHARACTER)_OtherTarget, 1)
+InSamePartyGroup((CHARACTER)_Target, (CHARACTER)_OtherTarget, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Target, (CHARACTER)_OtherTarget, 1)
+THEN
+DB_SHA_Trials_MagicTeleport(_OtherTarget, _TeleportPosition);
+ApplyStatus(_OtherTarget, "SHA_TRIALS_TELEPORT_TECHNICAL", 6.0, 1, _Caster);
+PlayEffect(_OtherTarget, (EFFECTRESOURCE)VFX_Script_SCL_Trial_Shar_Teleport_Disappear_BodyFX_01_0f13f03e-107a-22af-ef1f-5a7a8967d5b9);
+RealtimeObjectTimerLaunch(_OtherTarget, "SHA_Trials_MagicTeleport", 2250); // Wait for the VFX
+
+// Act2_TWN_MarchingArmy - 1 of 1 handled in GLO_QUARIS_NCC_CorrectVanillaIsInPartyWith
+
+// Act3_WYR_South
+PROC
+PROC_FlagReactionAfterDialog(_Player,WYR_South_AgreedCustody_a85fefb5-6f59-4709-b310-b82a1e13411f,_,_DialogID)
+AND
+DB_Players(_OtherPlayer)
+AND
+//InSamePartyGroup((CHARACTER)_Player,_OtherPlayer,1)
+InSamePartyGroup((CHARACTER)_Player, _OtherPlayer, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Player, _OtherPlayer, 1)
+AND
+DB_DialogNPCs(_DialogID,_Guard,1)
+AND
+DB_RegionPrison("BGO_Main_A_WyrmRock",_PrisonCell,_PrisonSpawnPoint)
+AND
+DB_PlayerPrison(S_WYR_WyrmRockPrison_PlayerCell_6792230e-f319-4870-8778-5f7bfae74489,_,_,_FugitiveStatus)
+THEN
+DB_WYR_South_TeleportingToPrison(_Player);
+PROC_CrimeTeleportCharacterToPrison((CHARACTER)_Guard,_OtherPlayer,_PrisonCell,_PrisonSpawnPoint,_FugitiveStatus);
+
+// Act3_WYR_WyrmRock_Prison - 1 of 2 handled in GLO_QUARIS_NCC_CorrectVanillaIsInPartyWith
+
+// Act3_WYR_WyrmRock_Prison
+PROC
+PROC_WYR_WyrmRockPrison_ApplyStatusToChainedCharacters((CHARACTER)_Player, (STRING)_Status, (REAL)_Duration)
+AND
+DB_PartyMembers(_PartyMember)
+AND
+_Player != _PartyMember
+AND
+//InSamePartyGroup(_PartyMember, _Player, 1)
+InSamePartyGroup(_PartyMember, _Player, 0)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_PartyMember, _Player, 1)
+THEN
+ApplyStatus(_PartyMember, _Status, _Duration, 1, S_WYR_WyrmRockPrison_TalkingSkull_4bab8c98-ebde-45cf-9709-5da620fb7fe1);
+EXITSECTION
+
+ENDEXITSECTION
