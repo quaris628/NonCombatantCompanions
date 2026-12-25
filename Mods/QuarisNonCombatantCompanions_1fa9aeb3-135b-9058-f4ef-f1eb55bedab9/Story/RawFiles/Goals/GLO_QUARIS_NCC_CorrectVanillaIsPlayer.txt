@@ -1,0 +1,143 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Extensions/supplements for vanilla code querying IsPlayer,
+// so that offstage noncombatants are handled more appropriately
+// in those situations.
+
+// According to https://docs.baldursgate3.game/index.php?title=IsPlayer
+// (that website is sometimes wrong...)
+// IsPlayer includes followers and summons, unlike DB_Players.
+// So DB_PartyMembers seems like a good substitute.
+// Keep an eye out for problems with followers and/or summons though.
+
+// ----- general -----
+
+// GLO_GenericSceneManager
+IF
+UsingSpellOnTarget(_Source,(CHARACTER)_Target,_,"Teleportation",_,_StoryActionID)
+AND
+_Source != NULL_00000000-0000-0000-0000-000000000000
+AND
+//IsPlayer((CHARACTER)_Source,1)
+IsPlayer((CHARACTER)_Source, 0)
+AND
+DB_PartyMembers((CHARACTER)_Source)
+AND
+DB_SceneManager(_Target,_SceneName)
+THEN
+PROC_SceneManager_HandleViolence(_Target,_Source,_SceneName,"Attacked",_StoryActionID);
+
+// _GLO_Shared_PartyMembers > TextEvent("ResetIsPlayerDB")
+// This is a ReCon debug command
+// Don't bother handling it
+// (Could do something with QRY_GLO_PartyMembers_AnyTempRemoved to just make
+// the command not work, or make it work but then say it didn't, but neither
+// seems like a preferable option.)
+
+// _Waypoints > CharacterReservedUserIDChanged
+// Seems like this is ok to, and should, run for offstage noncombatants.
+
+// __PROC
+PROC
+PROC_SetRelationToPlayers_ClearHostileToPlayerGroup((FACTION)_Faction)
+AND
+DB_PartOfTheTeam(_Player)
+AND
+//IsPlayer(_Player,1)
+IsPlayer(_Player, 0)
+AND
+DB_PartyMembers(_Player)
+AND
+DB_HostileToPlayerGroup(_Faction, _Player)
+THEN
+NOT DB_HostileToPlayerGroup(_Faction, _Player);
+
+// ----- specific story events/locations -----
+
+// Act1_CHA_LaezelRecruit > PROC_CHA_LaezelRecruit_SetOffStage
+// No extra handling necessary; IsPlayer doesn't run unless Lae'zel is not in DB_PartOfTheTeam()
+
+// Act1_DEN_Misc
+IF
+EnteredTrigger(_Char,_Trigger)
+AND
+DB_DEN_InDenTriggers(_Trigger)
+AND
+//IsPlayer(_Char,1)
+IsPlayer(_Char, 0)
+AND
+DB_PartyMembers(_Char)
+AND
+NOT DB_DEN_PlayerInDen(_Char)
+THEN
+DB_DEN_PlayerInDen(_Char);
+SetFlag((FLAG)DEN_General_State_PlayerInDen_392262e7-4918-475e-9a13-65627400859d, _Char);
+
+// Act1_DEN_Misc
+IF
+LeftTrigger(_Char,_Trigger)
+AND
+DB_DEN_InDenTriggers(_Trigger)
+AND
+DB_DEN_PlayerInDen(_Char)
+AND
+//IsPlayer(_Char,1)
+IsPlayer(_Char, 0)
+AND
+DB_PartyMembers(_Char)
+AND
+NOT QRY_DEN_IsInDen(_Char,0,_Trigger)
+THEN
+NOT DB_DEN_PlayerInDen(_Char);
+PROC_DEN_PlayerLeftDen(_Char);
+
+// Act1_HAG_ForestIllusion > FlagSet(HAG_ForestIllusion_Event_DropIllusion_c8a36ee5-68eb-a944-8295-55188d026506, _, _ID) x2
+// The IsPlayer checks (and the IsControlled checks) do absolutely nothing.
+// Which is almost certainly a bug.
+// This is because DB_HAG_ForestIllusion_States always and only contains 0 and 1,
+// so when IsPlayer is called, its second (output) argument will always find a match,
+// meaning it always returns true. I.e. it matches on every character, so it might as
+// well not be there. Same logic holds for the IsControlled checks.
+
+// Act1_PLA_GithChokepoint
+// No extra handling necessary; IsPlayer doesn't run unless Lae'zel is not in DB_PartOfTheTeam()
+
+// Act2_MOO_Misc
+IF
+EnteredTrigger(_Char,_Trigger)
+AND
+DB_MOO_InMOOTriggers(_Trigger)
+AND
+//IsPlayer(_Char,1)
+IsPlayer(_Char, 0)
+AND
+DB_PartyMembers(_Char)
+AND
+NOT DB_MOO_PlayerInMOO(_Char)
+THEN
+DB_MOO_PlayerInMOO(_Char);
+PROC_MOO_PlayerEnteredMOO(_Char);
+
+// Act2_MOO_Misc
+IF
+LeftTrigger(_Char,_Trigger)
+AND
+DB_MOO_InMOOTriggers(_Trigger)
+AND
+DB_MOO_PlayerInMOO(_Char)
+AND
+//IsPlayer(_Char,1)
+IsPlayer(_Char, 0)
+AND
+DB_PartyMembers(_Char)
+AND
+NOT QRY_MOO_IsInMOO(_Char,0,_Trigger)
+THEN
+NOT DB_MOO_PlayerInMOO(_Char);
+PROC_MOO_PlayerLeftMOO(_Char);
+EXITSECTION
+
+ENDEXITSECTION
