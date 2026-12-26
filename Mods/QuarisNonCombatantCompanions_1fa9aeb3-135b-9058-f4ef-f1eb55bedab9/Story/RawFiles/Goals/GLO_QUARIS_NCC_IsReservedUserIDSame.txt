@@ -21,7 +21,7 @@ QRY_QUARIS_NCC_IsReservedUserIDSame((CHARACTER)_Character1, (CHARACTER)_Characte
 AND
 DB_Avatars(_Avatar1)
 AND
-QRY_QUARIS_NCC_WasSupergroupedWithAvatar(_Character1, _Avatar1)
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Character1, _Avatar1)
 AND
 GetReservedUserID(_Avatar1, _UserID)
 AND
@@ -36,7 +36,7 @@ GetReservedUserID(_Character1, _UserID)
 AND
 DB_Avatars(_Avatar2)
 AND
-QRY_QUARIS_NCC_WasSupergroupedWithAvatar(_Character2, _Avatar2)
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Character2, _Avatar2)
 AND
 GetReservedUserID(_Avatar2, _UserID)
 THEN
@@ -47,13 +47,13 @@ QRY_QUARIS_NCC_IsReservedUserIDSame((CHARACTER)_Character1, (CHARACTER)_Characte
 AND
 DB_Avatars(_Avatar1)
 AND
-QRY_QUARIS_NCC_WasSupergroupedWithAvatar(_Character1, _Avatar1)
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Character1, _Avatar1)
 AND
 GetReservedUserID(_Avatar1, _UserID)
 AND
 DB_Avatars(_Avatar2)
 AND
-QRY_QUARIS_NCC_WasSupergroupedWithAvatar(_Character2, _Avatar2)
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Character2, _Avatar2)
 AND
 GetReservedUserID(_Avatar2, _UserID)
 THEN

@@ -1,0 +1,36 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+PROC
+PROC_QUARIS_NCC_ClearGroupingsForNoncombatants()
+THEN
+PROC_QUARIS_NCC_ClearGroupingsForNoncombatantsWithLeader();
+PROC_QUARIS_NCC_ClearGroupingsForNoncombatantsWithoutLeader();
+PROC_QUARIS_NCC_ClearSupergroupLeaders();
+
+PROC
+PROC_QUARIS_NCC_ClearGroupingsForNoncombatantsWithLeader()
+AND
+DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_Noncombatant, _Combatant)
+THEN
+NOT DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_Noncombatant, _Combatant);
+
+PROC
+PROC_QUARIS_NCC_ClearGroupingsForNoncombatantsWithoutLeader()
+AND
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_Noncombatant, _Combatant)
+THEN
+NOT DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_Noncombatant, _Combatant);
+
+PROC
+PROC_QUARIS_NCC_ClearSupergroupLeaders()
+AND
+DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_Noncombatant, _Avatar)
+THEN
+NOT DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_Noncombatant, _Avatar);
+EXITSECTION
+
+ENDEXITSECTION

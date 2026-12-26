@@ -13,8 +13,6 @@ PROC_QUARIS_NCC_TempLeaveParty((CHARACTER)_Character)
 THEN
 DB_QUARIS_NCC_TempLeftParty(_Character);
 DB_QUARIS_NCC_InterceptEventCharacterLeftParty(_Character);
-PROC_QUARIS_NCC_SaveGroupings(_Character);
-PROC_QUARIS_NCC_SaveSupergroupedWithAvatars(_Character);
 MakeNPC(_Character);
 PROC_QUARIS_NCC_OnTempLeaveParty(_Character);
 
@@ -22,11 +20,14 @@ PROC
 PROC_QUARIS_NCC_RejoinPartyAfterTempLeave((CHARACTER)_Character)
 AND
 DB_QUARIS_NCC_TempLeftParty(_Character)
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Character, _Avatar)
 THEN
 NOT DB_QUARIS_NCC_TempLeftParty(_Character);
 DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character);
-MakePlayer(_Character);
-PROC_QUARIS_NCC_RestoreOldGroupings(_Character);
+MakePlayer(_Character, _Avatar, 1);
 PROC_QUARIS_NCC_OnRejoinPartyAfterTempLeave(_Character);
 
 // Intercept CharacterJoinedParty

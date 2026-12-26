@@ -1,0 +1,52 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_NCC_InterceptEventAttachedToPartyGroup((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+KBSECTION
+// Attach
+
+PROC
+PROC_QUARIS_NCC_AttachPlayerToPartyGroupNoToggle((CHARACTER)_MovingPlayer, (CHARACTER)_TargetPlayer)
+AND
+DB_Players(_MovingPlayer)
+AND
+DB_Players(_TargetPlayer)
+AND
+InSamePartyGroup(_MovingPlayer, _TargetPlayer, 0)
+THEN
+DB_QUARIS_NCC_InterceptEventAttachedToPartyGroup(_MovingPlayer);
+AttachToPartyGroup(_MovingPlayer, _TargetPlayer);
+
+// Listen to / intercept AttachedToPartyGroup event
+
+// When characters are grouped to each other, including when
+// using the group all toggle to group everyone, then at least 1
+// character in every new group will not have this event triggered
+// (presumably, they're considered to have stayed in the same group,
+// which everyone else attached to).
+// This never triggers for summon characters.
+IF
+AttachedToPartyGroup(_Character)
+AND
+DB_QUARIS_NCC_InterceptEventAttachedToPartyGroup(_Character)
+THEN
+NOT DB_QUARIS_NCC_InterceptEventAttachedToPartyGroup(_Character);
+
+IF
+AttachedToPartyGroup(_Character)
+AND
+NOT DB_QUARIS_NCC_InterceptEventAttachedToPartyGroup(_Character)
+AND
+QRY_QUARIS_NCC_UnsolicitedAttachedToPartyGroup(_Character)
+THEN
+DB_NOOP(1);
+
+// Events
+
+QRY
+QRY_QUARIS_NCC_UnsolicitedAttachedToPartyGroup((CHARACTER)_Character)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION

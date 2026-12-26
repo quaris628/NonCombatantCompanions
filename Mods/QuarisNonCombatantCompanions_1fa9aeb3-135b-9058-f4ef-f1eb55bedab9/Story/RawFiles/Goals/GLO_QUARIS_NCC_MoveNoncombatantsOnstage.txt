@@ -12,7 +12,8 @@ DB_PartyMembers(_Noncombatant)
 AND
 QRY_QUARIS_NCC_IsNoncombatant(_Noncombatant)
 THEN
-PROC_QUARIS_NCC_MoveNoncombatantToFollowee(_Noncombatant);
+PROC_QUARIS_NCC_MoveOffstageNoncombatantToGroupedLeader(_Noncombatant);
+// TODO move noncombatants not grouped with any combatants to themselves, to make them avoid harmful surfaces
 PROC_QUARIS_NCC_MoveOnstage(_Noncombatant);
 PROC_QUARIS_NCC_PutOwnedSummonsOnstage(_Noncombatant);
 
@@ -21,7 +22,7 @@ QRY_QUARIS_NCC_OnNoncombatantRetired((CHARACTER)_FormerNoncombatant)
 AND
 QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
-PROC_QUARIS_NCC_MoveNoncombatantToFollowee(_FormerNoncombatant);
+PROC_QUARIS_NCC_MoveOffstageNoncombatantToGroupedLeader(_FormerNoncombatant);
 PROC_QUARIS_NCC_MoveOnstage(_FormerNoncombatant);
 // If the noncombatant retired because they died (e.g. through warding bond damage),
 // and are still in the active party, then the summons should stay off-stage.

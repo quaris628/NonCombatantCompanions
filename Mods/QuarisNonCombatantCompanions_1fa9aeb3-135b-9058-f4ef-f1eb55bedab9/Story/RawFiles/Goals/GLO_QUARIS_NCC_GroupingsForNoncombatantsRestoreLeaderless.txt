@@ -1,0 +1,36 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+PROC
+PROC_QUARIS_NCC_RestoreGroupingsForNoncombatantsWithoutLeader()
+AND
+DB_Players(_PlayerNoncombatant)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_PlayerNoncombatant)
+AND
+QRY_QUARIS_NCC_IsOffstageNoncombatantWithoutLeader(_PlayerNoncombatant)
+THEN
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader(_PlayerNoncombatant);
+
+PROC
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader((CHARACTER)_PlayerNoncombatant)
+THEN
+// TODO might need a 1-frame delay?
+PROC_QUARIS_NCC_DetachPlayerFromPartyGroupNoToggle(_PlayerNoncombatant);
+RealtimeObjectTimerLaunch(_PlayerNoncombatant, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_AttachDelay", 0);
+
+IF
+ObjectTimerFinished(_PlayerNoncombatant, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_AttachDelay")
+AND
+DB_Players(_Player)
+AND
+QRY_QUARIS_NCC_AreOffstageNoncombatantsGroupedWithoutLeader((CHARACTER)_PlayerNoncombatant, _Player)
+THEN
+// TODO this is almost certainly not this simple
+PROC_QUARIS_NCC_AttachPlayerToPartyGroupNoToggle(_PlayerNoncombatant, _Player);
+EXITSECTION
+
+ENDEXITSECTION

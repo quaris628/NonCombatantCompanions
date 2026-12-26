@@ -1,0 +1,28 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+PROC
+PROC_QUARIS_NCC_RestoreGroupingsForNoncombatantsWithLeader()
+AND
+DB_Players(_Noncombatant)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_Noncombatant)
+AND
+DB_Players(_Combatant)
+AND
+NOT QRY_QUARIS_NCC_IsNoncombatant(_Combatant)
+AND
+QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Noncombatant, _Combatant)
+THEN
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithLeader(_Noncombatant, _Combatant);
+
+PROC
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithLeader((CHARACTER)_Noncombatant, (CHARACTER)_Combatant)
+THEN
+PROC_QUARIS_NCC_AttachPlayerToPartyGroupNoToggle(_Noncombatant, _Combatant);
+EXITSECTION
+
+ENDEXITSECTION

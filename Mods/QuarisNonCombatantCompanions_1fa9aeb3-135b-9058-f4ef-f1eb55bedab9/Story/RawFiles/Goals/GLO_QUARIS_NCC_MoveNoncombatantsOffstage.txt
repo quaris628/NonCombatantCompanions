@@ -18,6 +18,8 @@ QRY
 QRY_QUARIS_NCC_OnSetIsNoncombatantTrue((CHARACTER)_Character)
 AND
 QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+AND
+QRY_QUARIS_NCC_OnCombatantBecameNoncombatant_BeforeMoveOffstage(_Character)
 THEN
 PROC_QUARIS_NCC_MoveOffstage(_Character);
 
@@ -54,7 +56,7 @@ SetOnStage(_PartyMember, 0);
 PROC_QUARIS_NCC_TempLeaveParty(_PartyMember);
 PROC_QUARIS_NCC_OnMovedOffstage(_PartyMember);
 
-// Events
+// Helpers for events
 
 PROC
 PROC_QUARIS_NCC_OnMovedOffstage((CHARACTER)_Character)
@@ -63,8 +65,15 @@ QRY_QUARIS_NCC_OnMovedOffstage(_Character)
 THEN
 DB_NOOP(1);
 
+// Events
+
 QRY
 QRY_QUARIS_NCC_OnMovedOffstage((CHARACTER)_Character)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_OnCombatantBecameNoncombatant_BeforeMoveOffstage((CHARACTER)_Character)
 THEN
 DB_NOOP(1);
 EXITSECTION

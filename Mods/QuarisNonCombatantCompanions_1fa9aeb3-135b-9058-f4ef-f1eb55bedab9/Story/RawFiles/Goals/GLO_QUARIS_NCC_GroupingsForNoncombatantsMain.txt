@@ -1,0 +1,142 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+KBSECTION
+// Determine where noncombatants should go after combat:
+// If noncombatant grouped with someone controlled by a player, then go to them
+// If noncombatant is not grouped with any player-controlled characters, is grouped with one or more avatars, then go to any grouped avatar
+// If noncombatant is not grouped with any player-controlled characters, and is grouped with only non-avatar combatants, then go to any grouped combatant
+// If noncombatant is not grouped with any player-controlled characters, and is not grouped with any combatants, then go to themselves (this will still move them a little bit to avoid harmful surfaces, if needed)
+// TODO: don't forget about handling summons
+// TODO: save supergrouped avatars, so that ungrouped offstage noncombatants know who to follow in multiplayer
+//       QRY_QUARIS_NCC_IsReservedUserIDSame
+
+QRY
+QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant((CHARACTER)_Noncombatant, (CHARACTER)_Combatant)
+AND
+// This will be called much more frequently than its returned
+// information will change, so use a cache.
+DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_Noncombatant, _Combatant)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_AreOffstageNoncombatantsGroupedWithoutLeader((CHARACTER)_Noncombatant1, (CHARACTER)_Noncombatant2)
+AND
+// DB should have entries in both orders (i.e. if A, B exists in the DB, then so should B, A)
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_Noncombatant1, _Noncombatant2)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsOffstageNoncombatantWithoutLeader((CHARACTER)_Noncombatant)
+AND
+// DB should have entries in both orders (i.e. if A, B exists in the DB, then so should B, A)
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_Noncombatant, _)
+THEN
+DB_NOOP(1);
+
+// MUST return EXACTLY ONE Avatar
+QRY
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant((CHARACTER)_Noncombatant, (CHARACTER)_Avatar)
+AND
+DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_Noncombatant, _Avatar)
+THEN
+DB_NOOP(1);
+
+// Listen for events
+
+IF
+GainedControl(_Character)
+THEN
+PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
+
+QRY
+QRY_QUARIS_NCC_UnsolicitedAttachedToPartyGroup((CHARACTER)_Player)
+THEN
+PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
+
+QRY
+QRY_QUARIS_NCC_UnsolicitedDetachedFromPartyGroup((CHARACTER)_Player)
+THEN
+PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
+
+QRY
+QRY_QUARIS_NCC_UnsolicitedCharacterJoinedParty((CHARACTER)_PartyMember)
+AND
+DB_Players(_PartyMember)
+THEN
+PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
+
+QRY
+QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty((CHARACTER)_PartyMember)
+AND
+DB_Players(_PartyMember)
+THEN
+PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
+
+// helper function for responding to all of the above events
+PROC
+PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups()
+AND
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+THEN
+PROC_QUARIS_NCC_CalcGroupLeadersForOffstageNoncombatants();
+// No need to update leaderless noncombatant groupings; they aren't affected
+PROC_QUARIS_NCC_CalcAvatarSupergroupLeadersForNoncombatants();
+PROC_QUARIS_NCC_GroupLeadersOfOffstageNoncombatantsChanged();
+
+QRY
+QRY_QUARIS_NCC_OnCombatantBecameNoncombatant_BeforeMoveOffstage((CHARACTER)_NewNoncombatant)
+AND
+DB_Players(_NewNoncombatant)
+THEN
+PROC_QUARIS_NCC_CalcGroupLeaderForPlayerNoncombatant(_NewNoncombatant);
+PROC_QUARIS_NCC_CalcGroupingsForLeaderlessOffstageNoncombatant(_NewNoncombatant);
+PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant((CHARACTER)_NewNoncombatant);
+PROC_QUARIS_NCC_CalcAvatarSupergroupLeadersForNoncombatants();
+PROC_QUARIS_NCC_GroupLeadersOfOffstageNoncombatantsChanged();
+
+QRY
+QRY_QUARIS_NCC_BeforeSetAreNoncombatantsOffstageTrue()
+THEN
+PROC_QUARIS_NCC_CalcGroupLeadersForOffstageNoncombatants();
+PROC_QUARIS_NCC_CalcGroupingsForLeaderlessOffstageNoncombatants();
+PROC_QUARIS_NCC_CalcAvatarSupergroupLeadersForNoncombatants();
+
+QRY
+QRY_QUARIS_NCC_OnSetAreNoncombatantsOffstageFalse()
+THEN
+PROC_QUARIS_NCC_RealtimeTimerLaunch("QUARIS_NCC_GroupingsForOffstageNoncombatants_OnSetAreNoncombatantsOffstageFalse_Delay", 0);
+
+QRY
+QRY_QUARIS_NCC_RealtimeTimerFinished("QUARIS_NCC_GroupingsForOffstageNoncombatants_OnSetAreNoncombatantsOffstageFalse_Delay")
+THEN
+PROC_QUARIS_NCC_RestoreGroupingsForNoncombatantsWithLeader();
+PROC_QUARIS_NCC_RestoreGroupingsForNoncombatantsWithoutLeader();
+PROC_QUARIS_NCC_ClearGroupingsForNoncombatants();
+
+// Helpers for events for other code to hook into
+
+PROC
+PROC_QUARIS_NCC_GroupLeadersOfOffstageNoncombatantsChanged()
+AND
+QRY_QUARIS_NCC_GroupLeadersOfOffstageNoncombatantsChanged()
+THEN
+DB_NOOP(1);
+
+// Events for other code to hook into
+
+// Does not fire on initial calculation or when cleared.
+// Might fire when there were not actually any changes,
+// but never fails to fire when there are actually changes.
+QRY
+QRY_QUARIS_NCC_GroupLeadersOfOffstageNoncombatantsChanged()
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION

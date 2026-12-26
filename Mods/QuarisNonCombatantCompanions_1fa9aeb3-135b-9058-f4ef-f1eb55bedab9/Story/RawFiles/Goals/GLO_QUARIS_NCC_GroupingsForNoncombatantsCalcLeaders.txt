@@ -1,0 +1,136 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Calculate which player combatant (if any) should be considered the "leader"
+// of an offstage noncombatant.
+
+PROC
+PROC_QUARIS_NCC_CalcGroupLeadersForOffstageNoncombatants()
+AND
+DB_Players(_PlayerNoncombatant)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_PlayerNoncombatant)
+THEN
+PROC_QUARIS_NCC_CalcGroupLeaderForPlayerNoncombatant(_PlayerNoncombatant);
+
+PROC
+PROC_QUARIS_NCC_CalcGroupLeaderForPlayerNoncombatant((CHARACTER)_PlayerNoncombatant)
+AND
+QRY_OnlyOnce_Reset("QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant_Calculation_OnlyOneLeaderPerNoncombatant")
+AND
+DB_Players(_PlayerCombatant)
+AND
+NOT QRY_QUARIS_NCC_IsNoncombatant(_PlayerCombatant)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_PlayerNoncombatant, _PlayerCombatant, 1)
+AND
+QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation(_PlayerNoncombatant, _PlayerCombatant)
+AND
+QRY_OnlyOnce("QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant_Calculation_OnlyOneLeaderPerNoncombatant")
+THEN
+PROC_QUARIS_NCC_ClearOffstageNoncombatantsGroupLeadersFor(_PlayerNoncombatant);
+DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_PlayerNoncombatant, _PlayerCombatant);
+
+PROC
+PROC_QUARIS_NCC_ClearOffstageNoncombatantsGroupLeadersFor((CHARACTER)_PlayerNoncombatant)
+AND
+DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_PlayerNoncombatant, _PlayerCombatant)
+THEN
+NOT DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_PlayerNoncombatant, _PlayerCombatant);
+
+// Priority level 1: The one controlled by the user
+// For any party member, there can only be one grouped-with and controlled party member,
+// even in multiplayer.
+QRY
+QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation((CHARACTER)_PlayerNoncombatant, (CHARACTER)_PlayerCombatant)
+AND
+IsControlled(_PlayerCombatant, 1)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation((CHARACTER)_PlayerNoncombatant, (CHARACTER)_PlayerCombatant)
+AND
+DB_PlayerSummons(_Summon)
+AND
+IsControlled(_Summon, 1)
+AND
+CharacterGetOwner(_Summon, _PlayerCombatant)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation((CHARACTER)_PlayerNoncombatant, (CHARACTER)_PlayerCombatant)
+AND
+DB_PartyFollowers(_Follower)
+AND
+IsControlled(_Follower, 1)
+AND
+CharacterGetOwner(_Follower, _PlayerCombatant)
+THEN
+DB_NOOP(1);
+
+// Priority level 2: Any Avatar
+// There might be multiple grouped avatars; if so, one will be arbitrarily picked
+QRY
+QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation((CHARACTER)_PlayerNoncombatant, (CHARACTER)_PlayerCombatant)
+AND
+NOT QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation_IsGroupedWithAnyControlledPartyMembers(_PlayerNoncombatant)
+AND
+DB_Avatars(_PlayerCombatant)
+THEN
+DB_NOOP(1);
+
+// Priority level 3: Any Combatant
+// There might be multiple grouped combatants; if so, one will be arbitrarily picked
+QRY
+QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation((CHARACTER)_PlayerNoncombatant, (CHARACTER)_PlayerCombatant)
+AND
+NOT QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation_IsGroupedWithAnyControlledPartyMembers(_PlayerNoncombatant)
+AND
+NOT QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation_IsGroupedWithAnyAvatars(_PlayerNoncombatant)
+THEN
+DB_NOOP(1);
+
+// If no combatants were grouped with the noncombatant, then there is no group leader.
+// This case is handled separately, not with the code in this file.
+
+// Helper functions
+
+QRY
+QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation_IsGroupedWithAnyControlledPartyMembers((CHARACTER)_PlayerNoncombatant)
+AND
+DB_PartyMembers(_PartyMember)
+AND
+_PartyMember != _PlayerNoncombatant
+AND
+IsControlled(_PartyMember, 1)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_PartyMember, _PlayerNoncombatant, 1)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation_IsGroupedWithAnyAvatars((CHARACTER)_PlayerNoncombatant)
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_PlayerNoncombatant, _Avatar, 1)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsGroupLeaderOfNoncombatant_Calculation_IsGroupedWithAnyCombatants((CHARACTER)_PlayerNoncombatant)
+AND
+DB_Players(_Player)
+AND
+NOT QRY_QUARIS_NCC_IsNoncombatant(_Player)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_PlayerNoncombatant, _Player, 1)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION

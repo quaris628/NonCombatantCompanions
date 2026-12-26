@@ -50,6 +50,8 @@ DB_NOOP(1);
 
 PROC
 PROC_QUARIS_NCC_SetNoncombatantsOffstageTrue()
+AND
+QRY_QUARIS_NCC_BeforeSetAreNoncombatantsOffstageTrue()
 THEN
 NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
@@ -62,7 +64,7 @@ NOT DB_QUARIS_NCC_AreNoncombatantsOffstage(1);
 DB_QUARIS_NCC_AreNoncombatantsOffstage(0);
 PROC_QUARIS_NCC_OnSetAreNoncombatantsOffstageFalse();
 
-// Events for other code to hook into
+// Helpers for events for other code to hook into
 
 PROC
 PROC_QUARIS_NCC_OnSetAreNoncombatantsOffstageTrue()
@@ -75,6 +77,13 @@ PROC
 PROC_QUARIS_NCC_OnSetAreNoncombatantsOffstageFalse()
 AND
 QRY_QUARIS_NCC_OnSetAreNoncombatantsOffstageFalse()
+THEN
+DB_NOOP(1);
+
+// Events for other code to hook into
+
+QRY
+QRY_QUARIS_NCC_BeforeSetAreNoncombatantsOffstageTrue()
 THEN
 DB_NOOP(1);
 

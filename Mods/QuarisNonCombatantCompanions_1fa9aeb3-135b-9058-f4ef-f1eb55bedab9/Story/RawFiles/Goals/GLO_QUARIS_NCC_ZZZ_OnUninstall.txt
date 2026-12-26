@@ -23,7 +23,8 @@ DB_PartyMembers(_Character)
 AND
 QRY_QUARIS_NCC_IsNoncombatant(_Character)
 THEN
-PROC_QUARIS_NCC_MoveNoncombatantToFollowee(_Character);
+PROC_QUARIS_NCC_MoveOffstageNoncombatantToGroupedLeader(_Character);
+// TODO move noncombatants not grouped with any combatants to themselves, to make them avoid harmful surfaces
 PROC_SetOnStage(_Character, 1);
 PROC_QUARIS_NCC_RejoinPartyAfterTempLeave(_Character);
 // HandleKnockedDownBug PROC_QUARIS_NCC_HandleKnockedDownBug
@@ -86,6 +87,10 @@ QRY_QUARIS_NCC_OnUninstall_Phase3()
 AND
 DB_QUARIS_NCC_Noncombatants(_Character)
 THEN
+// AttachPlayerToPartyGroupNoToggle
+NOT DB_QUARIS_NCC_InterceptEventAttachedToPartyGroup(_Character);
+// DetachPlayerFromPartyGroup
+NOT DB_QUARIS_NCC_InterceptEventDetachedFromPartyGroup(_Character);
 // GiveForcedOffstageVisualIndicator
 RemoveStatus(_Character, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR");
 // GiveForceOffstageToggle
@@ -101,6 +106,8 @@ RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL");
 RemoveStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR");
 // GiveUninstallSpell
 RemoveSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 0);
+// GroupingsForNoncombatantsRestoreLeaderless
+ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_AttachDelay");
 // HandleLevelLoadUndoTeleport
 RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled");
 // HandlePassiveGivenToShapeshifted
@@ -108,15 +115,16 @@ ObjectTimerCancel(_Character, "QUARIS_NCC_ShapeshiftChanged_WaitAfterPassiveRemo
 // PersistNoncombatantThruDialog
 // Just in case a dialog ends (and maybe the noncombatant leaves the party) in the same frame as the uninstall triggers
 ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay");
-// TempLeavePartyTrackGrouping
-ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreOldGroupings_DetachDelay");
-ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreOldGroupings_AttachDelay");
 
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase3()
 AND
 DB_PartyMembers(_Character)
 THEN
+// AttachPlayerToPartyGroupNoToggle
+NOT DB_QUARIS_NCC_InterceptEventAttachedToPartyGroup(_Character);
+// DetachPlayerFromPartyGroup
+NOT DB_QUARIS_NCC_InterceptEventDetachedFromPartyGroup(_Character);
 // GiveForcedOffstageVisualIndicator
 RemoveStatus(_Character, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR");
 // GiveForceOffstageToggle
@@ -132,6 +140,8 @@ RemoveStatus(_Character, "QUARIS_NCC_IS_NONCOMBATANT_COMBAT_LOG_VISUAL");
 RemoveStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR");
 // GiveUninstallSpell
 RemoveSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 0);
+// GroupingsForNoncombatantsRestoreLeaderless
+ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_AttachDelay");
 // HandleLevelLoadUndoTeleport
 RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled");
 // HandlePassiveGivenToShapeshifted
@@ -142,9 +152,30 @@ NOT DB_CustomDefeatedState(_Character, "QUARIS_NCC_Noncombatant");
 // PersistNoncombatantThruDialog
 // Just in case a dialog ends (and maybe the noncombatant leaves the party) in the same frame as the uninstall triggers
 ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay");
-// TempLeavePartyTrackGrouping
-ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreOldGroupings_DetachDelay");
-ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreOldGroupings_AttachDelay");
+
+// GroupingsForNoncombatantsMain
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_Noncombatant, _Combatant)
+THEN
+NOT DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_Noncombatant, _Combatant);
+
+// GroupingsForNoncombatantsMain
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_Noncombatant, _Noncombatant)
+THEN
+NOT DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_Noncombatant, _Noncombatant);
+
+// GroupingsForNoncombatantsMain
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_Noncombatant, _Avatar)
+THEN
+NOT DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_Noncombatant, _Avatar);
 
 // HandlePassiveGivenToShapeshifted
 QRY
@@ -208,22 +239,6 @@ DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character)
 THEN
 NOT DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character);
 
-// TempLeavePartyTrackGrouping
-QRY
-QRY_QUARIS_NCC_OnUninstall_Phase3()
-AND
-DB_QUARIS_NCC_OldGroupings(_Character1, _Character2)
-THEN
-NOT DB_QUARIS_NCC_OldGroupings(_Character1, _Character2);
-
-// TempLeavePartyTrackSupergrouping
-QRY
-QRY_QUARIS_NCC_OnUninstall_Phase3()
-AND
-DB_QUARIS_NCC_OldSupergroupedWithAvatars(_Character1, _Character2)
-THEN
-NOT DB_QUARIS_NCC_OldSupergroupedWithAvatars(_Character1, _Character2);
-
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase3()
 THEN
@@ -238,6 +253,11 @@ TimerCancel("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer");
 // StoryExceptionAstarionRitual
 NOT DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(0);
 NOT DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(1);
+
+// RealtimeTimerLaunch
+// Cancelling these realtime object timers on uninstall seems difficult to do reliably.
+// Shouldn't be necessary right now, since the current implementation of the uninstall process
+// incapacitates players for ~1s which is longer than the 0-ms timer this is used for.
 
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase1()

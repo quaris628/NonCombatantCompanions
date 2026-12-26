@@ -1,0 +1,85 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+PROC
+PROC_QUARIS_NCC_CalcAvatarSupergroupLeadersForNoncombatants()
+AND
+DB_Players(_PlayerNoncombatant)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_PlayerNoncombatant)
+AND
+QRY_OnlyOnce_Reset("CalcSupergroupedAvatarForLeaderlessNoncombatants_OneAvatar")
+AND
+DB_Avatars(_Avatar)
+AND
+GetReservedUserID(_PlayerNoncombatant, _PlayerNoncombatantUserID)
+AND
+GetReservedUserID(_Avatar, _AvatarUserID)
+AND
+_PlayerNoncombatantUserID == _AvatarUserID
+AND
+QRY_OnlyOnce("CalcSupergroupedAvatarForLeaderlessNoncombatants_OneAvatar")
+THEN
+PROC_QUARIS_NCC_ClearNoncombatantAvatarSupergroupLeadersFor(_PlayerNoncombatant);
+DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_PlayerNoncombatant, _Avatar);
+
+PROC
+PROC_QUARIS_NCC_ClearNoncombatantAvatarSupergroupLeadersFor((CHARACTER)_PlayerNoncombatant)
+AND
+DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_PlayerNoncombatant, _OldAvatar)
+THEN
+NOT DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_PlayerNoncombatant, _OldAvatar);
+
+// TODO: Prioritize avatars
+
+// Priority level 1: Grouped avatar who is controlled (or a summon or follower of theirs is controlled)
+// Priority level 2: Any grouped avatar
+// Priority level 3: Supergrouped avatar who is controlled (or a summon or follower of theirs is controlled)
+// Priority level 4: Any supergrouped avatar (engine guarantees at least one exists)
+
+/*
+QRY
+QRY_QUARIS_NCC_IsNoncombatantSupergroupedWithAvatar_Calculation(CHARACTER)_Noncombatant, (CHARACTER)_Avatar)
+
+
+// Helper functions
+
+QRY
+QRY_QUARIS_NCC_IsNoncombatantSupergroupedWithAvatar_Calculation_IsAvatarControlled((CHARACTER)_PlayerNoncombatant, (CHARACTER)_Avatar)
+AND
+IsControlled(_Avatar, 1)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsNoncombatantSupergroupedWithAvatar_Calculation_IsAvatarControlled((CHARACTER)_PlayerNoncombatant, (CHARACTER)_Avatar)
+AND
+DB_PlayerSummons(_Summon)
+AND
+IsControlled(_Summon, 1)
+AND
+CharacterGetOwner(_Summon, _Avatar)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsNoncombatantSupergroupedWithAvatar_Calculation_IsAvatarControlled((CHARACTER)_PlayerNoncombatant, (CHARACTER)_Avatar)
+AND
+DB_PartyFollowers(_Follower)
+AND
+IsControlled(_Follower, 1)
+AND
+CharacterGetOwner(_Follower, _Avatar)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsNoncombatantSupergroupedWithAvatar_Calculation_IsAvatarOrTheirSummonsOrFollowersControlled((CHARACTER)_PlayerNoncombatant)
+AND
+*/
+EXITSECTION
+
+ENDEXITSECTION

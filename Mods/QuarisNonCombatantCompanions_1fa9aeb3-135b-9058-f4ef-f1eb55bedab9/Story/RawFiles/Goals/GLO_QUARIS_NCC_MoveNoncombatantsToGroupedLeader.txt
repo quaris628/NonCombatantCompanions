@@ -4,32 +4,29 @@ INITSECTION
 
 KBSECTION
 PROC
-PROC_QUARIS_NCC_MoveNoncombatantsToFollowees()
+PROC_QUARIS_NCC_MoveOffstageNoncombatantsToGroupedLeaders()
 AND
 DB_PartyMembers(_Noncombatant)
 AND
 QRY_QUARIS_NCC_IsNoncombatant(_Noncombatant)
 THEN
-PROC_QUARIS_NCC_MoveNoncombatantToFollowee(_Noncombatant);
+PROC_QUARIS_NCC_MoveOffstageNoncombatantToGroupedLeader(_Noncombatant);
 
 PROC
-PROC_QUARIS_NCC_MoveNoncombatantToFollowee((CHARACTER)_Noncombatant)
+PROC_QUARIS_NCC_MoveOffstageNoncombatantToGroupedLeader((CHARACTER)_Noncombatant)
 AND
-QRY_QUARIS_NCC_GetFollowee(_Noncombatant)
+DB_Players(_Player)
 AND
-DB_QUARIS_NCC_NoncombatantAndFollowee(_Noncombatant, _FolloweePartyMember)
+QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Noncombatant, _Player)
 AND
-QRY_QUARIS_NCC_CleanupGetFollowee(_Noncombatant)
+NOT QRY_QUARIS_NCC_AreBothInCamp(_Noncombatant, _Player)
 AND
-NOT QRY_QUARIS_NCC_AreBothInCamp(_Noncombatant, _FolloweePartyMember)
-AND
-GetPosition(_FolloweePartyMember, _TargetX, _TargetY, _TargetZ)
+GetPosition(_Player, _TargetX, _TargetY, _TargetZ)
 AND
 FindValidPosition(_TargetX, _TargetY, _TargetZ, 10.0, _Noncombatant, 1, _ValidX, _ValidY, _ValidZ)
 THEN
 // Note that this will also teleport the character's summons, but not their followers
 PROC_QUARIS_NCC_Teleport(_Noncombatant, _ValidX, _ValidY, _ValidZ, 1, 0);
-
 
 QRY
 QRY_QUARIS_NCC_AreBothInCamp((CHARACTER)_Character1, (CHARACTER)_Character2)

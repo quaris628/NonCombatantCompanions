@@ -1,0 +1,89 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Provide alternative to InSamePartyGroup that supports offstage noncombatants
+
+// Vanilla engine's InSamePartyGroup does return true for grouped summons,
+// grouped followers, and the character themselves.
+
+// Themselves
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+_Character1 == _Character2
+THEN
+DB_NOOP(1);
+
+// Character <-- vanilla engine --> Character
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+InSamePartyGroup(_Character1, _Character2, 1)
+THEN
+DB_NOOP(1);
+
+// Offstage noncombatant <--> Group leader <-- vanilla engine --> Other character
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+DB_Players(_Player)
+AND
+QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Character1, _Player)
+AND
+InSamePartyGroup(_Player, _Character2, 1)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+DB_Players(_Player)
+AND
+QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Character2, _Player)
+AND
+InSamePartyGroup(_Player, _Character1, 1)
+THEN
+DB_NOOP(1);
+
+// Offstage noncombatant 1 <--> Group leader 1 <-- vanilal engine --> Group leader 2 <--> Offstage noncombatant 2
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+DB_Players(_Player1)
+AND
+QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Character1, _Player1)
+AND
+DB_Players(_Player2)
+AND
+QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Character2, _Player2)
+AND
+InSamePartyGroup(_Player1, _Player2, 1)
+THEN
+DB_NOOP(1);
+
+// Offstage noncombatant <--> Offstage noncombatant
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
+AND
+QRY_QUARIS_NCC_AreOffstageNoncombatantsGroupedWithoutLeader(_Character1, _Character2)
+THEN
+DB_NOOP(1);
+
+// Opposite
+
+QRY
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 0)
+AND
+NOT QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Character1, _Character2, 1)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION

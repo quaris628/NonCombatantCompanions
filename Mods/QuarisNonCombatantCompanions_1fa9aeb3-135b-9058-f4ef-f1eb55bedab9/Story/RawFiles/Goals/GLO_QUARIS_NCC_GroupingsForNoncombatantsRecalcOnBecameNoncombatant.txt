@@ -1,0 +1,57 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+// Any noncombatants whose leader was this character will now have their leader
+// be the same as this character's leader (and if this character has no leader,
+// then neither do they).
+
+PROC
+PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant((CHARACTER)_NewNoncombatant)
+AND
+DB_Players(_OldNoncombatant)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_OldNoncombatant)
+AND
+DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_OldNoncombatant, _NewNoncombatant)
+THEN
+PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant_RecalcSingle(_OldNoncombatant, _NewNoncombatant);
+NOT DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_OldNoncombatant, _NewNoncombatant);
+
+// If new noncombatant has a leader, then that leader is also the leader of the old noncombatants
+PROC
+PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant_RecalcSingle((CHARACTER)_OldNoncombatant, (CHARACTER)_NewNoncombatant)
+AND
+DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_NewNoncombatant, _NewNoncombatantLeader)
+THEN
+DebugLog("PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant_RecalcSingle THEN for has leader");
+DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_OldNoncombatant, _NewNoncombatantLeader);
+
+// If new noncombatant does not have a leader, then the old noncombatants also have no leader
+// And old noncombatants need to group up with the new noncombatant and all other old noncombatants
+PROC
+PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant_RecalcSingle((CHARACTER)_OldNoncombatant, (CHARACTER)_NewNoncombatant)
+AND
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_NewNoncombatant, _)
+AND
+// matches for _OtherOldNoncombatant will include _OldNoncombatant themselves
+DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_OtherOldNoncombatant, _NewNoncombatant)
+THEN
+DebugLog("PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant_RecalcSingle THEN for leaderless");
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_NewNoncombatant, _OldNoncombatant);
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_OldNoncombatant, _NewNoncombatant);
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_OtherOldNoncombatant, _OldNoncombatant);
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_OldNoncombatant, _OtherOldNoncombatant);
+
+// Debug
+
+PROC
+PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant_RecalcSingle((CHARACTER)_OldNoncombatant, (CHARACTER)_NewNoncombatant)
+AND
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_NewNoncombatant, _)
+THEN
+DebugLog("PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant_RecalcSingle partial THEN for leaderless");
+EXITSECTION
+
+ENDEXITSECTION

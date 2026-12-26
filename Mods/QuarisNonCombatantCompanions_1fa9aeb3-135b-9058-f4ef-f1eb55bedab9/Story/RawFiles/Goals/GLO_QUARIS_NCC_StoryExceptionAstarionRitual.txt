@@ -16,7 +16,7 @@ KBSECTION
 // HandleLevelLoadUndoTeleport ? If it happens within ~0.5s after a save was loaded. Test this.
 
 // We want to force Astarion onstage as early as possible, so that the following things work...
-// - This mod's teleports (when moving noncombatants on-stage, moving offstage noncombatants to followees,
+// - This mod's teleports (when moving noncombatants on-stage, moving offstage noncombatants to group leaders,
 //   and undoing the unsolicited level-load teleport) shouldn't happen after (and therefore undo)
 //   the vanilla code teleporting astarion to the ritual circle.
 // - His conditions are more likely to correctly display

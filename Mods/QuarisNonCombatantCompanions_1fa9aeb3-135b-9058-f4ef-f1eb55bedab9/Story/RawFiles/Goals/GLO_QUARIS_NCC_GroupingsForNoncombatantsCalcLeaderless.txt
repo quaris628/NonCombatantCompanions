@@ -1,0 +1,44 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+PROC
+PROC_QUARIS_NCC_CalcGroupingsForLeaderlessOffstageNoncombatants()
+AND
+DB_Players(_PlayerNoncombatant)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_PlayerNoncombatant)
+THEN
+PROC_QUARIS_NCC_CalcGroupingsForLeaderlessOffstageNoncombatant(_PlayerNoncombatant);
+
+PROC
+PROC_QUARIS_NCC_CalcGroupingsForLeaderlessOffstageNoncombatant((CHARACTER)_PlayerNoncombatant1)
+AND
+NOT QRY_QUARIS_NCC_GroupingsForLeaderlessOffstageNoncombatant_Calculation_IsGroupedWithAnyCombatants(_PlayerNoncombatant1)
+AND
+DB_Players(_PlayerNoncombatant2)
+AND
+QRY_QUARIS_NCC_IsNoncombatant(_PlayerNoncombatant2)
+AND
+// Note that this is true even if _PlayerNoncombatant1 == _PlayerNoncombatant2
+InSamePartyGroup(_PlayerNoncombatant1, _PlayerNoncombatant2, 1)
+THEN
+DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_PlayerNoncombatant1, _PlayerNoncombatant2);
+// I'm pretty sure this v is unnecessary for both orderings to be present, b/c the matches above are symmetric
+//DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_PlayerNoncombatant2, _PlayerNoncombatant);
+
+QRY
+QRY_QUARIS_NCC_GroupingsForLeaderlessOffstageNoncombatant_Calculation_IsGroupedWithAnyCombatants((CHARACTER)_PlayerNoncombatant)
+AND
+DB_Players(_Player)
+AND
+NOT QRY_QUARIS_NCC_IsNoncombatant(_Player)
+AND
+QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_PlayerNoncombatant, _Player, 1)
+THEN
+DB_NOOP(1);
+EXITSECTION
+
+ENDEXITSECTION
