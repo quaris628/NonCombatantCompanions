@@ -1,0 +1,302 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+// Act2_SHA_Disc
+DB_SHA_Disc_MusicPlayedFor(-65536);
+KBSECTION
+// Extensions/supplements for vanilla code querying GetReservedUserID,
+// so that offstage noncombatants are handled more appropriately
+// in those situations.
+
+// Possibly suitable replacements (examples):
+// - QRY_QUARIS_NCC_IsReservedUserIDSame(_PartyMember1, _PartyMember2)
+// - DB_Avatars(_Avatar)
+//   AND
+//   QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Character, _Avatar)
+//   AND
+//   GetReservedUserID(_Avatar, _UserID)
+
+// Act1a_Camp x2
+PROC
+PROC_CAMP_Astarion_CheckRequirementsForTastingParty()
+AND
+DB_Camp_AstarionBiteNightTarget(_Target)
+AND
+//GetReservedUserID(_Target, _UserID)
+GetReservedUserID(_Target, _TargetUserID)
+AND
+//GetReservedUserID((CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, _UserID)
+GetReservedUserID((CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255, _AstarionUserID)
+AND
+_TargetUserID != _AstarionUserID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Target, (CHARACTER)S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255)
+THEN
+PROC_GlobalSetFlagAndCache((FLAG)ORI_Astarion_State_InPartyWithBiteTarget_cb2eda5a-2443-4cb4-9c85-5359fd68cac2);
+
+// Act1_CHA_LaezelRecruit x2
+QRY
+QRY_CHA_LaezelRecruit_StartPrioDialog_SameUser((DIALOGRESOURCE)_RecruitmentDialog)
+AND
+DB_CHA_LaezelRecruit_PrioTalkTo(_Prio)
+AND
+//GetReservedUserID(_Prio, _PrioReservedUserID)
+GetReservedUserID(_Prio, _PrioReservedUserID)
+AND
+DB_Players(_OtherChar)
+AND
+_OtherChar != _Prio
+AND
+//GetReservedUserID(_OtherChar, _PrioReservedUserID)
+GetReservedUserID(_OtherChar, _OtherCharUserID)
+AND
+_PrioReservedUserID != _OtherCharUserID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Prio, _OtherChar)
+AND
+QRY_SpeakerIsAvailableAndInDialogRange(_OtherChar, S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
+AND
+QRY_StartDialogCustom(_RecruitmentDialog, S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, _OtherChar, 0, 0, 1, 1)
+THEN
+DB_NOOP(1);
+
+
+// Act1_HAG_ForestIllusion
+IF
+ScreenFadeDone(_User, "HAG_UglyTransition")
+AND
+DB_HAG_ForestIllusion_WaitingForFadeComplete(_Character)
+AND
+//GetReservedUserID(_Character, _User)
+GetReservedUserID(_Character, _CharacterUserID)
+AND
+_User != _CharacterUserID
+AND
+DB_Avatars(_Avatar)
+AND
+GetReservedUserID(_Avatar, _User)
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Avatar, _Character)
+THEN
+NOT DB_HAG_ForestIllusion_WaitingForFadeComplete((CHARACTER)_Character);
+DB_HAG_ForestIllusion_FadeComplete((CHARACTER)_Character);
+
+// Act1_UND_EbonLake > PROC_UND_EbonLake_Fading_FadeOut
+// Act1_UND_EbonLake > PROC_UND_EbonLake_Fading_FadeIn
+// And this seems tricky to make it always handle offstage noncombatants correctly
+// because of how the vanilla code saves the user ids (which it really
+// shouldn't be doing in the first place...)
+// So just leave this be.
+// TODO Do extra testing with the duegar boat transitions though
+
+// Act1_UND_LoneDuergar > TextEvent("clearfade")
+// I don't know what a debugging-only thing is doing here.
+// Don't bother handling this.
+
+// BG3_SavegamePatches > PROC_BG3_SaveGamePatches_GUS_302049_MigrateOldDaisyDBToNew
+// BG3_SavegamePatches > PROC_BG3_SaveGamePatches_GUS_302049_MigrateOldEmperorDBToNew
+// BG3_SavegamePatches > PROC_ApplySavegamePatches() for GUS-315764
+// Only applies to avatars; no need to handle
+
+// GLO_DaisyDreams > CompanionSelectedForUser(_Daisy,_UserID) x2
+// GLO_DaisyDreams > IF DB_Avatars(_Avatar)
+// Only applies to avatars; no need to handle
+
+// GLO_GithChokepoint x2
+QRY
+QRY_GLO_GithMap_LaezelTakesOver((CHARACTER)_Player)
+AND
+DB_Players(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
+AND
+NOT DB_OnlyOnce("GLO_GithMap_LaezelReadIt")
+AND
+NOT DB_GlobalFlag(GLO_GithChokepoint_Knows_DecipheredMap_604768b9-c983-414d-8c3b-ba1dee3da387)
+AND
+NOT DB_GlobalFlag(GLO_GithCreche_State_EverEnteredBefore_3ebdfeaa-4e83-4878-90db-01adb9fdf629)
+AND
+QRY_SpeakerIsAvailableAndInDialogRange(_Player, S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
+AND
+GetReservedUserID(_Player,_ID)
+AND
+//GetReservedUserID(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12,_ID) //Only if same user
+GetReservedUserID(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, _LaezelUserID)
+AND
+_ID != _LaezelUserID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Player, S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
+AND
+NOT QRY_GLO_GithMap_LaezelStartsDialog((CHARACTER)_Player)
+THEN
+PROC_GLO_GithMap_ClearReader();
+
+// GLO_Jergal x2
+// I think this situation could actually happen for an offstage noncombatant in multiplayer:
+//  - User 1's avatar is dead
+//  - User 1 uses a noncombatant companion to start dialog with withers
+//  - User 2 moves noncombatants offstage (either manually or by starting combat)
+//  - User 1 tells withers to resurrect the avatar
+// Therefore, this needs handling
+PROC
+PROC_GLO_Jergal_SetPlayerResurrectingOthers((CHARACTER)_Player)
+AND
+NOT DB_GLO_Jergal_ResurrectedBy(_)
+AND
+NOT DB_Avatars(_Player)
+AND
+GetReservedUserID(_Player, _UserID1)
+AND
+DB_Avatars(_Avatar)
+AND
+NOT DB_GLO_Jergal_ResurrectedBy(_) // Mostly to avoid extra engine queries, works as DB_OnlyOnce if an avatar is found
+AND
+GetReservedUserID(_Avatar, _UserID2)
+AND
+//_UserID1 == _UserID2
+_UserID1 != _UserID2
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Player, _Avatar)
+THEN
+DB_GLO_Jergal_ResurrectedBy(_Avatar);
+
+// GLO_SE_Sound > PROC_Music_Trigger_DownedEvent
+// GLO_SE_Sound > PROC_Music_Trigger_AllyDeadEvent
+// I don't think there's anything I can do. The consequences don't seem like a big deal though.
+// Rules that call these first match on all players in the same combat as a player that gets downed,
+// and then the above two rules filter by user id so it doesn't trigger music more than twice per client.
+// So if there are any offstage noncombatants, then this music get played for one of them.
+// I don't know what that would do. But I figure that at worst, the music just sounds weird.
+
+// Test > TextEvent("fadein")
+// Debugging only. Don't bother handling.
+
+// TUT_Helm > PROC_TUT_Helm_EndTutorial
+// No special handling needed
+// This just needs to fire its THEN for at least one player with the same user id
+
+// Act1b_CRE_AstralPrison > HitpointsChanged(_Avatar, _RemainingHP)
+// No special handling needed; avatar only
+
+// Act1b_CRE_Lance > 
+// No special handling needed; only applies to controlled characters, which are never offstage noncombatants
+
+// Act1_OriginMoments_Karlach > QRY_ORI_KarlachOrWyllInCamp x4
+// I don't think I can do anything about this
+// I think the consequence is that if either Wyll or Karlach are sent offstage,
+// then the other one gets an "interactive voice bark" (and the one who went offstage
+// has their interactive voice bark cancelled or something).
+// TODO test
+
+// Act1_OriginMoments_Karlach
+IF
+DialogEnded((DIALOGRESOURCE)GOB_GoblinPriest_Chapel_a5ab8ece-6d80-b110-4d8f-886420d0914d, _DialogID)
+AND
+NOT DB_DialogRequestFailed((DIALOGRESOURCE)GOB_GoblinPriest_Chapel_a5ab8ece-6d80-b110-4d8f-886420d0914d, _DialogID)
+AND
+GetFlag((FLAG)ORI_Karlach_Event_SetUpGoblinPriestBranch_9cdf180d-12f7-bc09-5409-14346ae7e103, NULL_00000000-0000-0000-0000-000000000000, 1)
+AND
+DB_DialogPlayers(_DialogID, _Player, 1)
+AND
+DB_Avatars((CHARACTER)_Player)
+AND
+_Player != S_Player_Karlach_2c76687d-93a2-477b-8b18-8a14b549304c
+AND
+GetReservedUserID(_Player, _PID)
+AND
+//GetReservedUserID((CHARACTER)S_Player_Karlach_2c76687d-93a2-477b-8b18-8a14b549304c, _PID)
+GetReservedUserID((CHARACTER)S_Player_Karlach_2c76687d-93a2-477b-8b18-8a14b549304c, _KarlachUserID)
+AND
+_PID != _KarlachUserID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Player, S_Player_Karlach_2c76687d-93a2-477b-8b18-8a14b549304c)
+THEN
+DB_ORI_Karlach_CheckWithPlayerOnSight(_Player);
+
+// Act2_SCL_ShadowCurse
+// It's probably better that this one does NOT trigger for offstage noncombatants,
+// because it's triggering a once-per-user voice bark, which would not only not
+// get shown when it's played for the offstage noncombatant, but it would never
+// have an opportunity to play again for that user.
+
+// Act2_SHA_Disc
+// Also see INIT section, where DB_SHA_Disc_MusicPlayedFor(-65536); is set
+// No further handling necessary. The vanilla rule first matches on all players in a trigger,
+// and then filters by user id so it doesn't trigger music more than twice per client.
+
+// Act3b_END_EmperorPreludeCave > QRY_END_EmperorPreludeCave_MoveAvailableNetherstonesToCharacter
+// No special handling needed; avatar only
+
+// Act3_GLO_Brainquakes > QRY_GLO_Brainquakes_PlayEmperorAD((DIALOGRESOURCE)_EmperorAD,(STRING)_UserProfileID)
+// No special handling needed; avatar only
+
+// Act3_GLO_Brainquakes > QRY_GLO_Brainquakes_SelectAvailablePlayersNearby
+// TODO investigate DB_CantAct -- should probably do this anyway, and putting offstage noncombatants
+// into DB_CantAct seems like it would solve this
+
+// Act3_GLO_UniqeItems
+// BG3_Act1_SavegamePatches
+// BG3_Act1_SavegamePatches
+// BG3_Act1_SavegamePatches
+// BG3_Act1_SavegamePatches
+// GLO_Achievements_Gustav
+// GLO_Achievements_Gustav
+// GLO_Achievements_Gustav
+// GLO_Achievements_Gustav
+// GLO_Achievements_Gustav
+// GLO_Achievements_Gustav
+// GLO_Achievements_Gustav
+// GLO_Achievements_Gustav
+// GLO_DaisyDreams_PostEA
+// GLO_DaisyDreams_PostEA
+// GLO_DaisyDreams_PostEA
+// GLO_DaisyDreams_PostEA
+// GLO_SafeRomance
+// GLO_SafeRomance
+// GLO_SafeRomance
+// GLO_SafeRomance
+// GLO_Tutorials x a lot
+// TUT_Tutorials_TUTOnly
+// TUT_Tutorials_TUTOnly
+// TUT_Tutorials_TUTOnly
+// GLO_Camp x a lot
+// GLO_CampNights
+// GLO_CampNights
+// GLO_CampNights
+// GLO_CampNights
+// These vvv are at least partially covered already in the
+// include players in dialog file
+// GLO_InclusionNodes
+// GLO_InclusionNodes
+// GLO_InclusionNodes
+// GLO_InclusionNodes
+// QRY_Characters
+// QRY_Characters
+// QRY_Characters
+// QRY_Characters
+// _CRIME_CrimeInterrogation
+// _CRIME_CrimeInterrogation
+// _CRIME_CrimeInterrogation
+// _CRIME_CrimeInterrogation
+// _GLO_Shared_OriginMoments
+// _GLO_Shared_OriginMoments
+// _GLO_Shared_Origins x a lot
+// _GLO_Shared_PartyMembers x a lot
+// _Greevers_Little_Helpers
+// _Greevers_Little_Helpers
+// _Greevers_Little_Helpers
+// _Greevers_Little_Helpers
+// _Greevers_Little_Helpers
+// __GLOBAL_Dialogs
+// __PROC
+// __PROC
+// GLO_Achievements
+// GLO_Achievements
+// GLO_Achievements
+// GLO_Achievements
+// Z_GLO_DLC
+// Z_GLO_DLC
+// Z_GLO_DLC
+// Z_Shared_TutorialCharacterCreation
+// Z_Shared_TutorialCharacterCreation
+EXITSECTION
+
+ENDEXITSECTION
