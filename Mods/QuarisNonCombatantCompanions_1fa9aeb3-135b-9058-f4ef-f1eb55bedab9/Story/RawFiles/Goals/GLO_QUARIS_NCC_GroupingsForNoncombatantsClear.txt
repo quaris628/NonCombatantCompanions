@@ -20,9 +20,9 @@ NOT DB_QUARIS_NCC_NoncombatantGroupLeaders(_Noncombatant, _Combatant);
 PROC
 PROC_QUARIS_NCC_ClearGroupingsForNoncombatantsWithoutLeader()
 AND
-DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_Noncombatant, _Combatant)
+DB_QUARIS_NCC_NoncombatantLeaderlessGroupings(_Noncombatant, _Combatant)
 THEN
-NOT DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_Noncombatant, _Combatant);
+NOT DB_QUARIS_NCC_NoncombatantLeaderlessGroupings(_Noncombatant, _Combatant);
 
 PROC
 PROC_QUARIS_NCC_ClearSupergroupLeaders()

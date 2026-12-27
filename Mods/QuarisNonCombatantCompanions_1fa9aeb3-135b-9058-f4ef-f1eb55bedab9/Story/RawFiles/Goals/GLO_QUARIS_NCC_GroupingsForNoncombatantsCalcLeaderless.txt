@@ -3,7 +3,6 @@ SubGoalCombiner SGC_AND
 INITSECTION
 
 KBSECTION
-
 PROC
 PROC_QUARIS_NCC_CalcGroupingsForLeaderlessOffstageNoncombatants()
 AND
@@ -25,9 +24,9 @@ AND
 // Note that this is true even if _PlayerNoncombatant1 == _PlayerNoncombatant2
 InSamePartyGroup(_PlayerNoncombatant1, _PlayerNoncombatant2, 1)
 THEN
-DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_PlayerNoncombatant1, _PlayerNoncombatant2);
+DB_QUARIS_NCC_NoncombatantLeaderlessGroupings(_PlayerNoncombatant1, _PlayerNoncombatant2);
 // I'm pretty sure this v is unnecessary for both orderings to be present, b/c the matches above are symmetric
-//DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_PlayerNoncombatant2, _PlayerNoncombatant);
+//DB_QUARIS_NCC_NoncombatantLeaderlessGroupings(_PlayerNoncombatant2, _PlayerNoncombatant);
 
 QRY
 QRY_QUARIS_NCC_GroupingsForLeaderlessOffstageNoncombatant_Calculation_IsGroupedWithAnyCombatants((CHARACTER)_PlayerNoncombatant)

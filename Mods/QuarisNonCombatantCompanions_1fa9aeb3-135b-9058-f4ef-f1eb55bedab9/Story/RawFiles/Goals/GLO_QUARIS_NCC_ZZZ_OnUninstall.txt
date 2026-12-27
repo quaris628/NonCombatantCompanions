@@ -165,9 +165,9 @@ NOT DB_QUARIS_NCC_NoncombatantGroupLeaders(_Noncombatant, _Combatant);
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase3()
 AND
-DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_Noncombatant, _Noncombatant)
+DB_QUARIS_NCC_NoncombatantLeaderlessGroupings(_Noncombatant, _Noncombatant)
 THEN
-NOT DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_Noncombatant, _Noncombatant);
+NOT DB_QUARIS_NCC_NoncombatantLeaderlessGroupings(_Noncombatant, _Noncombatant);
 
 // GroupingsForNoncombatantsMain
 QRY
