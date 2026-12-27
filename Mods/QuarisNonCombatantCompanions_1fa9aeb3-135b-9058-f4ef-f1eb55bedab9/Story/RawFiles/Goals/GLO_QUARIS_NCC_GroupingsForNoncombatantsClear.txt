@@ -3,7 +3,6 @@ SubGoalCombiner SGC_AND
 INITSECTION
 
 KBSECTION
-
 PROC
 PROC_QUARIS_NCC_ClearGroupingsForNoncombatants()
 THEN
@@ -14,9 +13,9 @@ PROC_QUARIS_NCC_ClearSupergroupLeaders();
 PROC
 PROC_QUARIS_NCC_ClearGroupingsForNoncombatantsWithLeader()
 AND
-DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_Noncombatant, _Combatant)
+DB_QUARIS_NCC_NoncombatantGroupLeaders(_Noncombatant, _Combatant)
 THEN
-NOT DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_Noncombatant, _Combatant);
+NOT DB_QUARIS_NCC_NoncombatantGroupLeaders(_Noncombatant, _Combatant);
 
 PROC
 PROC_QUARIS_NCC_ClearGroupingsForNoncombatantsWithoutLeader()

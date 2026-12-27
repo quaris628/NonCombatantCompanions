@@ -14,19 +14,19 @@ DB_Players(_OldNoncombatant)
 AND
 QRY_QUARIS_NCC_IsNoncombatant(_OldNoncombatant)
 AND
-DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_OldNoncombatant, _NewNoncombatant)
+DB_QUARIS_NCC_NoncombatantGroupLeaders(_OldNoncombatant, _NewNoncombatant)
 THEN
 PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant_RecalcSingle(_OldNoncombatant, _NewNoncombatant);
-NOT DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_OldNoncombatant, _NewNoncombatant);
+NOT DB_QUARIS_NCC_NoncombatantGroupLeaders(_OldNoncombatant, _NewNoncombatant);
 
 // If new noncombatant has a leader, then that leader is also the leader of the old noncombatants
 PROC
 PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant_RecalcSingle((CHARACTER)_OldNoncombatant, (CHARACTER)_NewNoncombatant)
 AND
-DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_NewNoncombatant, _NewNoncombatantLeader)
+DB_QUARIS_NCC_NoncombatantGroupLeaders(_NewNoncombatant, _NewNoncombatantLeader)
 THEN
 DebugLog("PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant_RecalcSingle THEN for has leader");
-DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_OldNoncombatant, _NewNoncombatantLeader);
+DB_QUARIS_NCC_NoncombatantGroupLeaders(_OldNoncombatant, _NewNoncombatantLeader);
 
 // If new noncombatant does not have a leader, then the old noncombatants also have no leader
 // And old noncombatants need to group up with the new noncombatant and all other old noncombatants
@@ -36,7 +36,7 @@ AND
 DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_NewNoncombatant, _)
 AND
 // matches for _OtherOldNoncombatant will include _OldNoncombatant themselves
-DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_OtherOldNoncombatant, _NewNoncombatant)
+DB_QUARIS_NCC_NoncombatantGroupLeaders(_OtherOldNoncombatant, _NewNoncombatant)
 THEN
 DebugLog("PROC_QUARIS_NCC_RecalcGroupingsForNoncombatantsOnCombatantBecameNoncombatant_RecalcSingle THEN for leaderless");
 DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings(_NewNoncombatant, _OldNoncombatant);

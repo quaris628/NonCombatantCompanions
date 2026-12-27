@@ -157,9 +157,9 @@ ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatan
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase3()
 AND
-DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_Noncombatant, _Combatant)
+DB_QUARIS_NCC_NoncombatantGroupLeaders(_Noncombatant, _Combatant)
 THEN
-NOT DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_Noncombatant, _Combatant);
+NOT DB_QUARIS_NCC_NoncombatantGroupLeaders(_Noncombatant, _Combatant);
 
 // GroupingsForNoncombatantsMain
 QRY

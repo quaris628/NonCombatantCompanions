@@ -31,14 +31,14 @@ AND
 QRY_OnlyOnce("QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant_Calculation_OnlyOneLeaderPerNoncombatant")
 THEN
 PROC_QUARIS_NCC_ClearOffstageNoncombatantsGroupLeadersFor(_PlayerNoncombatant);
-DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_PlayerNoncombatant, _PlayerCombatant);
+DB_QUARIS_NCC_NoncombatantGroupLeaders(_PlayerNoncombatant, _PlayerCombatant);
 
 PROC
 PROC_QUARIS_NCC_ClearOffstageNoncombatantsGroupLeadersFor((CHARACTER)_PlayerNoncombatant)
 AND
-DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_PlayerNoncombatant, _PlayerCombatant)
+DB_QUARIS_NCC_NoncombatantGroupLeaders(_PlayerNoncombatant, _PlayerCombatant)
 THEN
-NOT DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_PlayerNoncombatant, _PlayerCombatant);
+NOT DB_QUARIS_NCC_NoncombatantGroupLeaders(_PlayerNoncombatant, _PlayerCombatant);
 
 // Priority level 1: The one controlled by the user
 // For any party member, there can only be one grouped-with and controlled party member,

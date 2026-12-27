@@ -1,7 +1,7 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+DB_QUARIS_NCC_NoncombatantGroupLeaders((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 DB_QUARIS_NCC_OffstageNoncombatantsLeaderlessGroupings((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, (CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 KBSECTION
@@ -19,7 +19,7 @@ QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant((CHARACTER)_Noncombatant, (CH
 AND
 // This will be called much more frequently than its returned
 // information will change, so use a cache.
-DB_QUARIS_NCC_OffstageNoncombatantsGroupLeaders(_Noncombatant, _Combatant)
+DB_QUARIS_NCC_NoncombatantGroupLeaders(_Noncombatant, _Combatant)
 THEN
 DB_NOOP(1);
 
