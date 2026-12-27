@@ -10,7 +10,7 @@ DB_Players(_PlayerNoncombatant)
 AND
 QRY_QUARIS_NCC_IsNoncombatant(_PlayerNoncombatant)
 AND
-QRY_QUARIS_NCC_IsOffstageNoncombatantWithoutLeader(_PlayerNoncombatant)
+QRY_QUARIS_NCC_IsNoncombatantLeaderless(_PlayerNoncombatant)
 THEN
 PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader(_PlayerNoncombatant);
 

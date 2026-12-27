@@ -30,7 +30,7 @@ THEN
 DB_NOOP(1);
 
 QRY
-QRY_QUARIS_NCC_IsOffstageNoncombatantWithoutLeader((CHARACTER)_Noncombatant)
+QRY_QUARIS_NCC_IsNoncombatantLeaderless((CHARACTER)_Noncombatant)
 AND
 // DB should have entries in both orders (i.e. if A, B exists in the DB, then so should B, A)
 DB_QUARIS_NCC_NoncombatantLeaderlessGroupings(_Noncombatant, _)
