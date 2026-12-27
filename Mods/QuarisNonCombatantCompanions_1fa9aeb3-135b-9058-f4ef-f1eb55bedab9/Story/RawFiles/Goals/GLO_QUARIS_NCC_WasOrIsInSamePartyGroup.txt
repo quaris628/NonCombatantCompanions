@@ -72,7 +72,7 @@ DB_NOOP(1);
 QRY
 QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Character2, 1)
 AND
-QRY_QUARIS_NCC_AreOffstageNoncombatantsGroupedWithoutLeader(_Character1, _Character2)
+QRY_QUARIS_NCC_AreNoncombatantsGroupedWithoutLeader(_Character1, _Character2)
 THEN
 DB_NOOP(1);
 

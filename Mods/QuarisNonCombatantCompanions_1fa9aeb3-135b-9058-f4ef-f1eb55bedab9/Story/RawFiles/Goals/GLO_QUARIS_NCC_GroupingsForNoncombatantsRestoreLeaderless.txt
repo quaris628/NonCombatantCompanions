@@ -3,7 +3,6 @@ SubGoalCombiner SGC_AND
 INITSECTION
 
 KBSECTION
-
 PROC
 PROC_QUARIS_NCC_RestoreGroupingsForNoncombatantsWithoutLeader()
 AND
@@ -27,7 +26,7 @@ ObjectTimerFinished(_PlayerNoncombatant, "QUARIS_NCC_RestoreGroupingForNoncombat
 AND
 DB_Players(_Player)
 AND
-QRY_QUARIS_NCC_AreOffstageNoncombatantsGroupedWithoutLeader((CHARACTER)_PlayerNoncombatant, _Player)
+QRY_QUARIS_NCC_AreNoncombatantsGroupedWithoutLeader((CHARACTER)_PlayerNoncombatant, _Player)
 THEN
 // TODO this is almost certainly not this simple
 PROC_QUARIS_NCC_AttachPlayerToPartyGroupNoToggle(_PlayerNoncombatant, _Player);
