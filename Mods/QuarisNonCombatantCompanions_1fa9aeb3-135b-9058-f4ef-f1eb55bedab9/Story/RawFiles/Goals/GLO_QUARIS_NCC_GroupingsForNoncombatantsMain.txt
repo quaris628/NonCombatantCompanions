@@ -37,7 +37,7 @@ DB_QUARIS_NCC_NoncombatantLeaderlessGroupings(_Noncombatant, _)
 THEN
 DB_NOOP(1);
 
-// MUST return EXACTLY ONE Avatar
+// MUST match on EXACTLY ONE Avatar
 QRY
 QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant((CHARACTER)_Noncombatant, (CHARACTER)_Avatar)
 AND
