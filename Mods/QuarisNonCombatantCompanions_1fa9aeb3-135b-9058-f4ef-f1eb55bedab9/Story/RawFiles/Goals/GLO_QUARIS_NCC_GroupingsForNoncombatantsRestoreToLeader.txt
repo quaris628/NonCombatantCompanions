@@ -3,7 +3,6 @@ SubGoalCombiner SGC_AND
 INITSECTION
 
 KBSECTION
-
 PROC
 PROC_QUARIS_NCC_RestoreGroupingsForNoncombatantsWithLeader()
 AND
@@ -15,7 +14,7 @@ DB_Players(_Combatant)
 AND
 NOT QRY_QUARIS_NCC_IsNoncombatant(_Combatant)
 AND
-QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Noncombatant, _Combatant)
+QRY_QUARIS_NCC_IsNoncombatantGroupLeader(_Noncombatant, _Combatant)
 THEN
 PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithLeader(_Noncombatant, _Combatant);
 

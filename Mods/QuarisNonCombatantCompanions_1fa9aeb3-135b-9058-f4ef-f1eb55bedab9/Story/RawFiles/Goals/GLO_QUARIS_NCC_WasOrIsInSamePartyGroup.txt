@@ -33,7 +33,7 @@ QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Chara
 AND
 DB_Players(_Player)
 AND
-QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Character1, _Player)
+QRY_QUARIS_NCC_IsNoncombatantGroupLeader(_Character1, _Player)
 AND
 InSamePartyGroup(_Player, _Character2, 1)
 THEN
@@ -44,7 +44,7 @@ QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Chara
 AND
 DB_Players(_Player)
 AND
-QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Character2, _Player)
+QRY_QUARIS_NCC_IsNoncombatantGroupLeader(_Character2, _Player)
 AND
 InSamePartyGroup(_Player, _Character1, 1)
 THEN
@@ -57,11 +57,11 @@ QRY_QUARIS_NCC_WasOrIsInSamePartyGroup((CHARACTER)_Character1, (CHARACTER)_Chara
 AND
 DB_Players(_Player1)
 AND
-QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Character1, _Player1)
+QRY_QUARIS_NCC_IsNoncombatantGroupLeader(_Character1, _Player1)
 AND
 DB_Players(_Player2)
 AND
-QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Character2, _Player2)
+QRY_QUARIS_NCC_IsNoncombatantGroupLeader(_Character2, _Player2)
 AND
 InSamePartyGroup(_Player1, _Player2, 1)
 THEN

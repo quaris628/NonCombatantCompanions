@@ -17,7 +17,7 @@ PROC_QUARIS_NCC_MoveOffstageNoncombatantToGroupedLeader((CHARACTER)_Noncombatant
 AND
 DB_Players(_Player)
 AND
-QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant(_Noncombatant, _Player)
+QRY_QUARIS_NCC_IsNoncombatantGroupLeader(_Noncombatant, _Player)
 AND
 NOT QRY_QUARIS_NCC_AreBothInCamp(_Noncombatant, _Player)
 AND

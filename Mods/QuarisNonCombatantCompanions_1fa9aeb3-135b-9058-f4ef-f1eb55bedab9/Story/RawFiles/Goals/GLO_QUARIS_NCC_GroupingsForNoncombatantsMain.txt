@@ -13,7 +13,7 @@ KBSECTION
 // TODO: don't forget about handling summons
 
 QRY
-QRY_QUARIS_NCC_IsGroupLeaderOfOffstageNoncombatant((CHARACTER)_Noncombatant, (CHARACTER)_Combatant)
+QRY_QUARIS_NCC_IsNoncombatantGroupLeader((CHARACTER)_Noncombatant, (CHARACTER)_Combatant)
 AND
 // This will be called much more frequently than its returned
 // information will change, so use a cache.
