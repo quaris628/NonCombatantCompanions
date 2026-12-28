@@ -983,17 +983,18 @@ PROC_CheckPartyFull();
 // It would be possible (but a bit more work) to handle this; creating a new goal
 // that's named before _GLO_Shared_PartyMembers is probably simplest/least invasive.
 
-// _GLO_Shared_PartyMembers > PROC_GLO_PartyMembers_TransferStoryItems
+// _GLO_Shared_PartyMembers > PROC_GLO_PartyMembers_TransferStoryItems x2
 // No extra handling needed
 // Probably shouldn't send story items to the inventory of an offstage noncombatant,
 // since their inventory is inaccessible.
 // There is already a fallback in case the engine thinks the dismisser and dismissee
 // are not in the same supergroup: TransferItemsToCharacter is called, which should suffice.
 
-// _GLO_Shared_PartyMembers
-
-// _GLO_Shared_PartyMembers > QRY_GLO_PartyMembers_UserHasOtherCharacters
-// _GLO_Shared_PartyMembers > PROC_GLO_PartyMembers_Kick
+// _GLO_Shared_PartyMembers > QRY_GLO_PartyMembers_UserHasOtherCharacters x2
+// _GLO_Shared_PartyMembers > PROC_GLO_PartyMembers_CollectDismissAll 3rd body
+// _GLO_Shared_PartyMembers > PROC_GLO_PartyMembers_CollectDismissAll 7th body x2
+// _GLO_Shared_PartyMembers > PROC_GLO_PartyMembers_Kick 1st body x2
+// _GLO_Shared_PartyMembers > PROC_GLO_PartyMembers_Kick 2nd body
 // This code is never called
 
 // _GLO_Shared_PartyMembers
@@ -1020,15 +1021,106 @@ QRY_QUARIS_NCC_IsReservedUserIDSame(_KeepChar, _Companion)
 THEN
 DB_GLO_PartyMembers_CollectDismissAll_OriginalOwningUserChar(_KeepChar,_Companion);
 
-// _GLO_Shared_PartyMembers
-// _GLO_Shared_PartyMembers
+// _GLO_Shared_PartyMembers > CharacterReservedUserIDChanged(_,_,_) x2
+// Probably no special handling needed; should only apply to avatars
+// I don't think I can do anything about it anyway, if special handling was needed
 
-// _GLO_Shared_PartyMembers x a lot
+// _GLO_Shared_PartyMembers > TextEvent("StoreAvatar") x2
+// No special handling needed; avatars only.
+// Also debugging only, so I wouldn't bother even if it did "need" special handling.
+
 // _Greevers_Little_Helpers
+QRY
+QRY_OnlyOncePerUser((CHARACTER)_Player,(STRING)_SituationID)
+AND
+//GetReservedUserID(_Player,_UserID)
+GetReservedUserID(_Player, _PlayerUserID)
+AND
+_PlayerUserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserID)
+AND
+GetUserProfileID(_UserID,_ProfileID)
+AND
+NOT DB_OnlyOnce_PerUser(_ProfileID,_SituationID)
+THEN
+DB_OnlyOnce_PerUser(_ProfileID,_SituationID);
+
 // _Greevers_Little_Helpers
+PROC
+PROC_OncePerUserAndNearbyPlayers_Set((CHARACTER)_Player,(STRING)_SituationID, (REAL)_Range)
+AND
+DB_Players(_OtherPlayer)
+AND
+QRY_IsInRange(_Player,_OtherPlayer,_Range)
+AND
+//GetReservedUserID(_OtherPlayer,_UserID)
+GetReservedUserID(_OtherPlayer, _OtherPlayerUserID)
+AND
+_OtherPlayerUserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_OtherPlayer, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserID)
+AND
+GetUserProfileID(_UserID,_ProfileID)
+THEN
+DB_OnlyOnce_PerUser(_ProfileID,_SituationID);
+
 // _Greevers_Little_Helpers
+QRY
+QRY_OncePerUserAndNearbyPlayers_IsSet((CHARACTER)_Player,(STRING)_SituationID,(REAL)_Range)
+AND
+DB_Players(_OtherPlayer)
+AND
+QRY_IsInRange(_Player,_OtherPlayer,_Range)
+AND
+//GetReservedUserID(_OtherPlayer,_UserID)
+GetReservedUserID(_OtherPlayer, _OtherPlayerUserID)
+AND
+_OtherPlayerUserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_OtherPlayer, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserID)
+AND
+GetUserProfileID(_UserID,_ProfileID)
+AND
+DB_OnlyOnce_PerUser(_ProfileID,_SituationID)
+THEN
+DB_NOOP(1);
+
 // _Greevers_Little_Helpers
-// _Greevers_Little_Helpers
+IF
+FlagSet(_Flag, _Speaker, _ID)
+AND
+DB_ORI_AvatarFlag(_Flag)
+AND
+IsCharacter(_Speaker, 1)
+AND
+NOT DB_Avatars((CHARACTER)_Speaker)
+AND
+GetReservedUserID(_Speaker, _UserID)
+AND
+DB_Avatars(_Avatar)
+AND
+//GetReservedUserID(_Avatar, _UserID)
+GetReservedUserID(_Avatar, _AvatarUserID)
+AND
+_UserID != _AvatarUserID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Speaker, _Avatar)
+THEN
+SetFlag(_Flag, _Avatar, _ID);
+
 // __GLOBAL_Dialogs
 // __PROC
 // __PROC
