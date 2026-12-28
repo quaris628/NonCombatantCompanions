@@ -1121,18 +1121,157 @@ QRY_QUARIS_NCC_IsReservedUserIDSame(_Speaker, _Avatar)
 THEN
 SetFlag(_Flag, _Avatar, _ID);
 
-// __GLOBAL_Dialogs
+// __GLOBAL_DialogsPROC
+// User ids in DB_DialogTimelineFaded come from the TimelineScreenFadeStarted event
+PROC
+PROC_DialogRequestCache_MakeSpeakerLists_Evaluate((DIALOGRESOURCE)_Dialog,(INTEGER)_Instance,(GUIDSTRING)_Speaker)
+AND
+DialogIsAutomated(_Dialog,0)
+AND
+DB_PartyMembers((CHARACTER)_Speaker)
+AND
+//GetReservedUserID(_Speaker,_UserID)
+GetReservedUserID(_Speaker, _SpeakerUserID)
+AND
+NOT QRY_QUARIS_NCC_IsUserIdIn_DB_DialogTimelineFaded(_SpeakerUserID)
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Speaker, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserID)
+AND
+DB_DialogTimelineFaded(_UserID,_AnyDialogInstanceID,_TimerName)
+THEN
+TimerCancel(_TimerName);
+NOT DB_DialogTimelineFaded(_UserID,_AnyDialogInstanceID,_TimerName);
+DB_DialogTimelineFaded_WaitingForStart(_UserID,_Instance);
+
+QRY
+QRY_QUARIS_NCC_IsUserIdIn_DB_DialogTimelineFaded((INTEGER)_UserID)
+AND
+DB_DialogTimelineFaded(_UserID, _, _)
+THEN
+DB_NOOP(1);
+
 // __PROC
+PROC
+PROC_StartMovie((STRING)_Movie)
+AND
+DB_Players(_Char)
+AND
+//GetReservedUserID(_Char,_ID)
+GetReservedUserID(_Char, _CharUserID)
+AND
+_CharUserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Char, _Avatar)
+AND
+GetReservedUserID(_Avatar, _ID)
+AND
+GetUserProfileID(_ID,_UserProfile)
+AND
+NOT DB_MoviePlayed(_UserProfile,_Movie)
+THEN
+DB_MoviePlayed(_UserProfile,_Movie);
+MoviePlay(_Char,_Movie, 1);
+
 // __PROC
+// idk why the two user-id-related queries were even put here
+PROC
+PROC_TriggerMovieEndFadeIn((STRING) _Movie)
+AND
+DB_Players(_Char)
+AND
+GetReservedUserID(_Char,_ID)
+AND
+//GetUserProfileID(_ID,_UserProfile)
+_ID != -65536
+THEN
+TriggerMovieEndFadeIn(_Char,_Movie);
+
+// GLO_Achievements > IF DB_Achievements_Progress_User(_Achievement,_Progress,_UserProfileID)
+// No special handling needed; debug only
+
 // GLO_Achievements
+PROC
+PROC_Achievements_SetProgress((STRING)_Achievement,(INTEGER)_Progress,(CHARACTER)_Player)
+AND
+DB_Achievements(_Achievement,_,"PER_USER")
+AND
+//GetReservedUserID(_Player,_UserID)
+GetReservedUserID(_Player, _PlayerUserID)
+AND
+_PlayerUserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserID)
+THEN
+PROC_Achievements_SetProgress_User(_Achievement,_Progress,_UserID);
+
 // GLO_Achievements
+PROC
+PROC_Achievements_SetProgress_UserProfile((STRING)_Achievement,(INTEGER)_Progress,(STRING)_UserProfileID)
+AND
+DB_Achievements(_Achievement,_RequiredProgress,_)
+AND
+_Progress >= _RequiredProgress
+AND
+DB_Players(_Player)
+AND
+//GetReservedUserID(_Player,_UserID)
+GetReservedUserID(_Player, _PlayerUserID)
+AND
+_PlayerUserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserID)
+AND
+GetUserProfileID(_UserID,_UserProfileID)
+AND
+//if any player controlled by this user has not completed the achievement
+//it's possible a player character from a user who got the achievement
+//was transferred to a player who did not get the achievement
+NOT DB_Achievements_Completed(_Achievement,_Player)
+THEN
+PROC_Achievements_Unlock(_Achievement,_Player);
+
 // GLO_Achievements
-// GLO_Achievements
-// Z_GLO_DLC
-// Z_GLO_DLC
-// Z_GLO_DLC
-// Z_Shared_TutorialCharacterCreation
-// Z_Shared_TutorialCharacterCreation
+PROC
+PROC_Achievements_IncrementProgress((STRING)_Achievement,(CHARACTER)_Player)
+AND
+DB_Achievements(_Achievement,_,"PER_USER")
+AND
+//GetReservedUserID(_Player,_UserID)
+GetReservedUserID(_Player, _PlayerUserID)
+AND
+_PlayerUserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserID)
+THEN
+PROC_Achievements_IncrementProgress_User((STRING)_Achievement,(INTEGER)_UserID);
+
+// Z_GLO_DLC > PROC_DLC_OneTimeRewards_Check((DLC)_DLC,(CHARACTER)_Player)
+// Z_GLO_DLC > IF DB_DLC_OneTimeRewards_Check((DLC)_DLC,(CHARACTER)_Player,(INTEGER)_UserId)
+// Z_GLO_DLC > QRY_DLC_OneTimeRewards_BlockReceive((CHARACTER)_Player,(DLC)_,(ROOT)_RewardRootTemplate,(INTEGER)_RewardAmount,1,(INTEGER)_)
+// No special handling needed; avatar only
+
+// Z_Shared_TutorialCharacterCreation > IF TimerFinished("TUT_CharacterCreation")
+// Z_Shared_TutorialCharacterCreation > QRY_TUT_CharacterCreation_GetUserDummy((INTEGER)_UserID)
+// No special handling needed; character creation dummies should never be able to become offstage noncombatants
+// (They are like, and sort of are, avatars)
 EXITSECTION
 
 ENDEXITSECTION
