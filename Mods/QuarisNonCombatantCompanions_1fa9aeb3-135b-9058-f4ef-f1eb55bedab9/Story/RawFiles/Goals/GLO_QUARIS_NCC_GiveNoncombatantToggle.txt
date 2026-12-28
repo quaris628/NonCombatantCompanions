@@ -15,28 +15,23 @@ TimerLaunch("QUARIS_NCC_IsNoncombatantToggle_InitDelay", 0);
 IF
 TimerFinished("QUARIS_NCC_IsNoncombatantToggle_InitDelay")
 AND
-DB_PartyMembers(_PartyMember)
+DB_Players(_Player)
 THEN
-PROC_QUARIS_NCC_SetUpIsNoncombatantToggle(_PartyMember);
+PROC_QUARIS_NCC_SetUpIsNoncombatantToggle(_Player);
 
 // Character joins party => set up toggle
 
 IF
-CharacterJoinedParty(_PartyMember)
+CharacterJoinedParty(_Player)
 AND
-// probably unnecessary, but just in case of shennanigans with definitions not exactly matching...
-DB_PartyMembers(_PartyMember)
+DB_Players(_Player)
 THEN
-PROC_QUARIS_NCC_SetUpIsNoncombatantToggle(_PartyMember);
+PROC_QUARIS_NCC_SetUpIsNoncombatantToggle(_Player);
 
 // Set up toggle
 
 PROC
 PROC_QUARIS_NCC_SetUpIsNoncombatantToggle((CHARACTER)_PartyMember)
-AND
-IsSummon(_PartyMember, 0)
-AND
-IsPartyFollower(_PartyMember, 0)
 AND
 NOT QRY_QUARIS_NCC_IsAvatar(_PartyMember)
 THEN

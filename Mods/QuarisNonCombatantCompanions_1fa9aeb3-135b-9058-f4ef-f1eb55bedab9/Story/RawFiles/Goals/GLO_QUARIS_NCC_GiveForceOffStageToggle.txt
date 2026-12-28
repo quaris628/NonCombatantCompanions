@@ -15,25 +15,21 @@ TimerLaunch("QUARIS_NCC_GiveForceOffstageToggle_InitDelay", 0);
 IF
 TimerFinished("QUARIS_NCC_GiveForceOffstageToggle_InitDelay")
 AND
-DB_PartyMembers(_PartyMember)
+DB_Players(_Player)
 THEN
-PROC_QUARIS_NCC_InitForceOffstageToggle(_PartyMember);
+PROC_QUARIS_NCC_InitForceOffstageToggle(_Player);
 
 IF
-CharacterJoinedParty(_PartyMember)
+CharacterJoinedParty(_Player)
 AND
-DB_PartyMembers(_PartyMember)
+DB_Players(_Player)
 THEN
-PROC_QUARIS_NCC_InitForceOffstageToggle(_PartyMember);
+PROC_QUARIS_NCC_InitForceOffstageToggle(_Player);
 
 // Set up a party member
 
 PROC
 PROC_QUARIS_NCC_InitForceOffstageToggle((CHARACTER)_PartyMember)
-AND
-IsSummon(_PartyMember, 0)
-AND
-IsPartyFollower(_PartyMember, 0)
 THEN
 PROC_QUARIS_NCC_GiveForceOffstageToggle(_PartyMember);
 PROC_QUARIS_NCC_SyncForcedOffstageVisualIndicator_ApplyIfOn(_PartyMember);
