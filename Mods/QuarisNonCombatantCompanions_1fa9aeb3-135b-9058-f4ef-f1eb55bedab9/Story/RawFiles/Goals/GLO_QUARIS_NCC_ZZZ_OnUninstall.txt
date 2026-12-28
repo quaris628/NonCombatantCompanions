@@ -118,7 +118,7 @@ ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatan
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase3()
 AND
-DB_PartOfTheTeam(_Character)
+DB_IsOrWasInParty(_Character)
 THEN
 // GiveForcedOffstageVisualIndicator
 RemoveStatus(_Character, "QUARIS_NCC_NONCOMBATANTS_ARE_FORCED_OFFSTAGE_VISUAL_INDICATOR");
