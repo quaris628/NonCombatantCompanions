@@ -14,19 +14,19 @@ KBSECTION
 // (Companion characters not having their DBs cleaned up isn't as much of
 // a concern, since there's a finite and small number of them in the game.)
 
-QRY
-QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty((CHARACTER)_Summon)
+IF
+CharacterLeftParty((CHARACTER)_Summon)
 AND
 IsSummon(_Summon, 1)
 AND
 QRY_QUARIS_NCC_WasOrIsNoncombatant(_Summon)
 THEN
-// Removes from DB_Offstage
-PROC_SetOnStage(_Summon, 1);
 // IsNoncombatant
 NOT DB_QUARIS_NCC_Noncombatants(_Summon);
 // IsOffstageNoncombatantHiding
 NOT DB_QUARIS_NCC_HidingOffstageNoncombatants(_Summon);
+// TempLeaveParty
+NOT DB_QUARIS_NCC_TempLeftParty(_Summon);
 EXITSECTION
 
 ENDEXITSECTION
