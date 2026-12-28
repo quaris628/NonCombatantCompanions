@@ -41,7 +41,7 @@ QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty(_Character)
 THEN
 DB_NOOP(1);
 
-// Events
+// Helpers for events
 
 PROC
 PROC_QUARIS_NCC_OnTempLeaveParty((CHARACTER)_Character)
@@ -50,15 +50,17 @@ QRY_QUARIS_NCC_OnTempLeaveParty(_Character)
 THEN
 DB_NOOP(1);
 
-QRY
-QRY_QUARIS_NCC_OnTempLeaveParty((CHARACTER)_Character)
-THEN
-DB_NOOP(1);
-
 PROC
 PROC_QUARIS_NCC_OnRejoinPartyAfterTempLeave((CHARACTER)_Character)
 AND
 QRY_QUARIS_NCC_OnRejoinPartyAfterTempLeave(_Character)
+THEN
+DB_NOOP(1);
+
+// Events
+
+QRY
+QRY_QUARIS_NCC_OnTempLeaveParty((CHARACTER)_Character)
 THEN
 DB_NOOP(1);
 
