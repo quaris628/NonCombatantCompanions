@@ -15,11 +15,6 @@ KBSECTION
 // Therefore, summons should be removed from the normal is-noncombatant DB upon leaving,
 // but don't need any handling upon (hypothetically) their owner rejoining since that never happens.
 
-// TODO: Add some sort of exception for the Lae'zel romance scene where she fights you?
-// (Or does she technically leave the party? And so would that already be handled?)
-// What about Astarion being pulled into cazador's ritual? Same note about leaving the party.
-// Any other exceptions for special combats?
-
 QRY
 QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty((CHARACTER)_Character)
 AND
