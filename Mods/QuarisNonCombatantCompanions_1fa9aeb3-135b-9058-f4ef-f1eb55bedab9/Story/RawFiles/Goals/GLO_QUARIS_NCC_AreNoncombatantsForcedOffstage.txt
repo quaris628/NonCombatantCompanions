@@ -3,7 +3,6 @@ SubGoalCombiner SGC_AND
 INITSECTION
 DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(0);
 KBSECTION
-
 // setter/getter wrappers
 
 PROC
@@ -27,7 +26,7 @@ DB_QUARIS_NCC_AreNoncombatantsForcedOffstage(1)
 THEN
 DB_NOOP(1);
 
-// Events for other code to hook into
+// Helpers for events
 
 PROC
 PROC_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue()
@@ -42,6 +41,8 @@ AND
 QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageFalse()
 THEN
 DB_NOOP(1);
+
+// Events for other code to hook into
 
 QRY
 QRY_QUARIS_NCC_OnSetAreNoncombatantsForcedOffstageTrue()
