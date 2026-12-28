@@ -89,12 +89,16 @@ PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 // If so, then don't recalculate when restoring initiates attachments/detachments.
 
 IF
-AttachedToPartyGroup(_)
+AttachedToPartyGroup(_Character)
+AND
+DB_Players(_Character)
 THEN
 PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 
 IF
-DetachedFromPartyGroup(_)
+DetachedFromPartyGroup(_Character)
+AND
+DB_Players(_Character)
 THEN
 PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 
@@ -103,12 +107,16 @@ PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 // b/c moved onstage vs. recurited or retrieved from camp
 // Also see related TODO in HandleNoncombatantLeaveRejoin script
 IF
-CharacterJoinedParty(_)
+CharacterJoinedParty(_Character)
+AND
+DB_Players(_Character)
 THEN
 PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 
 QRY
-QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty(_)
+QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty(_Character)
+AND
+DB_Players(_Character)
 THEN
 PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 
