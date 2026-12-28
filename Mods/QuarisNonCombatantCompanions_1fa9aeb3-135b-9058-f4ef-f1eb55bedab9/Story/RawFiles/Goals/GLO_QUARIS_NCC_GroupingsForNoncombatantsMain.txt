@@ -79,7 +79,7 @@ DB_NOOP(1);
 // Listen for events
 
 IF
-GainedControl(_Character)
+GainedControl(_)
 THEN
 PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 
