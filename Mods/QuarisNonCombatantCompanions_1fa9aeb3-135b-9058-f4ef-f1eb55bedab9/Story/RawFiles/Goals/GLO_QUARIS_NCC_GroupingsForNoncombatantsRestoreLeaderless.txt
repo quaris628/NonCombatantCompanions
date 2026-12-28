@@ -35,7 +35,7 @@ DB_QUARIS_NCC_Temp_NoncombatantLeaderlessGroupings(_GroupedPlayerNoncombatant, _
 IF
 ObjectTimerFinished(_PlayerNoncombatant, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_DetachDelay")
 THEN
-PROC_QUARIS_NCC_DetachPlayerFromPartyGroupNoToggle((CHARACTER)_PlayerNoncombatant);
+PROC_QUARIS_NCC_DetachPlayerFromPartyGroup((CHARACTER)_PlayerNoncombatant);
 RealtimeObjectTimerLaunch(_PlayerNoncombatant, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_AttachDelay", 0);
 
 IF

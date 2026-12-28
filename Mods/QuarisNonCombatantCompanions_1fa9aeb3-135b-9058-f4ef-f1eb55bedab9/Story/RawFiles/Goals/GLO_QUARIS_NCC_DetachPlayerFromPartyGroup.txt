@@ -6,7 +6,7 @@ KBSECTION
 // Detach
 
 PROC
-PROC_QUARIS_NCC_DetachPlayerFromPartyGroupNoToggle((CHARACTER)_Player)
+PROC_QUARIS_NCC_DetachPlayerFromPartyGroup((CHARACTER)_Player)
 AND
 DB_Players(_Player)
 AND
