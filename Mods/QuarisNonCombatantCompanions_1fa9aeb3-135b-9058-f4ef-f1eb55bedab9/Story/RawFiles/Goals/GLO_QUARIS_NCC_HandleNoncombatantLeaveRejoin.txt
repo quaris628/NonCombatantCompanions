@@ -32,7 +32,7 @@ CharacterJoinedParty(_Character)
 AND
 QRY_QUARIS_NCC_WasOrIsNoncombatant(_Character)
 AND
-// Also see script GLO_QUARIS_NCC_HandleNoncombatantDeathRessurect
+// Also see script GLO_QUARIS_NCC_HandleNoncombatantDeathResurrect
 IsDead(_Character, 0)
 AND
 NOT QRY_QUARIS_NCC_IsForceRetiredNoncombatant(_Character)
