@@ -16,6 +16,10 @@ KBSECTION
 //   AND
 //   GetReservedUserID(_Avatar, _UserID)
 
+// Note that GetUserProfileID fails if passed an invalid _UserID;
+// i.e. the rule's matches so far that have an invalid _UserID
+// become not-matches when GetUserProfileID is queried.
+
 // Act1a_Camp x2
 PROC
 PROC_CAMP_Astarion_CheckRequirementsForTastingParty()
@@ -185,6 +189,7 @@ DB_GLO_Jergal_ResurrectedBy(_Avatar);
 // then the other one gets an "interactive voice bark" (and the one who went offstage
 // has their interactive voice bark cancelled or something).
 // TODO test
+// Also see BG3_Act1_SavegamePatches > QRY_ORI_KarlachOrWyllInCampPatch x4
 
 // Act1_OriginMoments_Karlach
 IF
@@ -214,8 +219,8 @@ DB_ORI_Karlach_CheckWithPlayerOnSight(_Player);
 // Act2_SCL_ShadowCurse
 // It's probably better that this one does NOT trigger for offstage noncombatants,
 // because it's triggering a once-per-user voice bark, which would not only not
-// get shown when it's played for the offstage noncombatant, but it would never
-// have an opportunity to play again for that user.
+// get played on an offstage noncombatant, but it would neverhave an opportunity
+// to play again for that user.
 
 // Act2_SHA_Disc
 // Also see INIT section, where DB_SHA_Disc_MusicPlayedFor(-65536); is set
@@ -229,56 +234,795 @@ DB_ORI_Karlach_CheckWithPlayerOnSight(_Player);
 // No special handling needed; avatar only
 
 // Act3_GLO_Brainquakes > QRY_GLO_Brainquakes_SelectAvailablePlayersNearby
-// TODO investigate DB_CantAct -- should probably do this anyway, and putting offstage noncombatants
-// into DB_CantAct seems like it would solve this
+// It's probably better that this does NOT include offstage noncombatants,
+// because it's triggering a voice bark for those players later, in
+// PROC_GLO_Brainquakes_StartEvent_Internal, which would not get played for
+// offstage noncombatants.
+// Should be easy to fix if they should be included though.
 
 // Act3_GLO_UniqeItems
-// BG3_Act1_SavegamePatches
-// BG3_Act1_SavegamePatches
-// BG3_Act1_SavegamePatches
-// BG3_Act1_SavegamePatches
-// GLO_Achievements_Gustav
-// GLO_Achievements_Gustav
-// GLO_Achievements_Gustav
-// GLO_Achievements_Gustav
-// GLO_Achievements_Gustav
-// GLO_Achievements_Gustav
-// GLO_Achievements_Gustav
-// GLO_Achievements_Gustav
+
+PROC
+PROC_GLO_PotentDrink_OnStatusApplied((CHARACTER)_Player)
+AND
+NOT DB_Is_InCombat(_Player, _)
+AND
+NOT DB_InDangerZone(_Player, _)
+AND
+DB_CurrentLevel(_Level)
+AND
+DB_GLO_PotentDrink_BlackedOutPrisons(_Level, _PrisonId, _PrisonBlockTrigger, _Guard, _Dialog)
+AND
+NOT DB_InRegion(_Player, _PrisonBlockTrigger)
+AND
+NOT DB_PermaDefeated(_Guard)
+AND
+GetReservedUserID(_Player, _UserID)
+AND
+//GetUserProfileID(_UserID, _Profile)
+_UserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _AvatarUserID)
+AND
+GetUserProfileID(_AvatarUserID, _Profile)
+AND
+NOT DB_GLO_PotentDrink_BlackedOutUsers(_Profile)
+THEN
+DB_GLO_PotentDrink_BlackedOutFading(_Player);
+ScreenFadeTo((CHARACTER)_Player, 2.0, 0, "GLO_PotentDrink_FadeToBlack");
+DB_GLO_PotentDrink_BlackedOutUsers(_Profile);
+DB_GLO_PotentDrink_BlackedOutToPrison((CHARACTER)_Player, _Guard, _Dialog);
+
+// BG3_Act1_SavegamePatches > QRY_ORI_KarlachOrWyllInCampPatch x4
+// I don't think I can do anything about this
+// See above Act1_OriginMoments_Karlach > QRY_ORI_KarlachOrWyllInCamp x4
+
+// GLO_Achievements_Gustav x8
+// TODO eventually; this is low priority
+// Only relevant for people using script extender to enable achievements,
+// and most (if not all?) achievements don't care about offstage noncombatants anyway.
+
 // GLO_DaisyDreams_PostEA
+// I'm pretty sure these daisy functions only trigger for avatars, but they're called
+// in so many places that it'd be hard to reliably conclude that.
+// So handle them, just in case.
+PROC
+PROC_DaisyAD((CHARACTER)_Player,(DIALOGRESOURCE)_DaisyAD)
+AND
+GetReservedUserID(_Player,_UserID)
+AND
+//GetUserProfileID(_UserID, _Profile)
+_UserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _AvatarUserID)
+AND
+GetUserProfileID(_AvatarUserID, _Profile)
+AND
+NOT DB_DaisyAD_TriggeredOnProfile(_DaisyAD,_Profile)
+THEN
+DB_DaisyAD_TriggeredOnProfile(_DaisyAD,_Profile);
+PROC_DaisyAD_PlayInternal(_Player,_DaisyAD);
+
 // GLO_DaisyDreams_PostEA
+PROC
+PROC_RemoveDaisyAD((CHARACTER)_Character, (DIALOGRESOURCE)_DaisyAD)
+AND
+GetReservedUserID(_Character,_UserID)
+AND
+//GetUserProfileID(_UserID, _Profile)
+_UserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Character, _Avatar)
+AND
+GetReservedUserID(_Avatar, _AvatarUserID)
+AND
+GetUserProfileID(_AvatarUserID, _Profile)
+AND
+DB_DaisyAD_TriggeredOnProfile(_DaisyAD,_Profile)
+THEN
+NOT DB_DaisyAD_TriggeredOnProfile(_DaisyAD,_Profile);
+
 // GLO_DaisyDreams_PostEA
+PROC
+PROC_EmperorAD((CHARACTER)_Player,(DIALOGRESOURCE)_EmperorAD)
+AND
+GetReservedUserID(_Player,_UserID)
+AND
+//GetUserProfileID(_UserID, _Profile)
+_UserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _AvatarUserID)
+AND
+GetUserProfileID(_AvatarUserID, _Profile)
+AND
+NOT DB_EmperorAD_TriggeredOnProfile(_EmperorAD,_Profile)
+AND
+NOT QRY_GLO_IsEmperorADPlaying(_Profile)
+THEN
+DB_EmperorAD_TriggeredOnProfile(_EmperorAD,_Profile);
+PROC_EmperorAD_PlayInternal(_Player,_EmperorAD);
+
 // GLO_DaisyDreams_PostEA
+PROC
+PROC_ResetEmperorAD((CHARACTER)_Character, (DIALOGRESOURCE)_EmperorAD)
+AND
+GetReservedUserID(_Character,_UserID)
+AND
+//GetUserProfileID(_UserID, _Profile)
+_UserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Character, _Avatar)
+AND
+GetReservedUserID(_Avatar, _AvatarUserID)
+AND
+GetUserProfileID(_AvatarUserID, _Profile)
+AND
+DB_EmperorAD_TriggeredOnProfile(_EmperorAD,_Profile)
+THEN
+NOT DB_EmperorAD_TriggeredOnProfile(_EmperorAD,_Profile);
+
 // GLO_SafeRomance
+PROC
+PROC_SafeRomance_SetFlagForSpeaker((GUIDSTRING)_Speaker)
+AND
+DB_Players((CHARACTER)_Speaker)
+AND
+GetReservedUserID(_Speaker,_UserID)
+AND
+DB_SafeRomance_State(_UserID,_State)
+THEN
+PROC_SafeRomance_SetFlag(_Speaker,_State);
+
+// GLO_SafeRomance > TextEvent("safe_romance") x3
+// Debugging only; don't bother handling
+// Always called on GetHostCharacter anyway, which should never be an offstage noncombatant
+
 // GLO_SafeRomance
-// GLO_SafeRomance
-// GLO_SafeRomance
-// GLO_Tutorials x a lot
+// I think (though I'm not certain) that this can run for offstage noncombatants
+// in multiplayer, if the user who isn't using the noncombatant to speak
+// moves noncombatants offstage just as the dialog starts?
+// Though that would make the character no longer controlled, so it might exit the
+// dialog...
+// Handle it just in case. This is a very important setting.
+// Note that DB_SafeRomance_State should never get set for UserID -65536
+// since the sources of its user ids are all engine events.
+PROC
+PROC_SafeRomance_SetFlagForSpeaker((GUIDSTRING)_Speaker)
+AND
+DB_Players((CHARACTER)_Speaker)
+AND
+//GetReservedUserID(_Speaker,_UserID)
+GetReservedUserID(_Speaker, _SpeakerUserID)
+AND
+_SpeakerUserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Speaker, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserID)
+AND
+DB_SafeRomance_State(_UserID,_State)
+THEN
+PROC_SafeRomance_SetFlag(_Speaker,_State);
+
+// GLO_Tutorials > PROC_GLO_Tutorials_TrackedTimerFinished("GLO_Tutorials_DismissAvatarsDelay") x2
+// No special handling needed; avatar only
+
+// GLO_Tutorials > TutorialClosed(_UserId, (UNIFIEDTUTORIAL)Downed_3ad19c19-6627-4771-8498-a48da8560d74)
+// No special handling needed; controlled player characters only
+
+// GLO_Tutorials > QRY_GLO_Tutorials_HasPlayerOtherUnrestrainedCharacters x2
+// Probably better that offstage noncombatants are not included in this, since
+// the user couldn't (immediately) switch to controlling them instead.
+
+// GLO_Tutorials
+IF
+AddedTo(_Item, _Player, _)
+AND
+DB_Players((CHARACTER)_Player)
+AND
+QRY_IsExistingItem(_Item, 1)
+AND
+IsTagged(_Item, (TAG)SCROLL_dd86c045-0370-4ec9-b7c5-b0b160706f09, 1)
+AND
+//GetReservedUserID(_Player, _UserId)
+GetReservedUserID(_Player, _PlayerUserId)
+AND
+DB_Players(_UserOwnedCharacters)
+AND
+//GetReservedUserID(_UserOwnedCharacters, _UserId)
+GetReservedUserID(_UserOwnedCharacters, _OwnedCharacterUserId)
+AND
+_PlayerUserId != _OwnedCharacterUserId
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Player, _UserOwnedCharacters)
+AND
+CanLearnSpell(_UserOwnedCharacters, (ITEM)_Item, 0, 1)
+THEN
+PROC_ShowUnifiedTutorialForPlayer(_Player, (UNIFIEDTUTORIAL)Learning_Spells_3d80918d-5a85-4cf2-bc79-101e97f8c962);
+
+// GLO_Tutorials > TutorialEvent(_Player, (TUTORIALEVENT)HotbarSlot_Temp_Added_d6215072-82f7-4305-815d-a9f5c356a8e8)
+// I'm pretty sure this can only happen for a controlled character; never offstage noncombatants.
+// But handle it just in case.
+IF
+TutorialEvent(_Player, (TUTORIALEVENT)HotbarSlot_Temp_Added_d6215072-82f7-4305-815d-a9f5c356a8e8)
+AND
+DB_GlobalFlag((FLAG)TUT_LowerDeck_State_ImpsDead_c505f03a-c6d4-4ac5-a0a1-ea805fc1a589)
+AND
+CanShowSpellForCharacter(_Player, "Target_UnarmedStrike_Monk", 1)
+AND
+//GetReservedUserID(_Player, _UserId)
+GetReservedUserID(_Player, _PlayerUserId)
+AND
+_PlayerUserId == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserId)
+AND
+GetUserProfileID(_UserId, _UserProfileId)
+AND
+DB_GLO_Tutorials_MonkUserSeenSituationalDeckTutorial(_UserProfileId)
+THEN
+PROC_ShowUnifiedTutorialForPlayer((CHARACTER)_Player, (UNIFIEDTUTORIAL)Unarmed_Attack_029be879-ba06-4f72-b728-74869732ce5a);
+
+// GLO_Tutorials > TutorialEvent(_Player, (TUTORIALEVENT)UserAction_CameraMove_33b6c863-0575-470b-b7aa-d91cc82132f8) 
+// GLO_Tutorials > TutorialEvent(_Player, (TUTORIALEVENT)UserAction_CameraTrackPlayer_f195e6ce-e327-4d32-9749-0b88458fd849)
+// I'm pretty sure these can only happen for a controlled character; never offstage noncombatants.
+
+// GLO_Tutorials
+PROC
+PROC_GLO_Tutorials_TrackedTimerFinished(_Timer)
+AND
+DB_GLO_Tutorials_CenterViewTutorial_Timer2UserProfile(_Timer, _UserProfileId)
+AND
+DB_PartyMembers(_Player)
+AND
+//GetReservedUserID(_Player, _UserId)
+GetReservedUserID(_Player, _PlayerUserId)
+AND
+_PlayerUserId == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserId)
+AND
+GetUserProfileID(_UserId, _UserProfileId)
+THEN
+PROC_ShowUnifiedTutorialForPlayer(_Player, (UNIFIEDTUTORIAL)Center_View_9b2defbf-eb6c-4660-9479-b121936f7804);
+DisableTutorialEvent(_Player, (TUTORIALEVENT)UserAction_CameraMove_33b6c863-0575-470b-b7aa-d91cc82132f8);
+
+// GLO_Tutorials
+IF
+TutorialEvent(_Player, (TUTORIALEVENT)HotbarSlot_Temp_Added_d6215072-82f7-4305-815d-a9f5c356a8e8)
+AND
+DB_GlobalFlag((FLAG)TUT_LowerDeck_State_ImpsDead_c505f03a-c6d4-4ac5-a0a1-ea805fc1a589)
+AND
+//GetReservedUserID(_Player, _UserId)
+GetReservedUserID(_Player, _PlayerUserId)
+AND
+_PlayerUserId == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserId)
+AND
+GetUserProfileID(_UserId, _UserProfileId)
+THEN
+PROC_ShowUnifiedTutorialForPlayer(_Player, (UNIFIEDTUTORIAL)Situational_Actions_e743c6ce-7e4c-4956-be2e-11ae68a24ac3);
+DB_GLO_Tutorials_MonkUserSeenSituationalDeckTutorial(_UserProfileId);
+
+// GLO_Tutorials
+IF
+DB_WaypointUnlocked(_, _Discoverer)
+AND
+DB_PartyMembers(_Player)
+AND
+QRY_IsInRange(_Discoverer, _Player, 30.0)
+AND
+//GetReservedUserID((CHARACTER)_Player, _UserId)
+GetReservedUserID(_Player, _PlayerUserId)
+AND
+_PlayerUserId == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserId)
+AND
+GetUserProfileID(_UserId, _UserProfileId)
+AND
+Concatenate("GLO_Tutorials_Timer_WaypointsTutorial", _UserProfileId, _Timer)
+THEN
+PROC_GLO_Tutorials_TrackedTimerStart(_Timer, 10000);
+PROC_GLO_Tutorials_TrackedTimer_EraseTimerRecord(_Timer);
+DB_GLO_Tutorials_Waypoints_Timer2UserProfile(_Timer, _UserProfileId);
+
+// GLO_Tutorials
+
+PROC
+PROC_GLO_Tutorials_TrackedTimerFinished(_Timer)
+AND
+DB_GLO_Tutorials_Waypoints_Timer2UserProfile(_Timer, _UserProfileId)
+AND
+DB_PartyMembers(_Player)
+AND
+//GetReservedUserID(_Player, _UserId)
+GetReservedUserID(_Player, _PlayerUserId)
+AND
+_PlayerUserId == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserId)
+AND
+GetUserProfileID(_UserId, _UserProfileId)
+THEN 
+PROC_GLO_Tutorials_ProcessWaypointsTutorialTimer(_Player);
+
+// GLO_Tutorials > PROC_GLO_Tutorials_ChainOptionalTutorial
+// and other stuff that referenes DB_GLO_Tutorials_TutorialChains_Optional_ShowingTo
+// TODO fix eventually; low priority
+// This seems tricky to fix
+// PROC_GLO_Tutorials_ChainOptionalTutorial seems like it's only called for a certain DLC tutorial
+
 // TUT_Tutorials_TUTOnly
+IF
+UserDisconnected(_UserId, _, _)
+AND
+DB_PartyMembers((CHARACTER)_Player)
+AND
+//GetReservedUserID(_Player, _UserId)
+GetReservedUserID(_Player, _PlayerUserId)
+AND
+_PlayerUserId == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserId)
+THEN
+NOT DB_GLO_Tutorials_ActiveCombatTurn_PartyMembers(_Player);
+
 // TUT_Tutorials_TUTOnly
+IF //show You Turn tutorial after dismissal if turn active
+TutorialClosed(_UserId, (UNIFIEDTUTORIAL)Combat_Start_5c7409cf-b71f-4186-a6b0-9bde451b76f0)
+AND
+DB_GLO_Tutorials_ActiveCombatTurn_PartyMembers(_Player)
+AND
+//GetReservedUserID(_Player, _UserId)
+GetReservedUserID(_Player, _PlayerUserId)
+AND
+_PlayerUserId == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserId)
+AND
+GetUserProfileID(_UserId, _ProfileId)
+THEN
+PROC_ShowUnifiedTutorialForPlayer((CHARACTER)_Player, (UNIFIEDTUTORIAL)Your_Turn_bc1a4fcf-af3c-4741-b47e-ad818803e902);
+DB_GLO_Tutorials_DismissedCombatStartTutorial(_ProfileId);
+
 // TUT_Tutorials_TUTOnly
-// GLO_Camp x a lot
+IF
+TurnStarted(_Player)
+AND
+DB_Players((CHARACTER)_Player)
+AND
+//GetReservedUserID(_Player, _UserId)
+GetReservedUserID(_Player, _PlayerUserId)
+AND
+_PlayerUserId == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserId)
+AND
+GetUserProfileID(_UserId, _ProfileId)
+AND
+DB_GLO_Tutorials_DismissedCombatStartTutorial(_ProfileId)
+AND
+DB_Is_InCombat((GUIDSTRING)_Player, _CombatID)
+THEN
+PROC_ShowUnifiedTutorialForPlayer((CHARACTER)_Player, (UNIFIEDTUTORIAL)Your_Turn_bc1a4fcf-af3c-4741-b47e-ad818803e902);
+
+// GLO_Camp > TeleportedToCamp(_Avatar) x2
+// GLO_Camp > PROC_Camp_ForceAvatarControl() x2
+// No special handling needed; only applies to avatars and controlled companions,
+// never offstage noncombatants
+
+// GLO_Camp
+//Leave Camp
+PROC
+PROC_TeleportToFromCamp((CHARACTER)_UIPlayer)
+AND
+DB_PlayerInCamp(_UIPlayer)
+AND
+//GetReservedUserID(_UIPlayer,_UserID)
+GetReservedUserID(_UIPlayer, _UIPlayerUserID)
+AND
+DB_PlayerInCamp(_MyPlayer)
+AND
+//GetReservedUserID(_MyPlayer,_UserID)
+GetReservedUserID(_MyPlayer, _MyPlayerUserID)
+AND
+_UIPlayerUserID != _MyPlayerUserID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_UIPlayer, _MyPlayer)
+AND
+NOT DB_Camp_NightMode(1)
+THEN
+PROC_Camp_Leave(_MyPlayer);
+
+// GLO_Camp
+IF
+DialogActorJoined(_,_Inst,_Player,_)
+AND
+NOT DB_AutomatedDialog(_Inst) //ensures it's not an AD
+AND
+DB_Camp_Faded((CHARACTER)_Player,_)
+AND
+//GetReservedUserID(_Player,_UserID)
+GetReservedUserID(_Player, _PlayerUserID)
+AND
+DB_Camp_Faded((CHARACTER)_Player2,_Reason)
+AND
+//GetReservedUserID(_Player2,_UserID)
+GetReservedUserID(_Player2, _Player2UserID)
+AND
+_PlayerUserID != _Player2UserID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Player, _Player2)
+THEN
+PROC_Camp_ClearFade(_Player2,_Reason);
+
+// GLO_Camp
+IF
+ScreenFadeCleared(_UserID,_Reason)
+AND
+DB_Camp_Faded(_Player,_Reason)
+AND
+//GetReservedUserID(_Player,_UserID)
+GetReservedUserID(_Player, _PlayerUserID)
+AND
+_UserID != _PlayerUserID
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _UserID)
+THEN
+DebugBreak("Camp Error #3: Remnant DB_Camp_Faded.");
+PROC_Camp_ClearFade(_Player,_Reason);
+
+// GLO_Camp > GainedControl(_Character)
+// No special handling needed; controlled characters are never offstage noncombatants
+
+// GLO_CampNights > QRY_CampNight_HasSleepReservedSpeakerProblem x2
+// No special handling needed; avatars only
+
 // GLO_CampNights
-// GLO_CampNights
-// GLO_CampNights
-// GLO_CampNights
-// These vvv are at least partially covered already in the
-// include players in dialog file
+PROC
+PROC_UserSwapToActiveDialog((CHARACTER)_Player)
+//AND
+//QRY_OnlyOnce_Reset("UserSwapToActiveDialog_Once")
+AND
+IsControlled(_Player,1)
+AND
+IsSpeakerReserved(_Player,0)
+AND
+GetReservedUserID(_Player,_SameUserID)
+AND
+DB_Players(_OtherPlayer)
+AND
+_Player != _OtherPlayer
+AND
+//GetReservedUserID(_OtherPlayer,_SameUserID)
+GetReservedUserID(_OtherPlayer, _OtherPlayerUserID)
+AND
+_SameUserID != _OtherPlayerUserID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Player, _OtherPlayer)
+AND
+IsSpeakerReserved(_OtherPlayer,1)
+AND
+QRY_OnlyOnce("UserSwapToActiveDialog_Once")
+THEN
+MakePlayerActive(_OtherPlayer);
+
 // GLO_InclusionNodes
+QRY
+QRY_Inclusion_CompanionInclusion((GUIDSTRING)_Speaker, (DIALOGRESOURCE)_Dialog)
+AND
+NOT DB_Avatars((CHARACTER)_Speaker)
+AND
+NOT DB_Is_Polymorphed(_Speaker)
+AND
+DB_DialogRequestCache_SpeakerList_Players(_Dialog,_,_PlayerInDialog,_)
+AND
+//GetReservedUserID(_Speaker,_UserID)
+//AND
+//GetReservedUserID((CHARACTER)_PlayerInDialog,_UserID)
+QRY_QUARIS_NCC_IsReservedUserIDSame((CHARACTER)_Speaker, (CHARACTER)_PlayerInDialog)
+THEN
+DB_NOOP(1);
+
 // GLO_InclusionNodes
-// GLO_InclusionNodes
-// GLO_InclusionNodes
+QRY
+QRY_Inclusion_MultiplayerProblem_AlreadyHasSpeakerWithUserID((DIALOGRESOURCE)_InclusionDialog,(INTEGER)_Inst,(INTEGER)_UserID)
+AND
+DB_DialogRequestCache_SpeakerList_Players(_InclusionDialog,_Inst,_ExistingSpeaker,_)
+//GetReservedUserID((CHARACTER)_ExistingSpeaker,_UserID)
+AND
+DB_Players(_Player)
+AND
+GetReservedUserID(_Player, _UserID)
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame((CHARACTER)_ExistingSpeaker, _Player)
+THEN
+DB_NOOP(1);
+
 // QRY_Characters
-// QRY_Characters
-// QRY_Characters
-// QRY_Characters
+QRY
+QRY_PreventMPDialogue((CHARACTER)_Speaker1,(CHARACTER)_Speaker2)
+AND
+DB_Players(_Speaker1)
+AND
+DB_Players(_Speaker2)
+AND
+NOT QRY_QUARIS_NCC_IsReservedUserIDSame(_Speaker1, _Speaker2)
+THEN
+DB_NOOP(1);
+
+// QRY_Characters > QRY_IsMultiPlayer x2
+// I don't think there's anything I can do about this
+// Places in code where this is queried:
+//     Act1_Tutorials_Act1Only > IF DB_InRegion(_Player, _Trigger) AND DB_GLO_Tutorials_PingSystem_Triggers(_Trigger) ...
+//         Tutorial about ping system will show even in singleplayer
+//     GLO_Tutorials > TurnStarted(_Player) AND DB_Downed((CHARACTER)_Player) ...
+//     GLO_Tutorials > PROC_Downed((CHARACTER)_Player)
+//         Downed players who don't have any supergrouped companions to help themselves become un-downed
+//         will get a tutorial about it in multiplayer even when they're in singleplayer, if there are any offstage noncombatants
+//     GLO_Camp > PROC_Camp_TryLeaveNightMode_CampNightCheck
+//         Popup for "are you sure you want to end the night" that's supposed to only show in multiplayer
+//         will show if there are any offstage noncombatants
+
 // _CRIME_CrimeInterrogation
-// _CRIME_CrimeInterrogation
-// _CRIME_CrimeInterrogation
-// _CRIME_CrimeInterrogation
-// _GLO_Shared_OriginMoments
-// _GLO_Shared_OriginMoments
-// _GLO_Shared_Origins x a lot
+PROC
+PROC_CRIME_Interrogation_CollectInterrogatedSuspects((INTEGER)_CrimeID, (CHARACTER)_Suspect)
+AND
+CrimeGetCriminals(_CrimeID, _Criminal1, _Criminal2, _Criminal3, _Criminal4)
+AND
+GetReservedUserID(_Suspect,_UserID)
+AND
+DB_Players(_AllPlayers)
+AND
+NOT DB_CRIME_Interrogation_InterrogatedSuspect(_CrimeID, _AllPlayers)
+AND
+_AllPlayers != _Criminal1
+AND
+_AllPlayers != _Criminal2
+AND
+_AllPlayers != _Criminal3
+AND
+_AllPlayers != _Criminal4
+AND
+//GetReservedUserID(_AllPlayers,_UserID)
+GetReservedUserID(_AllPlayers, _AllPlayersUserID)
+AND
+_UserID != _AllPlayersUserID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Suspect, _AllPlayers)
+THEN
+PROC_CRIME_Interrogation_InterrogatedSuspect(_CrimeID, _AllPlayers);
+
+// _CRIME_CrimeInterrogation > QRY_CRIME_Interrogation_SameUser x2
+// TODO fix; complicated, but seems possible
+
+// _GLO_Shared_OriginMoments x2
+QRY
+QRY_SameUser((CHARACTER)_Avatar,(CHARACTER)_Companion)
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Avatar, _Companion)
+THEN
+DB_NOOP(1);
+
+// _GLO_Shared_Origins
+// This might not need handling? But handle just in case.
+// Note that this needs to run after the vanilla PROC_AssignCharacterToPlayer implementation
+// in order to work, which should be the case since GLO_QUARIS_NCC... comes alphabetically
+// after _GLO_Shared_Origins
+PROC
+PROC_AssignCharacterToPlayer((CHARACTER)_Char,(CHARACTER)_Player)
+AND
+//GetReservedUserID(_Player,_User)
+GetReservedUserID(_Player, _PlayerUserID)
+AND
+_PlayerUserID == -65536
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Player, _Avatar)
+AND
+GetReservedUserID(_Avatar, _User)
+THEN
+AssignToUser(_User,_Char);
+
+// _GLO_Shared_Origins > QRY_GetBestAvatarForCompanion 
+// _GLO_Shared_Origins > QRY_GetBestAvatarForCompanion_FindBestCandidates
+// I might not be able to do anything about this? Seems tricky at best
+// TODO investigate further ^ 
+
+// _GLO_Shared_Origins
+PROC
+PROC_DialogFlagSetup(_Dialog,_OtherPlayer,_Player)
+AND
+DB_Players((CHARACTER)_Player)
+AND
+DB_Players((CHARACTER)_OtherPlayer)
+AND
+GetReservedUserID(_Player,_PID)
+AND
+GetReservedUserID(_OtherPlayer,_OPID)
+AND
+//_PID == _OPID
+_PID != _OPID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_Player, _OtherPlayer)
+THEN
+DB_GLO_Shared_Origins_UserOwnedPlayerCharacterFlag(_Dialog, _OtherPlayer);
+SetFlag((FLAG)UserOwnedPlayerCharacter_29e72419-7c09-4b79-be31-1acdc6293c17, _OtherPlayer); // flagType: Object
+
+// _GLO_Shared_Origins > QRY_SelectCompanionFallback x2
+// I don't think there's anything I can do about this
+// But if it's only queried when determining whether a dialog can be started with a character,
+// then it shouldn't ever apply to offstage noncombatants, since they can't be talked to
+// (unless there's a race condition where they can be selected then immediately moved offstage,
+// e.g. in multiplayer someone forces noncombatants offstage?)
+// TODO investigate further ^
+
+// _GLO_Shared_Origins
+PROC
+PROC_ORI_ClearUserControlledFlags((INTEGER)_ID, (CHARACTER)_Character)
+AND
+DB_OriginPartOfTheTeamFlag(_Character, _, _, _ControlledFlag)
+AND
+DB_Players(_OtherCharacter)
+AND
+//GetReservedUserID(_OtherCharacter, _ID)
+GetReservedUserID(_OtherCharacter, _OtherCharacterUserID)
+AND
+_ID != _OtherCharacterUserID
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_OtherCharacter, _Avatar)
+AND
+GetReservedUserID(_Avatar, _ID)
+THEN
+ClearFlag(_ControlledFlag, _OtherCharacter);
+
+// _GLO_Shared_Origins
+PROC
+PROC_ORI_SetUserControlledFlags((INTEGER)_ID, (CHARACTER)_Character)
+AND
+DB_OriginPartOfTheTeamFlag(_Character, _, _, _ControlledFlag)
+AND
+DB_Players(_OtherCharacter)
+AND
+//GetReservedUserID(_OtherCharacter, _ID)
+GetReservedUserID(_OtherCharacter, _OtherCharacterUserID)
+AND
+_ID != _OtherCharacterUserID
+AND
+DB_Avatars(_Avatar)
+AND
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_OtherCharacter, _Avatar)
+AND
+GetReservedUserID(_Avatar, _ID)
+THEN
+SetFlag(_ControlledFlag, _OtherCharacter);
+
+// _GLO_Shared_PartyMembers
+PROC
+PROC_GLO_PartyMembers_Remove((CHARACTER)_DismissedAvatar,(CHARACTER)_Dismisser,(INTEGER)_Force,(INTEGER)_TransferItems)
+AND
+DB_Avatars(_DismissedAvatar)
+AND
+_Dismisser != NULL_00000000-0000-0000-0000-000000000000
+AND
+GetReservedUserID(_DismissedAvatar,_DismissedAvatarUser)
+AND
+//GetReservedUserID(_Dismisser,_DismissedAvatarUser)
+GetReservedUserID(_Dismisser, _DismisserUserID)
+AND
+_DismissedAvatarUser != _DismisserUserID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_DismissedAvatar, _Dismisser)
+THEN
+PROC_GLO_PartyMembers_RemoveIfUserHasOtherCharacter(_DismissedAvatar,_Dismisser,_Force,_TransferItems);
+PROC_CheckPartyFull();
+
+// _GLO_Shared_PartyMembers > PROC_GLO_PartyMembers_RemoveIfUserHasOtherCharacter
+// Probably better that this does not include offstage noncombatants
+// b/c otherwise the user might end up with no controllable characters
+// (which shouldn't happen anyway; hopefully this check is just a fallback?).
+// It would be possible (but a bit more work) to handle this; creating a new goal
+// that's named before _GLO_Shared_PartyMembers is probably simplest/least invasive.
+
+// _GLO_Shared_PartyMembers > PROC_GLO_PartyMembers_TransferStoryItems
+// No extra handling needed
+// Probably shouldn't send story items to the inventory of an offstage noncombatant,
+// since their inventory is inaccessible.
+// There is already a fallback in case the engine thinks the dismisser and dismissee
+// are not in the same supergroup: TransferItemsToCharacter is called, which should suffice.
+
+// _GLO_Shared_PartyMembers
+
+// _GLO_Shared_PartyMembers > QRY_GLO_PartyMembers_UserHasOtherCharacters
+// _GLO_Shared_PartyMembers > PROC_GLO_PartyMembers_Kick
+// This code is never called
+
+// _GLO_Shared_PartyMembers
+// Note that this needs to run after the vanilla PROC_GLO_PartyMembers_CollectDismissAll
+// implementation in order to work, which should be the case since GLO_QUARIS_NCC...
+// comes alphabetically after _GLO_Shared_PartyMembers
+PROC
+PROC_GLO_PartyMembers_CollectDismissAll()
+AND
+DB_GLO_PartyMembers_CollectDismissAll_Keep(_KeepChar)
+AND
+GetReservedUserID(_KeepChar,_UserID)
+AND
+DB_Players(_Companion)
+AND
+NOT DB_GLO_PartyMembers_CollectDismissAll_Keep(_Companion)
+AND
+//GetReservedUserID(_Companion,_UserID)
+GetReservedUserID(_Companion, _CompanionUserID)
+AND
+_UserID != _CompanionUserID
+AND
+QRY_QUARIS_NCC_IsReservedUserIDSame(_KeepChar, _Companion)
+THEN
+DB_GLO_PartyMembers_CollectDismissAll_OriginalOwningUserChar(_KeepChar,_Companion);
+
+// _GLO_Shared_PartyMembers
+// _GLO_Shared_PartyMembers
+
 // _GLO_Shared_PartyMembers x a lot
 // _Greevers_Little_Helpers
 // _Greevers_Little_Helpers
