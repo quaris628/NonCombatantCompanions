@@ -45,6 +45,33 @@ DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_Noncombatant, _Avatar)
 THEN
 DB_NOOP(1);
 
+// Fallback to ensure exactly one avatar gets matched.
+// E.g. when I was testing spam toggling force noncombatants offstage, the DB would sometimes be empty.
+// (TODO find root cause of that; don't rely on this fallback ^)
+QRY
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant((CHARACTER)_Noncombatant, (CHARACTER)_Avatar)
+AND
+NOT QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant_IsNoncombatantInDB(_Noncombatant)
+AND
+// This method is reliant on the ordering of matches on DB_Avatars being consistent between
+// querying QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant for multiple avatars
+QRY_OnlyOnce_Reset("QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant_AnyAvatarFallback")
+AND
+DB_Avatars(_Avatar1)
+AND
+QRY_OnlyOnce("QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant_AnyAvatarFallback")
+AND
+_Avatar1 == _Avatar
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant_IsNoncombatantInDB((CHARACTER)_Noncombatant)
+AND
+DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_Noncombatant, _)
+THEN
+DB_NOOP(1);
+
 // Listen for events
 
 IF
