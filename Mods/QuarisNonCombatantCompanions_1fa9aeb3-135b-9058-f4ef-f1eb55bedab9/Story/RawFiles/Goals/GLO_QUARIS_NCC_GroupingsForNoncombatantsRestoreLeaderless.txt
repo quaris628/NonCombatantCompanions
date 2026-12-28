@@ -1,7 +1,9 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-
+// DB_QUARIS_NCC_Temp_NoncombatantLeaderlessGroupings((CHARACTER), (CHARACTER))
+// DB_QUARIS_NCC_Temp_LeaderlessNoncombatantAlreadyRestored((CHARACTER))
+// DB_QUARIS_NCC_Temp_LeaderlessNoncombatantSemiLeader((CHARACTER))
 KBSECTION
 PROC
 PROC_QUARIS_NCC_RestoreGroupingsForNoncombatantsWithoutLeader()
@@ -17,19 +19,114 @@ PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader(_PlayerNoncombatant)
 PROC
 PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader((CHARACTER)_PlayerNoncombatant)
 THEN
-// TODO might need a 1-frame delay?
 PROC_QUARIS_NCC_DetachPlayerFromPartyGroupNoToggle(_PlayerNoncombatant);
 RealtimeObjectTimerLaunch(_PlayerNoncombatant, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_AttachDelay", 0);
+
+// Save state of groupings to temp DBs
+PROC
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader((CHARACTER)_PlayerNoncombatant)
+AND
+DB_QUARIS_NCC_NoncombatantLeaderlessGroupings(_PlayerNoncombatant, _GroupedPlayerNoncombatant)
+THEN
+DB_QUARIS_NCC_Temp_NoncombatantLeaderlessGroupings(_PlayerNoncombatant, _GroupedPlayerNoncombatant);
+DB_QUARIS_NCC_Temp_NoncombatantLeaderlessGroupings(_GroupedPlayerNoncombatant, _PlayerNoncombatant);
+// Code below this point should only reference the temp DBs, not the indefinitely-saved equivalents
 
 IF
 ObjectTimerFinished(_PlayerNoncombatant, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_AttachDelay")
 AND
-DB_Players(_Player)
-AND
-QRY_QUARIS_NCC_AreNoncombatantsGroupedWithoutLeader((CHARACTER)_PlayerNoncombatant, _Player)
+// Might not be a perfect guard against spam toggling, if toggle can somehow happen
+// more than once per frame? (or, more exactly, more than once between the 0-ms
+// timer starting and ending) But it's probably good enough.
+NOT QRY_QUARIS_NCC_AreNoncombatantsOffstage()
 THEN
-// TODO this is almost certainly not this simple
-PROC_QUARIS_NCC_AttachPlayerToPartyGroupNoToggle(_PlayerNoncombatant, _Player);
+// Attach to someone in the group who has already been processed
+// (if no one has been processed yet, then don't group up with anyone)
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_GroupWithSemiLeader((CHARACTER)_PlayerNoncombatant);
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_IfNoGroupedAlreadySemiLeaderBecomeSemiLeader((CHARACTER)_PlayerNoncombatant);
+DB_QUARIS_NCC_Temp_LeaderlessNoncombatantAlreadyRestored((CHARACTER)_PlayerNoncombatant);
+// Furthermore, if everyone has been processed, then clear the temp DBs.
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_IfAllRestoredClearTempDBs();
+
+IF
+ObjectTimerFinished(_PlayerNoncombatant, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_AttachDelay")
+AND
+// Might not be a perfect guard against spam toggling, if toggle can somehow happen
+// more than once per frame? (or, more exactly, more than once between the 0-ms
+// timer starting and ending) But it's probably good enough.
+QRY_QUARIS_NCC_AreNoncombatantsOffstage()
+THEN
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_ClearTempDBs();
+
+PROC
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_GroupWithSemiLeader((CHARACTER)_PlayerNoncombatant)
+AND
+QRY_OnlyOnce_Reset("QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_GroupWithSemiLeader")
+AND
+// There might be no matches here; if so, then _PlayerNoncombatant should be a semi-leader and not attach to anyone.
+DB_QUARIS_NCC_Temp_NoncombatantLeaderlessGroupings(_PlayerNoncombatant, _GroupedPlayerNoncombatant)
+AND
+_PlayerNoncombatant != _GroupedPlayerNoncombatant
+AND
+// There might be no matches here; if so, then _PlayerNoncombatant should be a semi-leader and not attach to anyone.
+DB_QUARIS_NCC_Temp_LeaderlessNoncombatantSemiLeader(_GroupedPlayerNoncombatant)
+AND
+QRY_OnlyOnce("QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_GroupWithSemiLeader")
+THEN
+PROC_QUARIS_NCC_AttachPlayerToPartyGroupNoToggle(_PlayerNoncombatant, _GroupedPlayerNoncombatant);
+
+PROC
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_IfNoGroupedAlreadySemiLeaderBecomeSemiLeader((CHARACTER)_PlayerNoncombatant)
+AND
+NOT QRY_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_IsAnyGroupedAlreadySemiLeader(_PlayerNoncombatant)
+THEN
+DB_QUARIS_NCC_Temp_LeaderlessNoncombatantSemiLeader(_PlayerNoncombatant);
+
+QRY
+QRY_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_IsAnyGroupedAlreadySemiLeader((CHARACTER)_PlayerNoncombatant)
+AND
+DB_QUARIS_NCC_Temp_NoncombatantLeaderlessGroupings(_PlayerNoncombatant, _GroupedPlayerNoncombatant)
+AND
+DB_QUARIS_NCC_Temp_LeaderlessNoncombatantSemiLeader(_GroupedPlayerNoncombatant)
+THEN
+DB_NOOP(1);
+
+PROC
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_IfAllRestoredClearTempDBs()
+AND
+NOT QRY_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_IsAnyNotYetRestored()
+THEN
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_ClearTempDBs();
+
+QRY
+QRY_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_IsAnyNotYetRestored()
+AND
+DB_QUARIS_NCC_Temp_NoncombatantLeaderlessGroupings(_PlayerNoncombatant, _)
+AND
+NOT DB_QUARIS_NCC_Temp_LeaderlessNoncombatantAlreadyRestored(_PlayerNoncombatant)
+THEN
+DB_NOOP(1);
+
+PROC
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_ClearTempDBs()
+AND
+DB_QUARIS_NCC_Temp_NoncombatantLeaderlessGroupings(_PlayerNoncombatant1, _PlayerNoncombatant2)
+THEN
+NOT DB_QUARIS_NCC_Temp_NoncombatantLeaderlessGroupings(_PlayerNoncombatant1, _PlayerNoncombatant2);
+
+PROC
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_ClearTempDBs()
+AND
+DB_QUARIS_NCC_Temp_LeaderlessNoncombatantAlreadyRestored(_PlayerNoncombatant)
+THEN
+NOT DB_QUARIS_NCC_Temp_LeaderlessNoncombatantAlreadyRestored(_PlayerNoncombatant);
+
+PROC
+PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_ClearTempDBs()
+AND
+DB_QUARIS_NCC_Temp_LeaderlessNoncombatantSemiLeader(_PlayerNoncombatant)
+THEN
+NOT DB_QUARIS_NCC_Temp_LeaderlessNoncombatantSemiLeader(_PlayerNoncombatant);
 EXITSECTION
 
 ENDEXITSECTION

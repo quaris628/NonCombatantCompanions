@@ -177,6 +177,30 @@ DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_Noncombatant, _Avatar)
 THEN
 NOT DB_QUARIS_NCC_NoncombatantsAvatarSupergroupLeaders(_Noncombatant, _Avatar);
 
+// GroupingsForNoncombatantsRestoreLeaderless
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_Temp_NoncombatantLeaderlessGroupings(_LeaderlessNoncombatant1, _LeaderlessNoncombatant2)
+THEN
+NOT DB_QUARIS_NCC_Temp_NoncombatantLeaderlessGroupings(_LeaderlessNoncombatant1, _LeaderlessNoncombatant2);
+
+// GroupingsForNoncombatantsRestoreLeaderless
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_Temp_LeaderlessNoncombatantAlreadyRestored(_LeaderlessNoncombatant)
+THEN
+NOT DB_QUARIS_NCC_Temp_LeaderlessNoncombatantAlreadyRestored(_LeaderlessNoncombatant);
+
+// GroupingsForNoncombatantsRestoreLeaderless
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_Temp_LeaderlessNoncombatantSemiLeader(_LeaderlessNoncombatant)
+THEN
+NOT DB_QUARIS_NCC_Temp_LeaderlessNoncombatantSemiLeader(_LeaderlessNoncombatant);
+
 // HandlePassiveGivenToShapeshifted
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase3()
