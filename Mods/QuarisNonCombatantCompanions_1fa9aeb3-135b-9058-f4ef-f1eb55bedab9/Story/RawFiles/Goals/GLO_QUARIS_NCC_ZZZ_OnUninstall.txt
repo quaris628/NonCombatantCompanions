@@ -269,22 +269,6 @@ DB_QUARIS_NCC_TempLeftParty(_Character)
 THEN
 NOT DB_QUARIS_NCC_TempLeftParty(_Character);
 
-// TempLeaveParty
-QRY
-QRY_QUARIS_NCC_OnUninstall_Phase3()
-AND
-DB_QUARIS_NCC_InterceptEventCharacterLeftParty(_Character)
-THEN
-NOT DB_QUARIS_NCC_InterceptEventCharacterLeftParty(_Character);
-
-// TempLeaveParty
-QRY
-QRY_QUARIS_NCC_OnUninstall_Phase3()
-AND
-DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character)
-THEN
-NOT DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character);
-
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase3()
 THEN

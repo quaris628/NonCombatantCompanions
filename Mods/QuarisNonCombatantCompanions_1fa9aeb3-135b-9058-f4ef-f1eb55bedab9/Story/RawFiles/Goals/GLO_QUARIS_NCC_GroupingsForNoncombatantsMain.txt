@@ -93,17 +93,17 @@ QRY_QUARIS_NCC_UnsolicitedDetachedFromPartyGroup((CHARACTER)_Player)
 THEN
 PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 
-QRY
-QRY_QUARIS_NCC_UnsolicitedCharacterJoinedParty((CHARACTER)_PartyMember)
-AND
-DB_Players(_PartyMember)
+// TODO this will unnecessarily recalculate stuff many times
+// try to find a reliable way to differentiate between joining party
+// b/c moved onstage vs. recurited or retrieved from camp
+// Also see related TODO in HandleNoncombatantLeaveRejoin script
+IF
+CharacterJoinedParty(_)
 THEN
 PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 
 QRY
-QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty((CHARACTER)_PartyMember)
-AND
-DB_Players(_PartyMember)
+QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty(_)
 THEN
 PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 

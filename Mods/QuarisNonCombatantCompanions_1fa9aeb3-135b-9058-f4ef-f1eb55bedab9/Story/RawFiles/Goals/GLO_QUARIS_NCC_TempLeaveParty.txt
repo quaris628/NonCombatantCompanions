@@ -2,8 +2,6 @@ Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
 DB_QUARIS_NCC_TempLeftParty((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
-DB_QUARIS_NCC_InterceptEventCharacterLeftParty((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
-DB_QUARIS_NCC_InterceptEventCharacterJoinedParty((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 KBSECTION
 // Make characters temporarily leave the party, but not go to camp
 // Currently happens for noncombatants who move offstage, though that might change in the future
@@ -12,7 +10,6 @@ PROC
 PROC_QUARIS_NCC_TempLeaveParty((CHARACTER)_Character)
 THEN
 DB_QUARIS_NCC_TempLeftParty(_Character);
-DB_QUARIS_NCC_InterceptEventCharacterLeftParty(_Character);
 MakeNPC(_Character);
 PROC_QUARIS_NCC_OnTempLeaveParty(_Character);
 
@@ -26,45 +23,23 @@ AND
 QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant(_Character, _Avatar)
 THEN
 NOT DB_QUARIS_NCC_TempLeftParty(_Character);
-DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character);
 MakePlayer(_Character, _Avatar, 1);
 PROC_QUARIS_NCC_OnRejoinPartyAfterTempLeave(_Character);
 
-// Intercept CharacterJoinedParty
-
-IF
-CharacterJoinedParty(_Character)
-AND
-NOT DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character)
-AND
-QRY_QUARIS_NCC_UnsolicitedCharacterJoinedParty(_Character)
-THEN
-DB_NOOP(1);
-
-IF
-CharacterJoinedParty(_Character)
-AND
-DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character)
-THEN
-NOT DB_QUARIS_NCC_InterceptEventCharacterJoinedParty(_Character);
-
 // Intercept CharacterLeftParty
 
+// Be careful of 1-frame vulnerabilities
+// Do NOT use temp DB to indicate that PROC_QUARIS_NCC_TempLeaveParty was recently called
+// E.g. what if a noncombatant is dismissed to camp at exactly the same time as noncombatants are forced offstage?
+// But checking whether DB_PartyMembers agrees that the character is not in the party should be reliable.
 IF
 CharacterLeftParty(_Character)
 AND
-NOT DB_QUARIS_NCC_InterceptEventCharacterLeftParty(_Character)
+NOT DB_PartyMembers(_Character)
 AND
 QRY_QUARIS_NCC_UnsolicitedCharacterLeftParty(_Character)
 THEN
 DB_NOOP(1);
-
-IF
-CharacterLeftParty(_Character)
-AND
-DB_QUARIS_NCC_InterceptEventCharacterLeftParty(_Character)
-THEN
-NOT DB_QUARIS_NCC_InterceptEventCharacterLeftParty(_Character);
 
 // Events
 
@@ -89,11 +64,6 @@ DB_NOOP(1);
 
 QRY
 QRY_QUARIS_NCC_OnRejoinPartyAfterTempLeave((CHARACTER)_Character)
-THEN
-DB_NOOP(1);
-
-QRY
-QRY_QUARIS_NCC_UnsolicitedCharacterJoinedParty((CHARACTER)_Character)
 THEN
 DB_NOOP(1);
 

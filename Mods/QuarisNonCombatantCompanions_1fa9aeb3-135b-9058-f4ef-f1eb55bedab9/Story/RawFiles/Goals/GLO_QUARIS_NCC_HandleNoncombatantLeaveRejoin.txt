@@ -27,8 +27,8 @@ PROC_QUARIS_NCC_RetireNoncombatant(_Character);
 PROC_QUARIS_NCC_IfWasOffstageHandleNoncombatantLeftPartyWhileOffstage(_Character);
 PROC_QUARIS_NCC_SetIsOffstageNoncombatantHidingFalse(_Character);
 
-QRY
-QRY_QUARIS_NCC_UnsolicitedCharacterJoinedParty((CHARACTER)_Character)
+IF
+CharacterJoinedParty(_Character)
 AND
 QRY_QUARIS_NCC_WasOrIsNoncombatant(_Character)
 AND
@@ -37,6 +37,13 @@ IsDead(_Character, 0)
 AND
 NOT QRY_QUARIS_NCC_IsForceRetiredNoncombatant(_Character)
 THEN
+// TODO this unnecessarily runs when noncombatants move onstage,
+// which makes the combat log unnecessarily show the noncombatant status being gained.
+// Try adding a DB to detect a rising tick or something to differentiate between
+// unretire vs. move onstage, and don't fire QRY_QUARIS_NCC_OnNoncombatantUnretired at all
+// in that scenario.
+// but (afaik) only the visual combat log bug is a functional consequence of this => low priority
+// Also see related TODO in GroupingsForNoncombatantsMain script
 PROC_QUARIS_NCC_UnretireNoncombatant(_Character);
 
 PROC

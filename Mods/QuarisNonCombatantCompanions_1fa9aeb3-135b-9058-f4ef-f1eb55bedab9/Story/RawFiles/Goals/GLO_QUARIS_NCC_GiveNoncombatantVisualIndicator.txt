@@ -18,6 +18,12 @@ PROC_QUARIS_NCC_RemoveNoncombatantStatus(_Character);
 QRY
 QRY_QUARIS_NCC_OnNoncombatantUnretired((CHARACTER)_Character)
 THEN
+// TODO this unnecessarily runs when noncombatants move onstage,
+// which makes the combat log unnecessarily show the noncombatant status being gained.
+// Try adding a DB to detect a rising tick or something to differentiate between
+// unretire vs. move onstage, and don't fire QRY_QUARIS_NCC_OnNoncombatantUnretired at all
+// in that scenario.
+// but (afaik) only the visual combat log bug is a functional consequence of this => low priority
 PROC_QUARIS_NCC_ApplyNoncombatantStatus(_Character);
 
 QRY

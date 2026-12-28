@@ -5,8 +5,8 @@ INITSECTION
 KBSECTION
 // Noncombatant summons something => make summon noncombatant
 
-QRY
-QRY_QUARIS_NCC_UnsolicitedCharacterJoinedParty((CHARACTER)_Summon)
+IF
+CharacterJoinedParty(_Summon)
 AND
 IsSummon(_Summon, 1)
 AND
@@ -21,8 +21,8 @@ PROC_QUARIS_NCC_SetIsNoncombatantTrue(_Summon);
 // Former noncombatant summons something => make summon former noncombatant
 // (Can only happen in specific story exceptions, e.g. Astarion in Cazador's ritual)
 
-QRY
-QRY_QUARIS_NCC_UnsolicitedCharacterJoinedParty((CHARACTER)_Summon)
+IF
+CharacterJoinedParty(_Summon)
 AND
 IsSummon(_Summon, 1)
 AND

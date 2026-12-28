@@ -22,8 +22,8 @@ DB_PartyMembers(_PartyMember)
 THEN
 PROC_QUARIS_NCC_IfAppropriateGiveUninstallSpell(_PartyMember);
 
-QRY
-QRY_QUARIS_NCC_UnsolicitedCharacterJoinedParty((CHARACTER)_Character)
+IF
+CharacterJoinedParty(_Character)
 THEN
 PROC_QUARIS_NCC_IfAppropriateGiveUninstallSpell(_Character);
 
