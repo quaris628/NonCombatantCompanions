@@ -103,7 +103,10 @@ RemoveStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR");
 // GiveUninstallSpell
 RemoveSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 0);
 // GroupingsForNoncombatantsRestoreLeaderless
+ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_DetachDelay");
 ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_AttachDelay");
+// GroupingsForNoncombatantsRestoreToLeader
+ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreGroupingForNoncombatantWithLeader_AttachDelay");
 // HandleLevelLoadUndoTeleport
 RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled");
 // HandlePassiveGivenToShapeshifted
@@ -133,7 +136,10 @@ RemoveStatus(_Character, "QUARIS_NCC_RECENTLY_MOVED_ON_STAGE_VISUAL_INDICATOR");
 // GiveUninstallSpell
 RemoveSpell(_Character, "Shout_QUARIS_NCC_Uninstall", 0);
 // GroupingsForNoncombatantsRestoreLeaderless
+ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_DetachDelay");
 ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreGroupingForNoncombatantWithoutLeader_AttachDelay");
+// GroupingsForNoncombatantsRestoreToLeader
+ObjectTimerCancel(_Character, "QUARIS_NCC_RestoreGroupingForNoncombatantWithLeader_AttachDelay");
 // HandleLevelLoadUndoTeleport
 RealtimeObjectTimerCancel(_Character, "QUARIS_NCC_WeirdTeleportHasYetToBeHandled");
 // HandlePassiveGivenToShapeshifted
@@ -208,6 +214,14 @@ AND
 DB_QUARIS_NCC_Temp_LeaderlessNoncombatantSemiLeader(_LeaderlessNoncombatant)
 THEN
 NOT DB_QUARIS_NCC_Temp_LeaderlessNoncombatantSemiLeader(_LeaderlessNoncombatant);
+
+// GroupingsForNoncombatantsRestoreToLeader
+QRY
+QRY_QUARIS_NCC_OnUninstall_Phase3()
+AND
+DB_QUARIS_NCC_Temp_NoncombatantAndLeaderPairsToAttach(_Noncombatant, _Combatant)
+THEN
+NOT DB_QUARIS_NCC_Temp_NoncombatantAndLeaderPairsToAttach(_Noncombatant, _Combatant);
 
 // HandlePassiveGivenToShapeshifted
 QRY
@@ -285,11 +299,6 @@ TimerCancel("QUARIS_NCC_KeepOffstageNoncombatantsNearFollowees_RepeatingTimer");
 // StoryExceptionAstarionRitual
 NOT DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(0);
 NOT DB_QUARIS_NCC_StoryExceptionAstarionRitual_IsAstarionForcedIntoCombat(1);
-
-// RealtimeTimerLaunch
-// Cancelling these realtime object timers on uninstall seems difficult to do reliably.
-// Shouldn't be necessary right now, since the current implementation of the uninstall process
-// incapacitates players for ~1s which is longer than the 0-ms timer this is used for.
 
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase1()

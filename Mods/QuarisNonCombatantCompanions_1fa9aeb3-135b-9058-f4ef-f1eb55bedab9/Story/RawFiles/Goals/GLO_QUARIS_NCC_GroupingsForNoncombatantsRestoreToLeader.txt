@@ -1,7 +1,7 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-
+// DB_QUARIS_NCC_Temp_NoncombatantAndLeaderPairsToAttach((CHARACTER), (CHARACTER));
 KBSECTION
 PROC
 PROC_QUARIS_NCC_RestoreGroupingsForNoncombatantsWithLeader()
@@ -21,7 +21,16 @@ PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithLeader(_Noncombatant, _Combata
 PROC
 PROC_QUARIS_NCC_RestoreGroupingForNoncombatantWithLeader((CHARACTER)_Noncombatant, (CHARACTER)_Combatant)
 THEN
-PROC_QUARIS_NCC_AttachPlayerToPartyGroupNoToggle(_Noncombatant, _Combatant);
+DB_QUARIS_NCC_Temp_NoncombatantAndLeaderPairsToAttach(_Noncombatant, _Combatant);
+RealtimeObjectTimerLaunch(_Noncombatant, "QUARIS_NCC_RestoreGroupingForNoncombatantWithLeader_AttachDelay", 0);
+
+IF
+ObjectTimerFinished(_Noncombatant, "QUARIS_NCC_RestoreGroupingForNoncombatantWithLeader_AttachDelay")
+AND
+DB_QUARIS_NCC_Temp_NoncombatantAndLeaderPairsToAttach((CHARACTER)_Noncombatant, _Combatant)
+THEN
+PROC_QUARIS_NCC_AttachPlayerToPartyGroupNoToggle((CHARACTER)_Noncombatant, _Combatant);
+NOT DB_QUARIS_NCC_Temp_NoncombatantAndLeaderPairsToAttach((CHARACTER)_Noncombatant, _Combatant);
 EXITSECTION
 
 ENDEXITSECTION

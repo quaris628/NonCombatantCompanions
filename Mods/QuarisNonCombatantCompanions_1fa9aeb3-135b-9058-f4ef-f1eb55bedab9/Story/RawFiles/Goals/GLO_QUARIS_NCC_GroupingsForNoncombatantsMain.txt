@@ -47,7 +47,11 @@ DB_NOOP(1);
 
 // Fallback to ensure exactly one avatar gets matched.
 // E.g. when I was testing spam toggling force noncombatants offstage, the DB would sometimes be empty.
-// (TODO find root cause of that; don't rely on this fallback ^)
+// This was (afaik) caused by a 1-frame delay before the DB gets cleared when noncombatants
+// move onstage; that next frame, the noncombatants could be getting moved back offstage too.
+// That 1-frame delay should be patched now, by moving the data to temp DBs used solely for the
+// grouping restoration operations and clearing the main DBs in the same frame as noncombatants move onstage.
+// But keep this fallback just in case a similar situation that I don't anticipate arises.
 QRY
 QRY_QUARIS_NCC_IsAvatarSupergroupLeaderOfNoncombatant((CHARACTER)_Noncombatant, (CHARACTER)_Avatar)
 AND
@@ -134,11 +138,6 @@ PROC_QUARIS_NCC_CalcAvatarSupergroupLeadersForNoncombatants();
 
 QRY
 QRY_QUARIS_NCC_OnSetAreNoncombatantsOffstageFalse()
-THEN
-PROC_QUARIS_NCC_RealtimeTimerLaunch("QUARIS_NCC_GroupingsForOffstageNoncombatants_OnSetAreNoncombatantsOffstageFalse_Delay", 0);
-
-QRY
-QRY_QUARIS_NCC_RealtimeTimerFinished("QUARIS_NCC_GroupingsForOffstageNoncombatants_OnSetAreNoncombatantsOffstageFalse_Delay")
 THEN
 PROC_QUARIS_NCC_RestoreGroupingsForNoncombatantsWithLeader();
 PROC_QUARIS_NCC_RestoreGroupingsForNoncombatantsWithoutLeader();
