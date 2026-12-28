@@ -83,13 +83,18 @@ GainedControl(_Character)
 THEN
 PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 
-QRY
-QRY_QUARIS_NCC_UnsolicitedAttachedToPartyGroup((CHARACTER)_Player)
+// TODO is there a reliable way to differentiate attachments/detachments
+// that were initiated by restoring the groupings vs. any other source
+// (both programmatic and the user manually grouping/ungrouping)?
+// If so, then don't recalculate when restoring initiates attachments/detachments.
+
+IF
+AttachedToPartyGroup(_)
 THEN
 PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 
-QRY
-QRY_QUARIS_NCC_UnsolicitedDetachedFromPartyGroup((CHARACTER)_Player)
+IF
+DetachedFromPartyGroup(_)
 THEN
 PROC_QUARIS_NCC_IfNoncombatantsOffstageRecalcGroups();
 

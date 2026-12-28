@@ -151,22 +151,6 @@ NOT DB_CustomDefeatedState(_Character, "QUARIS_NCC_Noncombatant");
 // Just in case a dialog ends (and maybe the noncombatant leaves the party) in the same frame as the uninstall triggers
 ObjectTimerCancel(_Character, "QUARIS_NCC_OffstageNoncombatantPersistNoncombatantStatusAfterDialog_Delay");
 
-// AttachPlayerToPartyGroupNoToggle
-QRY
-QRY_QUARIS_NCC_OnUninstall_Phase3()
-AND
-DB_QUARIS_NCC_InterceptEventAttachedToPartyGroup(_Character)
-THEN
-NOT DB_QUARIS_NCC_InterceptEventAttachedToPartyGroup(_Character);
-
-// DetachPlayerFromPartyGroup
-QRY
-QRY_QUARIS_NCC_OnUninstall_Phase3()
-AND
-DB_QUARIS_NCC_InterceptEventDetachedFromPartyGroup(_Character)
-THEN
-NOT DB_QUARIS_NCC_InterceptEventDetachedFromPartyGroup(_Character);
-
 // GroupingsForNoncombatantsMain
 QRY
 QRY_QUARIS_NCC_OnUninstall_Phase3()

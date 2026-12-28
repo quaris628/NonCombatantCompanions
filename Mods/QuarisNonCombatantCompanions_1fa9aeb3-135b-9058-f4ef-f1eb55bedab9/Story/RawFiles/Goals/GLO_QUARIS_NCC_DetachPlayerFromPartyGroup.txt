@@ -1,7 +1,7 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-DB_QUARIS_NCC_InterceptEventDetachedFromPartyGroup((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+
 KBSECTION
 // Detach
 
@@ -12,32 +12,15 @@ DB_Players(_Player)
 AND
 QRY_QUARIS_NCC_WasOrIsAnyOtherPlayerInSamePartyGroup(_Player)
 THEN
-DB_QUARIS_NCC_InterceptEventDetachedFromPartyGroup(_Player);
 DetachFromPartyGroup(_Player);
 
-// Listen to / intercept DetachedFromPartyGroup event
-
+// Notes about DetachedFromPartyGroup event:
 // When characters are ungrouped from each other, including when
 // using the group all toggle to ungroup everyone, then at least 1
 // character in ever old group will not have this event triggered
 // (presumably, they're considered to have stayed in the same group,
 // which everyone else detached from).
 // This never triggers for summon characters.
-IF
-DetachedFromPartyGroup(_Character)
-AND
-DB_QUARIS_NCC_InterceptEventDetachedFromPartyGroup(_Character)
-THEN
-NOT DB_QUARIS_NCC_InterceptEventDetachedFromPartyGroup(_Character);
-
-IF
-DetachedFromPartyGroup(_Character)
-AND
-NOT DB_QUARIS_NCC_InterceptEventDetachedFromPartyGroup(_Character)
-AND
-QRY_QUARIS_NCC_UnsolicitedDetachedFromPartyGroup(_Character)
-THEN
-DB_NOOP(1);
 
 // Helper functions
 
@@ -49,13 +32,6 @@ AND
 QRY_QUARIS_NCC_WasOrIsInSamePartyGroup(_Character, _Player, 1)
 AND
 _Character != _Player
-THEN
-DB_NOOP(1);
-
-// Events
-
-QRY
-QRY_QUARIS_NCC_UnsolicitedDetachedFromPartyGroup((CHARACTER)_Character)
 THEN
 DB_NOOP(1);
 EXITSECTION
