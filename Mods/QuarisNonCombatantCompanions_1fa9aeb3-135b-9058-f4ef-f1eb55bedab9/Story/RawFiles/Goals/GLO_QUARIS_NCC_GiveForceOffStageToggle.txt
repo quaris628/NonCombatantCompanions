@@ -36,19 +36,10 @@ AND
 IsPartyFollower(_PartyMember, 0)
 THEN
 PROC_QUARIS_NCC_GiveForceOffstageToggle(_PartyMember);
-// Sometimes the above procedure doesn't do any programmatic toggling
-// and the visual indicator status still needs to be synced
 PROC_QUARIS_NCC_SyncForcedOffstageVisualIndicator_ApplyIfOn(_PartyMember);
 PROC_QUARIS_NCC_SyncForcedOffstageVisualIndicator_RemoveIfOff(_PartyMember);
 
 // Give toggle
-
-// no passive, force on, (no tracking) => give passive, toggle
-// no passive, force off, (no tracking) => give it
-// passive, force on, no tracking => toggle
-// passive, force on, tracking => -
-// passive, force off, no tracking => -
-// passive, force off, tracking => toggle
 
 PROC
 PROC_QUARIS_NCC_GiveForceOffstageToggle((CHARACTER)_PartyMember)
