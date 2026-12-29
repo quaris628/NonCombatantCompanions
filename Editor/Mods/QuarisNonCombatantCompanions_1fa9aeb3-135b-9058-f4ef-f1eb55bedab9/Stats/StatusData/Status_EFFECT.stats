@@ -29,7 +29,7 @@
         <field name="UUID" type="IdTableFieldDefinition" value="66f8a7c5-4217-4d87-8d52-e26e33dde5a0" />
         <field name="Name" type="NameTableFieldDefinition" value="QUARIS_NCC_IS_NONCOMBATANT_PARENT" />
         <field name="DisplayName" type="TranslatedStringTableFieldDefinition" handle="h9a6f68b1g10c6gb2a0g2ed8gca347082679b" version="1" />
-        <field name="Description" type="TranslatedStringTableFieldDefinition" handle="h1e430d5fgd74fg11faga6e3g29be40ccddd9" version="9" />
+        <field name="Description" type="TranslatedStringTableFieldDefinition" handle="h1e430d5fgd74fg11faga6e3g29be40ccddd9" version="10" />
         <field name="Icon" type="StringTableFieldDefinition" value="Spell_Abjuration_BanishingSmite_Melee" />
       </fields>
     </stat_object>

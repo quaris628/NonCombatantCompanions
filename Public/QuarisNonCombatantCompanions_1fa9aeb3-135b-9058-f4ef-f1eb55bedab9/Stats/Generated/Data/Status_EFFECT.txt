@@ -2,7 +2,7 @@ new entry "QUARIS_NCC_IS_NONCOMBATANT_PARENT"
 type "StatusData"
 data "StatusType" "EFFECT"
 data "DisplayName" "h9a6f68b1g10c6gb2a0g2ed8gca347082679b;1"
-data "Description" "h1e430d5fgd74fg11faga6e3g29be40ccddd9;9"
+data "Description" "h1e430d5fgd74fg11faga6e3g29be40ccddd9;10"
 data "Icon" "Spell_Abjuration_BanishingSmite_Melee"
 
 new entry "QUARIS_NCC_IS_NONCOMBATANT_MAIN"
