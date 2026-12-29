@@ -31,7 +31,8 @@
                 <node id="ModuleInfo">
                     <attribute id="Author" type="LSString" value="Quaris"/>
                     <attribute id="CharacterCreationLevelName" type="FixedString" value=""/>
-                    <attribute id="Description" type="LSString" value="Choose which companions will join combat, and which won&apos;t."/>
+                    <attribute id="Description" type="LSString" value="Choose which companions will join combat, and which won&apos;t.
+Non-combatants can still join cutscene dialogs, even mid-combat!"/>
                     <attribute id="FileSize" type="uint64" value="89924"/>
                     <attribute id="Folder" type="LSString" value="QuarisNonCombatantCompanions_1fa9aeb3-135b-9058-f4ef-f1eb55bedab9"/>
                     <attribute id="LobbyLevelName" type="FixedString" value=""/>
