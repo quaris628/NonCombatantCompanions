@@ -8,6 +8,10 @@
                     <attribute id="Text" type="TranslatedString" handle="h92ed7679gd9f4g6a09ga1ebg180575c123dc" version="9"/>
                     <attribute id="UUID" type="guid" value="4854764b-6d9d-4e59-9736-7ecf9d4e1f29"/>
                 </node>
+                <node id="TooltipExtraTexts">
+                    <attribute id="Text" type="TranslatedString" handle="heff52856g18fcg04fbgf3a9g9c317cc0c67a" version="1"/>
+                    <attribute id="UUID" type="guid" value="94fde2a1-4de8-4142-80b7-209b8b764f5d"/>
+                </node>
             </children>
         </node>
     </region>
