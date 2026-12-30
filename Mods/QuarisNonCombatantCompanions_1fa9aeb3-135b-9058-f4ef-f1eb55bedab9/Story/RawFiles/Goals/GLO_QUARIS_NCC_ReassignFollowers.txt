@@ -1,0 +1,34 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+QRY
+QRY_QUARIS_NCC_OnMovedOffstage((CHARACTER)_OldLeader)
+// Copied from GLO_Follower > PROC_GLO_PartyMembers_PreMakeNPCHook((CHARACTER)_OldLeader) AND DB_PartyFollowers(_Follower)
+AND
+DB_PartyFollowers(_Follower)
+AND
+NOT DB_PlayerSummons(_Follower)
+AND
+NOT DB_Spell_DominateBeastFollower(_Follower, _, _) 
+AND
+NOT DB_GLO_Spells_AnimateDead(_Follower, _)
+AND
+CharacterGetOwner(_Follower, _OldLeader)
+AND
+// Note that at this point, GetReservedUserId might return -65536
+// b/c temp leave party has already happened.
+// If this matters, this can always be changed by adding a new
+// event QRY to trigger off of in MoveNoncombatantsOffstage.
+QRY_GLO_Follower_GetBestReplacementLeaderFor(_OldLeader)
+AND
+DB_QRYRTN_GLO_Follower_GetBestReplacementLeaderFor(_OldLeader, _NewLeader)
+THEN
+PROC_GLO_PreReassignFollowerHook(_Follower, _OldLeader, _NewLeader);
+RemovePartyFollower(_Follower, _OldLeader);
+DB_GLO_Follower_Reassigning(_Follower, _OldLeader, _NewLeader);
+EXITSECTION
+
+ENDEXITSECTION
